@@ -252,7 +252,7 @@ export function SlideableRightSidebar({
         </button>
       )}
 
-      {/* Desktop Docked Right-Edge Reopen Pull Tab (when collapsed to the right) */}
+      {/* Desktop Docked Right-Edge Reopen Pull Tab (slim 34px vertical tab — click or drag left to bring sidebar back) */}
       {desktopCollapsed && (
         <button
           type="button"
@@ -266,13 +266,12 @@ export function SlideableRightSidebar({
           }}
           title="اضغط أو اسحب لليسار لإظهار القائمة"
           aria-label={`إظهار ${title}`}
-          className="hidden lg:flex fixed top-1/2 right-0 z-30 items-center gap-1.5 pl-2.5 pr-2 py-3.5 rounded-l-2xl bg-[#04AA6D] hover:bg-[#059862] text-white shadow-xl shadow-emerald-700/25 border border-r-0 border-white/20 cursor-grab active:cursor-grabbing select-none"
+          className="hidden lg:flex fixed top-1/2 right-0 z-30 flex-col items-center justify-center gap-1.5 w-[34px] py-3.5 px-1 rounded-l-2xl bg-[#04AA6D] hover:bg-[#059862] text-white shadow-xl shadow-emerald-700/25 border border-r-0 border-white/20 cursor-grab active:cursor-grabbing select-none"
         >
           <ChevronLeft className="w-4 h-4 shrink-0" />
-          <span className="text-xs font-bold [writing-mode:vertical-rl] rotate-180 tracking-wide max-h-36 truncate">
+          <span className="text-[11px] font-bold [writing-mode:vertical-rl] rotate-180 tracking-wide max-h-32 truncate">
             {title}
           </span>
-          <GripVertical className="w-3.5 h-3.5 opacity-75 shrink-0" />
         </button>
       )}
 
@@ -337,8 +336,14 @@ export function SlideableRightSidebar({
           </div>
         </div>
 
-        {/* Main Content (smoothly expands to 100% width when sidebar slides right!) */}
-        <main className="flex-1 min-w-0 w-full space-y-5">{children}</main>
+        {/* Main Content (smoothly expands to full width with safe clearance for the slim right pull tab!) */}
+        <main
+          className={`flex-1 min-w-0 w-full space-y-5 transition-[padding] duration-300 ${
+            desktopCollapsed ? "lg:ps-7" : ""
+          }`}
+        >
+          {children}
+        </main>
       </div>
     </>
   );

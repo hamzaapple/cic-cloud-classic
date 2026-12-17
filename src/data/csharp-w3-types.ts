@@ -146,18 +146,20 @@ let cachedBundlePromise: Promise<W3CSharpBundle> | null = null;
 let cachedArabicLessonsPromise: Promise<ArabicLessonsMap> | null = null;
 let cachedArabicExercisesPromise: Promise<ArabicExercisesMap> | null = null;
 
+const CSHARP_DATA_VERSION = "2";
+
 export function loadW3CSharpBundle(): Promise<W3CSharpBundle> {
   if (!cachedBundlePromise) {
     cachedBundlePromise = Promise.all([
-      fetch("/data/csharp/w3-lessons.json").then((r) => {
+      fetch(`/data/csharp/w3-lessons.json?v=${CSHARP_DATA_VERSION}`).then((r) => {
         if (!r.ok) throw new Error(`Failed to load lessons (${r.status})`);
         return r.json() as Promise<W3Lesson[]>;
       }),
-      fetch("/data/csharp/w3-exercises.json").then((r) => {
+      fetch(`/data/csharp/w3-exercises.json?v=${CSHARP_DATA_VERSION}`).then((r) => {
         if (!r.ok) throw new Error(`Failed to load exercises (${r.status})`);
         return r.json() as Promise<W3ExerciseTopic[]>;
       }),
-      fetch("/data/csharp/w3-demos.json").then((r) => {
+      fetch(`/data/csharp/w3-demos.json?v=${CSHARP_DATA_VERSION}`).then((r) => {
         if (!r.ok) throw new Error(`Failed to load demos (${r.status})`);
         return r.json() as Promise<Record<string, string>>;
       }),
@@ -174,7 +176,7 @@ export function loadW3CSharpBundle(): Promise<W3CSharpBundle> {
 /** Lazily loads meaning-based Arabic translations for all 137 lessons (0 KB overhead in default English mode). */
 export function loadArabicLessons(): Promise<ArabicLessonsMap> {
   if (!cachedArabicLessonsPromise) {
-    cachedArabicLessonsPromise = fetch("/data/csharp/lessons-ar.json")
+    cachedArabicLessonsPromise = fetch(`/data/csharp/lessons-ar.json?v=${CSHARP_DATA_VERSION}`)
       .then((r) => {
         if (!r.ok) throw new Error(`Failed to load Arabic lessons (${r.status})`);
         return r.json() as Promise<ArabicLessonsMap>;
@@ -190,7 +192,7 @@ export function loadArabicLessons(): Promise<ArabicLessonsMap> {
 /** Lazily loads meaning-based Arabic translations & explanations for all 438 exercises. */
 export function loadArabicExercises(): Promise<ArabicExercisesMap> {
   if (!cachedArabicExercisesPromise) {
-    cachedArabicExercisesPromise = fetch("/data/csharp/exercises-ar.json")
+    cachedArabicExercisesPromise = fetch(`/data/csharp/exercises-ar.json?v=${CSHARP_DATA_VERSION}`)
       .then((r) => {
         if (!r.ok) throw new Error(`Failed to load Arabic exercises (${r.status})`);
         return r.json() as Promise<ArabicExercisesMap>;
