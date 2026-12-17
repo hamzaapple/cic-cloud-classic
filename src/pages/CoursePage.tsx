@@ -407,8 +407,8 @@ const CoursePage = () => {
                   </h2>
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
                     {lang === "ar"
-                      ? "محاكاة كاملة لمنهج W3Schools لسي شارب والبرمجة الشيئية (OOP) من الصفر للاحتراف: شرح مبسط، أمثلة قابلة للتعديل والتشغيل داخل المتصفح، وحلول عملية لمنهج CS 210."
-                      : "Complete W3Schools-style C# & OOP curriculum inside CIC Cloud: bite-sized lessons, editable live C# playground, practical how-tos, and a full CS 210 exam."}
+                      ? "منهج C# والبرمجة الشيئية (OOP) التفاعلي المتكامل داخل CIC Cloud: 137 درساً باللغتين الإنجليزية والعربية بالمعنى، محرر كود مباشر داخل المتصفح، و438 تمريناً عملياً واختبار شامل لمنهج CS 210."
+                      : "Complete interactive C# & OOP curriculum inside CIC Cloud: 137 bilingual lessons (English default + conceptual Arabic), live in-browser C# playground, 438 hands-on exercises, and a full CS 210 exam."}
                   </p>
                   {doneCount > 0 && (
                     <div className="pt-1 max-w-xs space-y-1">

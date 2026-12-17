@@ -16,26 +16,41 @@ import { runCSharpCode, type CSharpRunResult } from "@/lib/csharp-runner";
 import {
   type W3Lesson,
   type W3LessonBlock,
+  type CSharpContentLang,
+  type ArabicLessonTranslation,
   ensureRunnableCSharp,
   sanitizeW3InlineHtml,
 } from "@/data/csharp-w3-types";
 import type { CSharpLesson } from "@/data/csharp-curriculum";
+import { ContentLangToggle } from "./ContentLangToggle";
 
 interface W3LessonCanvasProps {
   lesson: W3Lesson;
   demos: Record<string, string>;
+  /** Current lesson explanation language ("en" default, "ar" meaning-based Arabic) */
+  contentLang: CSharpContentLang;
+  onChangeContentLang: (lang: CSharpContentLang) => void;
+  /** Pre-generated meaning-based Arabic translation for this lesson */
+  arTranslation?: ArabicLessonTranslation | null;
+  /** Whether the Arabic translation bundle is currently loading */
+  arLoading?: boolean;
   /** Optional Arabic curriculum companion guide (from CS 210 curriculum) */
   arabicCompanion?: CSharpLesson | null;
-  /** Navigate to another W3Schools lesson by its .php slug */
+  /** Navigate to another lesson by its internal slug */
   onNavigateSlug: (slug: string) => void;
 }
 
 export function W3LessonCanvas({
   lesson,
   demos,
+  contentLang,
+  onChangeContentLang,
+  arTranslation,
+  arLoading = false,
   arabicCompanion,
   onNavigateSlug,
 }: W3LessonCanvasProps) {
+  const isAr = contentLang === "ar";
   const [copiedBlockKey, setCopiedBlockKey] = useState<string | null>(null);
   const [showArabicGuide, setShowArabicGuide] = useState(false);
 
@@ -123,52 +138,65 @@ export function W3LessonCanvas({
 
   const renderBlock = (blk: W3LessonBlock, idx: number) => {
     const key = `${lesson.slug}-${idx}`;
+    const arBlk = isAr ? arTranslation?.blocks?.[String(idx)] : undefined;
+    const textDir = isAr && arBlk ? "rtl" : "ltr";
+    const inlineCodeCls =
+      "[&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-secondary [&_code]:text-rose-600 dark:[&_code]:text-emerald-300 [&_code]:font-mono [&_code]:text-[0.88em] [&_code]:inline-block [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate] [&_a]:text-[#04AA6D] [&_a]:underline [&_a]:font-semibold [&_a]:cursor-pointer";
 
     if (blk.type === "h2") {
+      const headingText = isAr && arBlk?.text ? arBlk.text : blk.text;
       return (
         <h2
           key={key}
-          dir="ltr"
+          dir={isAr && arBlk?.text ? "rtl" : "ltr"}
           className="text-lg sm:text-xl font-bold text-foreground pt-4 first:pt-0 pb-1.5 border-b border-border/50 flex items-center gap-2"
         >
           <span className="w-1.5 h-5 rounded-full bg-[#04AA6D] shrink-0" />
-          <span>{blk.text}</span>
+          <span>{headingText}</span>
         </h2>
       );
     }
 
     if (blk.type === "h3") {
+      const headingText = isAr && arBlk?.text ? arBlk.text : blk.text;
       return (
-        <h3 key={key} dir="ltr" className="text-base font-bold text-foreground pt-2">
-          {blk.text}
+        <h3
+          key={key}
+          dir={isAr && arBlk?.text ? "rtl" : "ltr"}
+          className="text-base font-bold text-foreground pt-2"
+        >
+          {headingText}
         </h3>
       );
     }
 
     if (blk.type === "p") {
+      const htmlContent = isAr && arBlk?.html ? arBlk.html : blk.html;
       return (
         <p
           key={key}
-          dir="ltr"
+          dir={isAr && arBlk?.html ? "rtl" : "ltr"}
           onClick={handleRichHtmlClick}
-          className="text-sm text-foreground/90 leading-relaxed [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-secondary [&_code]:text-rose-600 dark:[&_code]:text-emerald-300 [&_code]:font-mono [&_code]:text-[0.88em] [&_a]:text-[#04AA6D] [&_a]:underline [&_a]:font-semibold [&_a]:cursor-pointer"
-          dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(blk.html) }}
+          className={`text-sm text-foreground/90 leading-relaxed ${inlineCodeCls}`}
+          dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(htmlContent) }}
         />
       );
     }
 
     if (blk.type === "ul" || blk.type === "ol") {
       const Tag = blk.type === "ol" ? "ol" : "ul";
+      const items = isAr && arBlk?.items && arBlk.items.length === blk.items.length ? arBlk.items : blk.items;
+      const useRtl = Boolean(isAr && arBlk?.items && arBlk.items.length === blk.items.length);
       return (
         <Tag
           key={key}
-          dir="ltr"
+          dir={useRtl ? "rtl" : "ltr"}
           onClick={handleRichHtmlClick}
           className={`space-y-1.5 ps-5 text-sm text-foreground/90 ${
             blk.type === "ol" ? "list-decimal" : "list-disc"
-          } [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-secondary [&_code]:text-rose-600 dark:[&_code]:text-emerald-300 [&_code]:font-mono [&_code]:text-[0.88em] [&_a]:text-[#04AA6D] [&_a]:underline [&_a]:font-semibold [&_a]:cursor-pointer`}
+          } ${inlineCodeCls}`}
         >
-          {blk.items.map((itemHtml, li) => (
+          {items.map((itemHtml, li) => (
             <li
               key={li}
               className="leading-relaxed"
@@ -180,23 +208,32 @@ export function W3LessonCanvas({
     }
 
     if (blk.type === "note") {
+      const noteParagraphs =
+        isAr && arBlk?.paragraphs && arBlk.paragraphs.length === blk.paragraphs.length
+          ? arBlk.paragraphs
+          : blk.paragraphs;
+      const noteBullets =
+        isAr && arBlk?.bullets && blk.bullets && arBlk.bullets.length === blk.bullets.length
+          ? arBlk.bullets
+          : blk.bullets;
+      const useRtl = Boolean(isAr && arBlk?.paragraphs && arBlk.paragraphs.length === blk.paragraphs.length);
       return (
         <div
           key={key}
-          dir="ltr"
+          dir={useRtl ? "rtl" : "ltr"}
           onClick={handleRichHtmlClick}
-          className="rounded-xl bg-amber-500/12 border-s-4 border-amber-500 p-4 space-y-2 text-sm text-foreground/90 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-background/70 [&_code]:font-mono [&_code]:text-[0.88em] [&_a]:text-[#04AA6D] [&_a]:underline [&_a]:font-semibold [&_a]:cursor-pointer"
+          className={`rounded-xl bg-amber-500/12 border-s-4 border-amber-500 p-4 space-y-2 text-sm text-foreground/90 ${inlineCodeCls}`}
         >
-          {blk.paragraphs.map((pHtml, pi) => (
+          {noteParagraphs.map((pHtml, pi) => (
             <p
               key={pi}
               className="leading-relaxed"
               dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(pHtml) }}
             />
           ))}
-          {blk.bullets && blk.bullets.length > 0 && (
+          {noteBullets && noteBullets.length > 0 && (
             <ul className="list-disc ps-5 space-y-1">
-              {blk.bullets.map((bHtml, bi) => (
+              {noteBullets.map((bHtml, bi) => (
                 <li
                   key={bi}
                   dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(bHtml) }}
@@ -209,16 +246,25 @@ export function W3LessonCanvas({
     }
 
     if (blk.type === "table") {
+      const headers =
+        isAr && arBlk?.headers && arBlk.headers.length === blk.headers.length
+          ? arBlk.headers
+          : blk.headers;
+      const useRtlTable = Boolean(isAr && (arBlk?.headers || arBlk?.rows));
       return (
-        <div key={key} dir="ltr" className="overflow-x-auto rounded-xl border border-border/70 shadow-sm">
+        <div
+          key={key}
+          dir={useRtlTable ? "rtl" : "ltr"}
+          className="overflow-x-auto rounded-xl border border-border/70 shadow-sm"
+        >
           <table className="w-full text-xs sm:text-sm border-collapse">
-            {blk.headers.length > 0 && (
+            {headers.length > 0 && (
               <thead className="bg-secondary/80">
                 <tr>
-                  {blk.headers.map((h, hi) => (
+                  {headers.map((h, hi) => (
                     <th
                       key={hi}
-                      className="text-left px-3.5 py-2.5 font-bold text-foreground border-b border-border/70"
+                      className={`${useRtlTable ? "text-right" : "text-left"} px-3.5 py-2.5 font-bold text-foreground border-b border-border/70`}
                     >
                       {h}
                     </th>
@@ -232,35 +278,63 @@ export function W3LessonCanvas({
                   key={ri}
                   className={ri % 2 === 1 ? "bg-secondary/25 hover:bg-secondary/45" : "hover:bg-secondary/35"}
                 >
-                  {row.map((cell, ci) => (
-                    <td key={ci} className="px-3.5 py-2.5 align-middle">
-                      {cell.demoId ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            openTryIt({
-                              demoId: cell.demoId,
-                              title: `${lesson.titleEn} — ${row[0]?.text || "Example"}`,
-                            })
-                          }
-                          className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-[#04AA6D] hover:bg-[#059862] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
-                        >
-                          <Play className="w-3 h-3 fill-current" />
-                          Try it »
-                        </button>
-                      ) : cell.html ? (
-                        <span
-                          onClick={handleRichHtmlClick}
-                          className={`${
-                            ci === 0 ? "font-mono font-bold text-[#04AA6D] dark:text-emerald-400" : "text-foreground/90"
-                          } [&_code]:font-mono [&_code]:px-1 [&_code]:rounded [&_code]:bg-secondary [&_a]:text-[#04AA6D] [&_a]:underline [&_a]:cursor-pointer`}
-                          dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(cell.html) }}
-                        />
-                      ) : (
-                        <span className={ci === 0 ? "font-mono font-bold text-primary" : ""}>{cell.text}</span>
-                      )}
-                    </td>
-                  ))}
+                  {row.map((cell, ci) => {
+                    const arCell = isAr ? arBlk?.rows?.[String(ri)]?.[String(ci)] : undefined;
+                    return (
+                      <td key={ci} className="px-3.5 py-2.5 align-middle">
+                        {cell.demoId ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openTryIt({
+                                demoId: cell.demoId,
+                                title: `${lesson.titleEn} — ${row[0]?.text || "Example"}`,
+                              })
+                            }
+                            dir="ltr"
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-[#04AA6D] hover:bg-[#059862] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            <Play className="w-3 h-3 fill-current" />
+                            {isAr ? "جرّب »" : "Try it »"}
+                          </button>
+                        ) : arCell ? (
+                          /[\u0600-\u06FF]/.test(arCell) ? (
+                            <span
+                              dir="rtl"
+                              onClick={handleRichHtmlClick}
+                              className={`text-foreground/90 leading-relaxed ${inlineCodeCls}`}
+                              dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(arCell) }}
+                            />
+                          ) : (
+                            <span
+                              dir="ltr"
+                              onClick={handleRichHtmlClick}
+                              className={`inline-block font-mono text-xs sm:text-sm ${
+                                ci === 0 ? "font-bold text-[#04AA6D] dark:text-emerald-400" : "text-foreground/90"
+                              }`}
+                              dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(arCell) }}
+                            />
+                          )
+                        ) : cell.html ? (
+                          <span
+                            dir="ltr"
+                            onClick={handleRichHtmlClick}
+                            className={`inline-block ${
+                              ci === 0 ? "font-mono font-bold text-[#04AA6D] dark:text-emerald-400" : "text-foreground/90"
+                            } [&_code]:font-mono [&_code]:px-1 [&_code]:rounded [&_code]:bg-secondary [&_a]:text-[#04AA6D] [&_a]:underline [&_a]:cursor-pointer`}
+                            dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(cell.html) }}
+                          />
+                        ) : (
+                          <span
+                            dir="ltr"
+                            className={`inline-block ${ci === 0 ? "font-mono font-bold text-primary" : ""}`}
+                          >
+                            {cell.text}
+                          </span>
+                        )}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
@@ -270,6 +344,7 @@ export function W3LessonCanvas({
     }
 
     if (blk.type === "output") {
+      const outTitle = isAr && arBlk?.title ? arBlk.title : blk.title || (isAr ? "ناتج التشغيل" : "Result");
       return (
         <div
           key={key}
@@ -277,9 +352,9 @@ export function W3LessonCanvas({
           className="rounded-xl overflow-hidden border border-slate-700/80 bg-[#0d1117]"
         >
           <div className="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-xs text-slate-300 font-semibold">
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-1.5" dir={isAr ? "rtl" : "ltr"}>
               <Terminal className="w-3.5 h-3.5 text-emerald-400" />
-              {blk.title || "Result"}
+              {outTitle}
             </span>
           </div>
           <pre className="p-3.5 text-xs sm:text-[13px] font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap leading-relaxed">
@@ -301,19 +376,21 @@ export function W3LessonCanvas({
       );
     }
 
-    // "example" block (authentic W3Schools Example card with green Try it Yourself button!)
+    // "example" block (interactive C# example card with Try it Yourself button)
     const fullCode = blk.demoId && demos[blk.demoId] ? demos[blk.demoId] : blk.code;
     const displayCode = blk.code || fullCode;
+    const exampleTitle = isAr && arBlk?.title ? arBlk.title : blk.title || (isAr ? "مثال عملي" : "Example");
+    const exampleDescHtml = isAr && arBlk?.descriptionHtml ? arBlk.descriptionHtml : blk.descriptionHtml;
 
     return (
       <div
         key={key}
-        dir="ltr"
+        dir={textDir}
         className="rounded-xl bg-secondary/50 border border-border/70 p-4 space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="font-bold text-sm text-foreground">{blk.title || "Example"}</h4>
-          <div className="flex items-center gap-1.5">
+          <h4 className="font-bold text-sm text-foreground">{exampleTitle}</h4>
+          <div className="flex items-center gap-1.5" dir="ltr">
             {displayCode && (
               <button
                 type="button"
@@ -323,12 +400,12 @@ export function W3LessonCanvas({
                 {copiedBlockKey === key ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-emerald-500" />
-                    Copied
+                    {isAr ? "تم النسخ" : "Copied"}
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" />
-                    Copy
+                    {isAr ? "نسخ الكود" : "Copy"}
                   </>
                 )}
               </button>
@@ -336,22 +413,26 @@ export function W3LessonCanvas({
           </div>
         </div>
 
-        {blk.descriptionHtml && (
+        {exampleDescHtml && (
           <p
+            dir={isAr && arBlk?.descriptionHtml ? "rtl" : "ltr"}
             onClick={handleRichHtmlClick}
-            className="text-xs sm:text-sm text-muted-foreground [&_code]:font-mono [&_code]:px-1 [&_code]:rounded [&_code]:bg-background"
-            dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(blk.descriptionHtml) }}
+            className={`text-xs sm:text-sm text-muted-foreground leading-relaxed ${inlineCodeCls}`}
+            dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(exampleDescHtml) }}
           />
         )}
 
         {displayCode && (
-          <pre className="rounded-lg bg-[#0d1117] text-[#e6edf3] p-3.5 text-xs sm:text-[13px] font-mono overflow-x-auto border-s-4 border-[#04AA6D] leading-relaxed">
+          <pre
+            dir="ltr"
+            className="rounded-lg bg-[#0d1117] text-[#e6edf3] p-3.5 text-xs sm:text-[13px] font-mono overflow-x-auto border-s-4 border-[#04AA6D] leading-relaxed"
+          >
             {displayCode}
           </pre>
         )}
 
         {(blk.demoId || displayCode) && (
-          <div>
+          <div dir="ltr">
             <button
               type="button"
               onClick={() =>
@@ -364,7 +445,7 @@ export function W3LessonCanvas({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
-              Try it Yourself » — جرّب بنفسك
+              {isAr ? "جرّب الكود بنفسك » (Try it)" : "Try it Yourself »"}
             </button>
           </div>
         )}
@@ -374,7 +455,7 @@ export function W3LessonCanvas({
 
   return (
     <div className="space-y-5">
-      {/* Optional Arabic CS 210 Companion Summary Box (collapsible so W3Schools page stays crisp & authentic!) */}
+      {/* Optional Arabic CS 210 Companion Summary Box */}
       {arabicCompanion && (
         <div className="glass-card rounded-2xl border border-primary/25 bg-primary/[0.04] overflow-hidden">
           <button
@@ -429,8 +510,41 @@ export function W3LessonCanvas({
         </div>
       )}
 
-      {/* Main Authentic W3Schools Lesson Card */}
+      {/* Main Bilingual Lesson Card (English Default + Meaning-Based Arabic Toggle) */}
       <div className="glass-card rounded-2xl p-5 sm:p-7 border border-border/60 space-y-4">
+        {/* Inline Language Switcher Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border/50">
+          <div className="text-xs text-muted-foreground">
+            {isAr
+              ? "شرح وترجمة بالمعنى بالعربية مع الحفاظ على الكود والمصطلحات البرمجية بالإنجليزية"
+              : "Original English technical lesson — switch to Arabic anytime for a meaning-based explanation"}
+          </div>
+          <ContentLangToggle
+            value={contentLang}
+            onChange={onChangeContentLang}
+            loading={arLoading}
+          />
+        </div>
+
+        {/* Conceptual Meaning Overview Banner in Arabic mode */}
+        {isAr && arTranslation?.summaryAr && (
+          <div
+            dir="rtl"
+            className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-foreground/95 leading-relaxed"
+          >
+            <Lightbulb className="w-4 h-4 text-[#04AA6D] dark:text-emerald-400 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-bold text-[#04AA6D] dark:text-emerald-400 me-1.5">
+                الفكرة ببساطة:
+              </span>
+              <span
+                className="[&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-background/80 [&_code]:text-rose-600 dark:[&_code]:text-emerald-300 [&_code]:font-mono [&_code]:text-[0.88em] [&_code]:inline-block [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate]"
+                dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(arTranslation.summaryAr) }}
+              />
+            </div>
+          </div>
+        )}
+
         {lesson.blocks.map((blk, idx) => renderBlock(blk, idx))}
 
         {/* Quick Launch Playground button if the page only had inline tables/demos */}
@@ -442,13 +556,13 @@ export function W3LessonCanvas({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
-              Try it Yourself » — جرّب الكود الآن
+              {isAr ? "جرّب الكود بنفسك الآن »" : "Try it Yourself »"}
             </button>
           </div>
         )}
       </div>
 
-      {/* Live W3Schools-Style "Try it Yourself" Interactive Modal */}
+      {/* Live "Try it Yourself" Interactive C# Runner Modal */}
       {runnerOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm"

@@ -1,7 +1,54 @@
 /**
- * Types, loader, and progress helpers for the complete W3Schools C# Replica
- * (137 lessons, 352 runnable trycs demos, 85 exercise topics / 438 interactive exercises).
+ * Types, loader, and progress helpers for the complete CIC Cloud C# & OOP Curriculum
+ * (137 lessons, 352 runnable demos, 85 exercise topics / 438 interactive exercises,
+ *  plus on-demand meaning-based Arabic translations).
  */
+
+export type CSharpContentLang = "en" | "ar";
+
+export const CSHARP_CONTENT_LANG_STORAGE_KEY = "cic_csharp_content_lang_v1";
+
+/** Default lesson/exercise language is English ("en"), with optional meaning-based Arabic ("ar"). */
+export function loadCSharpContentLang(): CSharpContentLang {
+  try {
+    const val = localStorage.getItem(CSHARP_CONTENT_LANG_STORAGE_KEY);
+    return val === "ar" ? "ar" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+export function saveCSharpContentLang(lang: CSharpContentLang): void {
+  try {
+    localStorage.setItem(CSHARP_CONTENT_LANG_STORAGE_KEY, lang);
+  } catch {}
+}
+
+export interface ArabicBlockTranslation {
+  text?: string;
+  html?: string;
+  items?: string[];
+  title?: string;
+  descriptionHtml?: string;
+  paragraphs?: string[];
+  bullets?: string[];
+  headers?: string[];
+  rows?: Record<string, Record<string, string>>;
+}
+
+export interface ArabicLessonTranslation {
+  summaryAr?: string;
+  blocks: Record<string, ArabicBlockTranslation>;
+}
+
+export interface ArabicExerciseTranslation {
+  promptAr: string;
+  optionsAr?: string[];
+  meaningAr?: string;
+}
+
+export type ArabicLessonsMap = Record<string, ArabicLessonTranslation>;
+export type ArabicExercisesMap = Record<string, Record<string, ArabicExerciseTranslation>>;
 
 export interface W3TableCell {
   text: string;
@@ -96,6 +143,8 @@ export interface W3CSharpBundle {
 }
 
 let cachedBundlePromise: Promise<W3CSharpBundle> | null = null;
+let cachedArabicLessonsPromise: Promise<ArabicLessonsMap> | null = null;
+let cachedArabicExercisesPromise: Promise<ArabicExercisesMap> | null = null;
 
 export function loadW3CSharpBundle(): Promise<W3CSharpBundle> {
   if (!cachedBundlePromise) {
@@ -122,8 +171,40 @@ export function loadW3CSharpBundle(): Promise<W3CSharpBundle> {
   return cachedBundlePromise;
 }
 
+/** Lazily loads meaning-based Arabic translations for all 137 lessons (0 KB overhead in default English mode). */
+export function loadArabicLessons(): Promise<ArabicLessonsMap> {
+  if (!cachedArabicLessonsPromise) {
+    cachedArabicLessonsPromise = fetch("/data/csharp/lessons-ar.json")
+      .then((r) => {
+        if (!r.ok) throw new Error(`Failed to load Arabic lessons (${r.status})`);
+        return r.json() as Promise<ArabicLessonsMap>;
+      })
+      .catch((err) => {
+        cachedArabicLessonsPromise = null;
+        throw err;
+      });
+  }
+  return cachedArabicLessonsPromise;
+}
+
+/** Lazily loads meaning-based Arabic translations & explanations for all 438 exercises. */
+export function loadArabicExercises(): Promise<ArabicExercisesMap> {
+  if (!cachedArabicExercisesPromise) {
+    cachedArabicExercisesPromise = fetch("/data/csharp/exercises-ar.json")
+      .then((r) => {
+        if (!r.ok) throw new Error(`Failed to load Arabic exercises (${r.status})`);
+        return r.json() as Promise<ArabicExercisesMap>;
+      })
+      .catch((err) => {
+        cachedArabicExercisesPromise = null;
+        throw err;
+      });
+  }
+  return cachedArabicExercisesPromise;
+}
+
 /**
- * Ensures any short W3Schools C# snippet can run cleanly in our browser C# Playground.
+ * Ensures any short C# snippet can run cleanly in our browser C# Playground.
  */
 export function ensureRunnableCSharp(rawCode: string): string {
   const code = rawCode.trim();
@@ -183,7 +264,7 @@ export function exerciseKey(topicSlug: string, questionIdx: number): string {
 }
 
 /**
- * Safe inline HTML sanitizer for W3Schools text blocks (allows only benign inline formatting tags).
+ * Safe inline HTML sanitizer for C# lesson & exercise text blocks (allows only benign inline formatting tags).
  */
 export function sanitizeW3InlineHtml(html: string): string {
   return html

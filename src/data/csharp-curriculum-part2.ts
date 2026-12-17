@@ -23,7 +23,7 @@ export const CSHARP_LESSONS_PART2: CSharpLesson[] = [
             ["Abstraction (التجريد)", "إظهار الأساسيات فقط وإخفاء تفاصيل التنفيذ المعقدة", "abstract class و interface"],
           ],
         },
-        tip: "تشبيه W3Schools الشهير: الـ Class هو القالب (مثل: Fruit أو Car)، والـ Object هو النسخة الحقيقية من القالب (مثل: Apple, Banana أو BMW, Volvo).",
+        tip: "التشبيه البرمجي الشهير: الـ Class هو القالب (مثل: Fruit أو Car)، والـ Object هو النسخة الحقيقية من القالب (مثل: Apple, Banana أو BMW, Volvo).",
       },
     ],
     playground: {
@@ -1238,7 +1238,7 @@ class Program
     trackId: "howtos",
     titleAr: "أمثلة عملية: الأرقام والخوارزميات (How-To)",
     titleEn: "C# How-To: Numbers & Algorithms",
-    summary: "أشهر مسائل W3Schools العملية على الأرقام: تبديل متغيرين، فردي/زوجي، عكس رقم، الأعداد الأولية، فيبوناتشي، و GCD.",
+    summary: "أشهر المسائل العملية على الأرقام: تبديل متغيرين، فردي/زوجي، عكس رقم، الأعداد الأولية، فيبوناتشي، و GCD.",
     readTimeMin: 6,
     w3RefSlug: "cs_howtos.php",
     sections: [
@@ -1350,7 +1350,7 @@ class Program {
     trackId: "howtos",
     titleAr: "أمثلة عملية: النصوص والمصفوفات (How-To)",
     titleEn: "C# How-To: Strings & Arrays",
-    summary: "أشهر مسائل W3Schools على النصوص والمصفوفات: عكس نص، فحص Palindrome، عدّ الكلمات والحروف المتحركة، وإزالة التكرار.",
+    summary: "أشهر المسائل العملية على النصوص والمصفوفات: عكس نص، فحص Palindrome، عدّ الكلمات والحروف المتحركة، وإزالة التكرار.",
     readTimeMin: 6,
     w3RefSlug: "cs_howto_reverse_string.php",
     sections: [

@@ -13,14 +13,13 @@ import {
   Search,
   Sparkles,
   Menu,
-  X,
   ArrowRight,
-  ExternalLink,
   Award,
   XCircle,
   Layers,
   ListChecks,
   Loader2,
+  PanelRightOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,17 +34,27 @@ import {
 } from "@/data/csharp-curriculum";
 import {
   loadW3CSharpBundle,
+  loadArabicLessons,
+  loadArabicExercises,
+  loadCSharpContentLang,
+  saveCSharpContentLang,
   loadCompletedExerciseKeys,
   saveCompletedExerciseKeys,
   type W3CSharpBundle,
   type W3Lesson,
+  type CSharpContentLang,
+  type ArabicLessonsMap,
+  type ArabicExercisesMap,
 } from "@/data/csharp-w3-types";
 import { W3LessonCanvas } from "@/components/csharp/W3LessonCanvas";
 import { W3ExerciseRunner } from "@/components/csharp/W3ExerciseRunner";
+import { ContentLangToggle } from "@/components/csharp/ContentLangToggle";
+import { SlideableRightSidebar } from "@/components/csharp/SlideableRightSidebar";
 
 const OOP_COURSE_ID = "b7afc4d8-2a2e-4f10-ba94-2a51a2930526";
+const SIDEBAR_COLLAPSED_KEY = "cic_csharp_sidebar_collapsed_v1";
 
-/** Backwards-compatible aliases from previous short lesson IDs to exact W3Schools lesson IDs */
+/** Backwards-compatible aliases from previous short lesson IDs to canonical lesson IDs */
 const LEGACY_LESSON_ALIASES: Record<string, string> = {
   "classes-objects": "classes",
   "constructors-this": "constructors",
@@ -177,9 +186,33 @@ export default function LearnCSharpPage() {
   const [bundleError, setBundleError] = useState<string | null>(null);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [desktopSidebarCollapsed, setDesktopSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [contentLang, setContentLang] = useState<CSharpContentLang>(() => loadCSharpContentLang());
+  const [arLessons, setArLessons] = useState<ArabicLessonsMap | null>(null);
+  const [arExercises, setArExercises] = useState<ArabicExercisesMap | null>(null);
+  const [arLoading, setArLoading] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [completedIds, setCompletedIds] = useState<string[]>(() => loadCSharpCompletedIds());
   const [completedExKeys, setCompletedExKeys] = useState<string[]>(() => loadCompletedExerciseKeys());
+
+  const handleDesktopSidebarCollapsedChange = (collapsed: boolean) => {
+    setDesktopSidebarCollapsed(collapsed);
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? "1" : "0");
+    } catch {}
+  };
+
+  const handleChangeContentLang = (nextLang: CSharpContentLang) => {
+    setContentLang(nextLang);
+    saveCSharpContentLang(nextLang);
+  };
 
   // Free Playground State
   const [freeCode, setFreeCode] = useState(PLAYGROUND_TEMPLATES[0].code);
@@ -191,7 +224,7 @@ export default function LearnCSharpPage() {
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
 
-  // Load full W3Schools C# bundle (137 lessons, 85 exercise suites / 438 questions, 352 runnable demos)
+  // Load full C# interactive bundle (137 lessons, 85 exercise suites / 438 questions, 352 runnable demos)
   useEffect(() => {
     let active = true;
     loadW3CSharpBundle()
@@ -199,12 +232,34 @@ export default function LearnCSharpPage() {
         if (active) setBundle(data);
       })
       .catch((err) => {
-        if (active) setBundleError(err?.message || "تعذر تحميل منهج W3Schools");
+        if (active) setBundleError(err?.message || "تعذر تحميل منهج C# التفاعلي");
       });
     return () => {
       active = false;
     };
   }, []);
+
+  // Lazily load meaning-based Arabic translations ONLY when student selects Arabic mode (English default = 0 extra KB!)
+  useEffect(() => {
+    if (contentLang !== "ar") return;
+    if (arLessons && arExercises) return;
+    let active = true;
+    setArLoading(true);
+    Promise.all([loadArabicLessons(), loadArabicExercises()])
+      .then(([lAr, eAr]) => {
+        if (active) {
+          setArLessons(lAr);
+          setArExercises(eAr);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setArLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [contentLang, arLessons, arExercises]);
 
   // Sync ?exercise= query parameter
   useEffect(() => {
@@ -335,7 +390,7 @@ export default function LearnCSharpPage() {
     }
   };
 
-  // Group all 137 W3Schools lessons by their official W3Schools section group
+  // Group all 137 C# lessons by curriculum section group
   const groupedLessons = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const groupOrder: string[] = [];
@@ -399,7 +454,7 @@ export default function LearnCSharpPage() {
         </div>
         <div className="space-y-1">
           <div className="flex items-center justify-between text-[11px] font-semibold">
-            <span className="text-muted-foreground">تقدّمك في منهج W3Schools</span>
+            <span className="text-muted-foreground">تقدّمك في مسار C#</span>
             <span className="text-[#04AA6D] dark:text-emerald-400">
               {completedValidCount} / {lessons.length} ({completionPct}%)
             </span>
@@ -496,7 +551,7 @@ export default function LearnCSharpPage() {
           );
         })}
 
-        {/* Quick jump to W3Schools Exercises & Final Quiz */}
+        {/* Quick jump to Interactive Exercises & Final Quiz */}
         <div className="pt-2 border-t border-border/60 space-y-2">
           <button
             type="button"
@@ -509,7 +564,7 @@ export default function LearnCSharpPage() {
           >
             <span className="flex items-center gap-2">
               <ListChecks className="w-4 h-4" />
-              تمارين W3Schools ({totalExercisesCount} تمرين)
+              بنك التمارين التفاعلية ({totalExercisesCount} تمرين)
             </span>
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
@@ -556,7 +611,7 @@ export default function LearnCSharpPage() {
               <span className="text-muted-foreground/50">•</span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400">
                 <Sparkles className="w-3 h-3" />
-                نسخة W3Schools C# الكاملة
+                أكاديمية CIC التفاعلية للـ C# و OOP
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-display font-extrabold flex items-center gap-2.5 text-foreground">
@@ -566,12 +621,27 @@ export default function LearnCSharpPage() {
               تعلم سي شارب مع CIC!
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              {lessons.length || 137} درس كامل مطابق لـ W3Schools • {Object.keys(demos).length || 352} مثال قابل للتشغيل المباشر •{" "}
-              {exercises.length || 85} موضوع تمارين ({totalExercisesCount || 438} تمرين سحب وإفلات وإكمال كود واختياري)
+              {lessons.length || 137} درساً تفاعلياً باللغتين الإنجليزية والعربية بالمعنى • {Object.keys(demos).length || 352} مثال قابل للتشغيل المباشر •{" "}
+              {exercises.length || 85} موضوع تمارين ({totalExercisesCount || 438} تمرين عملي)
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {mode !== "exercises" && desktopSidebarCollapsed && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  playClickSfx();
+                  handleDesktopSidebarCollapsedChange(false);
+                }}
+                className="hidden lg:inline-flex gap-1.5"
+              >
+                <PanelRightOpen className="w-4 h-4 text-[#04AA6D]" />
+                إظهار الفهرس
+              </Button>
+            )}
+
             {mode === "learn" && (
               <Button
                 size="sm"
@@ -653,7 +723,7 @@ export default function LearnCSharpPage() {
         <div className="glass-card rounded-2xl p-12 text-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-[#04AA6D] mx-auto" />
           <p className="text-sm font-medium text-muted-foreground">
-            جاري تحميل منهج W3Schools C# الكامل (137 درس و 438 تمرين تفاعلي)...
+            جاري تحميل منهج C# التفاعلي الكامل (137 درساً و 438 تمريناً عملياً)...
           </p>
         </div>
       )}
@@ -667,7 +737,7 @@ export default function LearnCSharpPage() {
         </div>
       )}
 
-      {/* ==================== FULL W3SCHOOLS EXERCISES ARENA MODE ==================== */}
+      {/* ==================== FULL INTERACTIVE EXERCISES ARENA MODE ==================== */}
       {bundle && mode === "exercises" && (
         <W3ExerciseRunner
           allTopics={exercises}
@@ -680,46 +750,26 @@ export default function LearnCSharpPage() {
           onOpenLesson={(lId) => goToLesson(lId)}
           completedKeys={completedExKeys}
           onMarkSolved={markExerciseSolved}
+          contentLang={contentLang}
+          onChangeContentLang={handleChangeContentLang}
+          arExercises={arExercises}
+          arLoading={arLoading}
+          sidebarCollapsed={desktopSidebarCollapsed}
+          onSidebarCollapsedChange={handleDesktopSidebarCollapsedChange}
         />
       )}
 
       {/* ==================== LESSONS / PLAYGROUND / QUIZ LAYOUT ==================== */}
       {bundle && mode !== "exercises" && (
-        <>
-          {/* Mobile Sidebar Drawer */}
-          {sidebarOpen && (
-            <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="فهرس دروس W3Schools C#">
-              <div
-                className="fixed inset-0 bg-black/55 backdrop-blur-sm"
-                onClick={() => setSidebarOpen(false)}
-              />
-              <div className="relative z-10 w-80 max-w-[85vw] h-full bg-background border-e border-border shadow-2xl flex flex-col">
-                <div className="p-3.5 border-b border-border flex items-center justify-between">
-                  <span className="font-bold text-sm flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-[#04AA6D]" />
-                    فهرس W3Schools C# ({lessons.length})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setSidebarOpen(false)}
-                    aria-label="إغلاق القائمة"
-                    className="p-1.5 rounded-lg hover:bg-secondary cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-                <div className="flex-1 min-h-0">{renderSidebarContent()}</div>
-              </div>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* Desktop Sticky W3Schools Sidebar */}
-            <aside className="hidden lg:block lg:col-span-3 sticky top-24 glass-card rounded-2xl border border-border/60 overflow-hidden h-[calc(100vh-7.5rem)]">
-              {renderSidebarContent()}
-            </aside>
-
-            <main className="lg:col-span-9 space-y-5 min-w-0">
+        <SlideableRightSidebar
+          title={`فهرس الدروس (${lessons.length})`}
+          icon={<Layers className="w-4 h-4 text-[#04AA6D] shrink-0" />}
+          desktopCollapsed={desktopSidebarCollapsed}
+          onDesktopCollapsedChange={handleDesktopSidebarCollapsedChange}
+          mobileOpen={sidebarOpen}
+          onMobileOpenChange={setSidebarOpen}
+          sidebarContent={renderSidebarContent()}
+        >
               {/* ==================== LEARN MODE ==================== */}
               {mode === "learn" && lesson && (
                 <>
@@ -740,6 +790,11 @@ export default function LearnCSharpPage() {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
+                        <ContentLangToggle
+                          value={contentLang}
+                          onChange={handleChangeContentLang}
+                          loading={arLoading}
+                        />
                         {lesson.exerciseTopic && (
                           <button
                             type="button"
@@ -750,15 +805,6 @@ export default function LearnCSharpPage() {
                             تمارين الدرس ({exerciseCountByTopic[lesson.exerciseTopic] || 0})
                           </button>
                         )}
-                        <a
-                          href={`https://www.w3schools.com/cs/${lesson.slug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-secondary hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                          <ExternalLink className="w-3 h-3" />
-                          W3Schools الأصلي
-                        </a>
                         <Button
                           size="sm"
                           variant={completedIds.includes(lesson.id) ? "default" : "outline"}
@@ -783,11 +829,11 @@ export default function LearnCSharpPage() {
                         {activeLessonIndex + 1}. {lesson.titleAr}
                       </h2>
                       <p className="text-xs text-muted-foreground font-mono mt-0.5" dir="ltr">
-                        {lesson.titleEn} — ({lesson.slug})
+                        {lesson.titleEn}
                       </p>
                     </div>
 
-                    {/* Top W3Schools-style Prev / Next Bar */}
+                    {/* Top Prev / Next Bar */}
                     <div className="flex items-center justify-between pt-2 border-t border-border/50">
                       <Button
                         size="sm"
@@ -824,15 +870,19 @@ export default function LearnCSharpPage() {
                     </div>
                   </div>
 
-                  {/* Full W3Schools Lesson Blocks + Interactive Try it Yourself Runner */}
+                  {/* Full Bilingual Lesson Blocks + Interactive Try it Yourself Runner */}
                   <W3LessonCanvas
                     lesson={lesson}
                     demos={demos}
+                    contentLang={contentLang}
+                    onChangeContentLang={handleChangeContentLang}
+                    arTranslation={arLessons?.[lesson.id] || null}
+                    arLoading={arLoading}
                     arabicCompanion={arabicCompanion}
                     onNavigateSlug={(slug) => goToLesson(slug)}
                   />
 
-                  {/* Embedded W3Schools Exercise Suite for this exact lesson! */}
+                  {/* Embedded Interactive Exercise Suite for this exact lesson */}
                   {lesson.exerciseTopic && exercises.some((e) => e.topicSlug === lesson.exerciseTopic) && (
                     <W3ExerciseRunner
                       embedded
@@ -842,6 +892,10 @@ export default function LearnCSharpPage() {
                       onOpenFullArena={(slug) => openExerciseArena(slug)}
                       completedKeys={completedExKeys}
                       onMarkSolved={markExerciseSolved}
+                      contentLang={contentLang}
+                      onChangeContentLang={handleChangeContentLang}
+                      arExercises={arExercises}
+                      arLoading={arLoading}
                     />
                   )}
 
@@ -976,7 +1030,7 @@ export default function LearnCSharpPage() {
                           الاختبار الشامل: C# &amp; Object-Oriented Programming (CS 210)
                         </h2>
                         <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                          25 سؤالاً تغطي منهج W3Schools و OOP بالكامل — احصل على 70% فأكثر لفتح شارة إتمام المسار!
+                          25 سؤالاً تغطي منهج C# و OOP بالكامل — احصل على 70% فأكثر لفتح شارة إتمام المسار!
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -1100,9 +1154,7 @@ export default function LearnCSharpPage() {
                   )}
                 </div>
               )}
-            </main>
-          </div>
-        </>
+        </SlideableRightSidebar>
       )}
     </div>
   );

@@ -14,7 +14,7 @@ import {
   GripVertical,
   Trophy,
   Menu,
-  X,
+  Lightbulb,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,12 +23,16 @@ import { playClickSfx } from "@/hooks/use-sfx";
 import {
   type W3ExerciseTopic,
   type W3ExerciseQuestion,
+  type CSharpContentLang,
+  type ArabicExercisesMap,
   exerciseKey,
   sanitizeW3InlineHtml,
 } from "@/data/csharp-w3-types";
+import { ContentLangToggle } from "./ContentLangToggle";
+import { SlideableRightSidebar } from "./SlideableRightSidebar";
 
 interface W3ExerciseRunnerProps {
-  /** All 85 W3Schools exercise topics */
+  /** All 85 C# exercise topics */
   allTopics: W3ExerciseTopic[];
   /** Currently active topicSlug (e.g. "operators_logical") */
   topicSlug: string;
@@ -44,7 +48,18 @@ interface W3ExerciseRunnerProps {
   completedKeys: string[];
   /** Persist newly solved exercise */
   onMarkSolved: (key: string) => void;
+  /** Current explanation language ("en" default, "ar" meaning-based Arabic) */
+  contentLang: CSharpContentLang;
+  onChangeContentLang: (lang: CSharpContentLang) => void;
+  /** Pre-generated meaning-based Arabic translations for exercises */
+  arExercises?: ArabicExercisesMap | null;
+  arLoading?: boolean;
+  /** Desktop right-sidebar collapsed state (shared with LearnCSharpPage) */
+  sidebarCollapsed?: boolean;
+  onSidebarCollapsedChange?: (collapsed: boolean) => void;
 }
+
+const HAS_INLINE_HTML_RE = /<\/?(?:code|strong|em|b|i|br|span)\b/i;
 
 export function W3ExerciseRunner({
   allTopics,
@@ -55,7 +70,17 @@ export function W3ExerciseRunner({
   onOpenFullArena,
   completedKeys,
   onMarkSolved,
+  contentLang,
+  onChangeContentLang,
+  arExercises,
+  arLoading = false,
+  sidebarCollapsed = false,
+  onSidebarCollapsedChange,
 }: W3ExerciseRunnerProps) {
+  const isAr = contentLang === "ar";
+  const [localCollapsed, setLocalCollapsed] = useState(false);
+  const desktopCollapsed = onSidebarCollapsedChange ? sidebarCollapsed : localCollapsed;
+  const setDesktopCollapsed = onSidebarCollapsedChange || setLocalCollapsed;
   const topicIndex = useMemo(() => {
     const idx = allTopics.findIndex((t) => t.topicSlug === topicSlug);
     return idx >= 0 ? idx : 0;
@@ -423,9 +448,13 @@ export function W3ExerciseRunner({
   // Render Multiple Choice / True-False
   const renderMcq = () => {
     if (question.type !== "mcq") return null;
+    const arQ = isAr ? arExercises?.[topic.topicSlug]?.[String(question.index)] : undefined;
+    const hasArOpts = Boolean(isAr && arQ?.optionsAr && arQ.optionsAr.length === question.options.length);
+    const displayOptions = hasArOpts ? arQ!.optionsAr! : question.options;
+
     return (
-      <div className="grid grid-cols-1 gap-2.5" dir="ltr">
-        {question.options.map((opt, idx) => {
+      <div className="grid grid-cols-1 gap-2.5" dir={hasArOpts ? "rtl" : "ltr"}>
+        {displayOptions.map((opt, idx) => {
           const isPicked = mcqChoice === idx;
           const isRight = idx === question.correctIndex;
           let cls =
@@ -443,6 +472,7 @@ export function W3ExerciseRunner({
               cls = "border-border/50 bg-background/50 text-foreground/80";
             }
           }
+          const isHtmlOpt = HAS_INLINE_HTML_RE.test(opt);
           return (
             <button
               key={idx}
@@ -453,7 +483,7 @@ export function W3ExerciseRunner({
                 setShowAnswer(false);
                 setMcqChoice(idx);
               }}
-              className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-all flex items-center justify-between gap-3 cursor-pointer ${cls}`}
+              className={`w-full ${hasArOpts ? "text-right" : "text-left"} px-4 py-3 rounded-xl border text-sm transition-all flex items-center justify-between gap-3 cursor-pointer ${cls}`}
             >
               <div className="flex items-center gap-3 min-w-0">
                 <span
@@ -465,7 +495,18 @@ export function W3ExerciseRunner({
                 >
                   {String.fromCharCode(65 + idx)}
                 </span>
-                <span className="font-mono text-xs sm:text-sm break-words">{opt}</span>
+                {isHtmlOpt ? (
+                  <span
+                    className={`text-xs sm:text-sm break-words leading-relaxed [&_code]:font-mono [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-secondary [&_code]:inline-block [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate] ${
+                      hasArOpts ? "" : "font-mono"
+                    }`}
+                    dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(opt) }}
+                  />
+                ) : (
+                  <span className={`${hasArOpts ? "text-xs sm:text-sm" : "font-mono text-xs sm:text-sm"} break-words`}>
+                    {opt}
+                  </span>
+                )}
               </div>
               {(status === "correct" || showAnswer) && isRight && (
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -486,7 +527,7 @@ export function W3ExerciseRunner({
         <div className="flex items-center justify-between">
           <span className="font-bold text-xs flex items-center gap-1.5 text-foreground">
             <ListChecks className="w-4 h-4 text-emerald-500" />
-            تمارين W3Schools ({allTopics.length} موضوع)
+            بنك تمارين C# ({allTopics.length} موضوع)
           </span>
           <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
             {completedKeys.length} / {totalExercisesCount}
@@ -562,9 +603,18 @@ export function W3ExerciseRunner({
     </div>
   );
 
+  const arQuestion = isAr ? arExercises?.[topic.topicSlug]?.[String(question.index)] : undefined;
+  const activePromptHtml =
+    isAr && arQuestion?.promptAr
+      ? arQuestion.promptAr
+      : question.type === "fillblank"
+        ? question.promptHtml
+        : question.questionHtml;
+  const promptIsRtl = Boolean(isAr && arQuestion?.promptAr);
+
   const exerciseCard = (
     <div className="glass-card rounded-2xl overflow-hidden border border-emerald-500/30 shadow-lg">
-      {/* Authentic W3Schools-style dark emerald header */}
+      {/* Dark emerald interactive exercise header */}
       <div className="bg-gradient-to-l from-[#04AA6D] to-[#059862] text-white px-4 sm:px-6 py-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -591,7 +641,13 @@ export function W3ExerciseRunner({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <ContentLangToggle
+              value={contentLang}
+              onChange={onChangeContentLang}
+              loading={arLoading}
+              inverted
+            />
             {!embedded && (
               <Button
                 size="sm"
@@ -665,14 +721,12 @@ export function W3ExerciseRunner({
 
       {/* Exercise Body */}
       <div className="p-5 sm:p-6 space-y-5 bg-card/60">
-        {/* Question prompt (rendered cleanly LTR for authentic English W3Schools prompts & code spans) */}
+        {/* Question prompt (English default LTR, or meaning-based Arabic RTL with inline LTR code spans) */}
         <div
-          dir="ltr"
-          className="text-sm sm:text-base font-semibold text-foreground leading-relaxed w3-inline-prompt [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-secondary [&_code]:text-emerald-600 dark:[&_code]:text-emerald-400 [&_code]:font-mono [&_code]:text-[0.9em]"
+          dir={promptIsRtl ? "rtl" : "ltr"}
+          className="text-sm sm:text-base font-semibold text-foreground leading-relaxed w3-inline-prompt [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-secondary [&_code]:text-emerald-600 dark:[&_code]:text-emerald-400 [&_code]:font-mono [&_code]:text-[0.9em] [&_code]:inline-block [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate]"
           dangerouslySetInnerHTML={{
-            __html: sanitizeW3InlineHtml(
-              question.type === "fillblank" ? question.promptHtml : question.questionHtml
-            ),
+            __html: sanitizeW3InlineHtml(activePromptHtml),
           }}
         />
 
@@ -680,6 +734,25 @@ export function W3ExerciseRunner({
         {question.type === "dragdrop" && renderDragDropCode()}
         {question.type === "fillblank" && renderFillBlankCode()}
         {question.type === "mcq" && renderMcq()}
+
+        {/* Meaning & Conceptual Explanation Box (shown in Arabic mode when answered or showing answer) */}
+        {isAr && arQuestion?.meaningAr && (status !== "idle" || showAnswer) && (
+          <div
+            dir="rtl"
+            className="rounded-xl bg-amber-500/10 border border-amber-500/30 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-foreground/95 leading-relaxed"
+          >
+            <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-bold text-amber-700 dark:text-amber-300 me-1.5">
+                المعنى والفهم:
+              </span>
+              <span
+                className="[&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-secondary [&_code]:font-mono [&_code]:inline-block [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate]"
+                dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(arQuestion.meaningAr) }}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Feedback Banner */}
         {status === "correct" && (
@@ -801,62 +874,42 @@ export function W3ExerciseRunner({
     return exerciseCard;
   }
 
-  // Full Arena Mode with sticky 85-topic W3Schools sidebar
+  // Full Arena Mode with slideable right 85-topic sidebar
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/55 backdrop-blur-sm"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <div className="relative z-10 w-80 max-w-[85vw] h-full bg-background border-e border-border shadow-2xl flex flex-col">
-            <div className="p-3 border-b border-border flex items-center justify-between">
-              <span className="font-bold text-sm">كل تمارين C# ({allTopics.length})</span>
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-secondary"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="flex-1 min-h-0">{renderTopicMenuList()}</div>
-          </div>
-        </div>
-      )}
+    <SlideableRightSidebar
+      title={`تمارين C# (${allTopics.length})`}
+      icon={<ListChecks className="w-4 h-4 text-[#04AA6D] shrink-0" />}
+      desktopCollapsed={desktopCollapsed}
+      onDesktopCollapsedChange={setDesktopCollapsed}
+      mobileOpen={mobileMenuOpen}
+      onMobileOpenChange={setMobileMenuOpen}
+      sidebarContent={renderTopicMenuList()}
+    >
+      {exerciseCard}
 
-      <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-24 glass-card rounded-2xl border border-border/60 overflow-hidden h-[calc(100vh-7.5rem)]">
-        {renderTopicMenuList()}
-      </aside>
-
-      <div className="lg:col-span-8 xl:col-span-9 space-y-4 min-w-0">
-        {exerciseCard}
-
-        {/* Topic-to-Topic navigation */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!prevTopic}
-            onClick={() => prevTopic && onSelectTopic(prevTopic.topicSlug)}
-            className="gap-1.5 text-xs"
-          >
-            <ChevronRight className="w-4 h-4" />
-            {prevTopic ? `الموضوع السابق: ${prevTopic.titleAr}` : "بداية التمارين"}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!nextTopic}
-            onClick={() => nextTopic && onSelectTopic(nextTopic.topicSlug)}
-            className="gap-1.5 text-xs"
-          >
-            {nextTopic ? `الموضوع التالي: ${nextTopic.titleAr}` : "نهاية التمارين 🎉"}
-            <ChevronLeft className="w-4 h-4" />
-          </Button>
-        </div>
+      {/* Topic-to-Topic navigation */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!prevTopic}
+          onClick={() => prevTopic && onSelectTopic(prevTopic.topicSlug)}
+          className="gap-1.5 text-xs"
+        >
+          <ChevronRight className="w-4 h-4" />
+          {prevTopic ? `الموضوع السابق: ${prevTopic.titleAr}` : "بداية التمارين"}
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!nextTopic}
+          onClick={() => nextTopic && onSelectTopic(nextTopic.topicSlug)}
+          className="gap-1.5 text-xs"
+        >
+          {nextTopic ? `الموضوع التالي: ${nextTopic.titleAr}` : "نهاية التمارين 🎉"}
+          <ChevronLeft className="w-4 h-4" />
+        </Button>
       </div>
-    </div>
+    </SlideableRightSidebar>
   );
 }

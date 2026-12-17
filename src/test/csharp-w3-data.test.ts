@@ -3,14 +3,26 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { runCSharpCode } from "../lib/csharp-runner";
-import type { W3Lesson, W3ExerciseTopic } from "../data/csharp-w3-types";
+import {
+  loadCSharpContentLang,
+  type W3Lesson,
+  type W3ExerciseTopic,
+  type ArabicLessonsMap,
+  type ArabicExercisesMap,
+} from "../data/csharp-w3-types";
 
 const dataDir = path.resolve(process.cwd(), "public/data/csharp");
 const lessons: W3Lesson[] = JSON.parse(fs.readFileSync(path.join(dataDir, "w3-lessons.json"), "utf8"));
 const exercises: W3ExerciseTopic[] = JSON.parse(fs.readFileSync(path.join(dataDir, "w3-exercises.json"), "utf8"));
 const demos: Record<string, string> = JSON.parse(fs.readFileSync(path.join(dataDir, "w3-demos.json"), "utf8"));
+const lessonsAr: ArabicLessonsMap = JSON.parse(fs.readFileSync(path.join(dataDir, "lessons-ar.json"), "utf8"));
+const exercisesAr: ArabicExercisesMap = JSON.parse(fs.readFileSync(path.join(dataDir, "exercises-ar.json"), "utf8"));
 
-describe("W3Schools C# Complete Replica Datasets", () => {
+describe("CIC Cloud Interactive C# & OOP Curriculum Datasets", () => {
+  it("defaults content language to English when unset", () => {
+    expect(loadCSharpContentLang()).toBe("en");
+  });
+
   it("contains all 137 lessons with zero empty blocks and includes C# Logical Operators", () => {
     expect(lessons.length).toBe(137);
     expect(lessons.every((l) => Array.isArray(l.blocks) && l.blocks.length > 0)).toBe(true);
@@ -22,7 +34,7 @@ describe("W3Schools C# Complete Replica Datasets", () => {
     expect(logical?.demoIds).toEqual(["demo_oper_logical1", "demo_oper_logical2", "demo_oper_logical3"]);
   });
 
-  it("contains all 85 W3Schools exercise topics (438 questions) with valid schemas", () => {
+  it("contains all 85 exercise topics (438 questions) with valid schemas", () => {
     expect(exercises.length).toBe(85);
     const allQ = exercises.flatMap((e) => e.questions);
     expect(allQ.length).toBe(438);
@@ -50,7 +62,40 @@ describe("W3Schools C# Complete Replica Datasets", () => {
     expect(logEx?.questions[0].type).toBe("dragdrop");
   });
 
-  it("contains all 352 runnable trycs demos and executes Logical Operators demos cleanly", () => {
+  it("provides 100% meaning-based Arabic coverage for all 137 lessons and 438 exercises", () => {
+    expect(Object.keys(lessonsAr).length).toBe(137);
+    for (const l of lessons) {
+      const tr = lessonsAr[l.id];
+      expect(tr, `Missing Arabic lesson ${l.id}`).toBeDefined();
+      expect(tr.summaryAr && tr.summaryAr.length > 10).toBe(true);
+      expect(Object.keys(tr.blocks).length).toBeGreaterThan(0);
+    }
+
+    expect(Object.keys(exercisesAr).length).toBe(85);
+    let totalArQ = 0;
+    for (const topic of exercises) {
+      const topicMap = exercisesAr[topic.topicSlug];
+      expect(topicMap, `Missing Arabic exercise topic ${topic.topicSlug}`).toBeDefined();
+      for (const q of topic.questions) {
+        const qAr = topicMap[String(q.index)];
+        expect(qAr, `Missing Arabic exercise ${topic.topicSlug}:${q.index}`).toBeDefined();
+        expect(qAr.promptAr.trim().length).toBeGreaterThan(3);
+        expect((qAr.meaningAr || "").trim().length).toBeGreaterThan(5);
+        totalArQ++;
+      }
+    }
+    expect(totalArQ).toBe(438);
+  });
+
+  it("contains zero visible W3Schools branding across all curriculum JSON files", () => {
+    const files = ["w3-lessons.json", "w3-exercises.json", "w3-demos.json", "lessons-ar.json", "exercises-ar.json"];
+    for (const f of files) {
+      const visibleText = fs.readFileSync(path.join(dataDir, f), "utf8").replace(/<[^>]+>/g, " ");
+      expect(visibleText).not.toMatch(/w3schools|\bw3\b/i);
+    }
+  });
+
+  it("contains all 352 runnable demos and executes Logical Operators demos cleanly", () => {
     expect(Object.keys(demos).length).toBe(352);
 
     const r1 = runCSharpCode(demos["demo_oper_logical1"]);
