@@ -15,6 +15,15 @@ import {
   compareFingerprints,
   type ContentFingerprint,
 } from "./content-fingerprint";
+import { broadcastWebPush } from "./web-push-worker";
+import {
+  parseQuizViewPage,
+  parseReviewOrQuizUrl,
+  fetchAndParseQuizReview,
+  buildQuizReviewPdf,
+  buildQuizReviewTextSummary,
+  type ParsedQuizReview,
+} from "./moodle-quiz-review";
 
 export interface MoodleSyncEnv {
   R2_BUCKET: {
@@ -486,6 +495,260 @@ function findExistingMaterialMatch(
     }
   }
   return null;
+}
+
+/**
+ * Detect whether a course already has a manually uploaded Model Answer / Review PDF
+ * for a given Moodle quiz, without conflating "Term Quiz 1" with "Quiz 1".
+ */
+export function findExistingQuizReviewMatch(
+  existingMaterials: Array<Record<string, any>>,
+  quizTitle: string,
+  cmid: string
+): Record<string, any> | null {
+  const cleanQuiz = quizTitle.replace(/\s*\(quiz\)\s*$/i, "").trim();
+  const normQuiz = normalizeForCompare(cleanQuiz);
+
+  const extractQuizKey = (text: string): { kind: string; num: number } | null => {
+    const n = normalizeForCompare(text);
+    const termQuiz = n.match(/\bterm\s+quiz\s*0*(\d+)\b/i);
+    if (termQuiz) return { kind: "term_quiz", num: Number(termQuiz[1]) };
+    const quizNum = n.match(/\bquiz\s*0*(\d+)\b/i);
+    if (quizNum && !/\bterm\s+quiz\b/i.test(n)) return { kind: "quiz", num: Number(quizNum[1]) };
+    const sheetNum = n.match(/\bsheet\s*0*(\d+)\b/i);
+    if (sheetNum) return { kind: "sheet", num: Number(sheetNum[1]) };
+    const assignNum = n.match(/\bassignment\s*0*(\d+)\b/i);
+    if (assignNum) return { kind: "assignment", num: Number(assignNum[1]) };
+    return null;
+  };
+
+  const candKey = extractQuizKey(cleanQuiz);
+
+  for (const m of existingMaterials) {
+    if (!m.pdf_url) continue;
+    // Skip the assignment card itself (which may only have view.php link or no answer PDF)
+    if (m.submission_link && String(m.submission_link).includes(`view.php?id=${cmid}`)) continue;
+
+    const rawTitle = String(m.title || "");
+    const rawDisp = String(m.pdf_display_name || "");
+    const rawUrl = String(m.pdf_url || "");
+    const combined = `${rawTitle} ${rawDisp} ${rawUrl}`;
+
+    const looksLikeAnswer =
+      /(?:model[\s_-]*answer|answers?|review|attempt[\s_-]*review|نموذج\s*(?:ال)?[إا]جاب|حل\s*(?:شيت|كويز|التكليف|الاختبار))/i.test(
+        combined
+      ) ||
+      m.category_id === CAT_IDS.SOLUTIONS ||
+      m.category_id === CAT_IDS.EXAMS;
+    if (!looksLikeAnswer) continue;
+
+    // 1. Direct cmid or exact title match
+    if (rawUrl.includes(`cmid=${cmid}`) || rawUrl.includes(`review_${cmid}`)) return m;
+    const normMat = normalizeForCompare(rawTitle);
+    if (normQuiz.length >= 4 && (normMat === `${normQuiz} model answer` || normMat === `${normQuiz} answers` || normMat === `${normQuiz} answer`)) {
+      return m;
+    }
+
+    // 2. Distinguishing kind + number match (strictly separates "Term Quiz 1" from "Quiz 1"!)
+    const matKey = extractQuizKey(`${rawTitle} ${rawDisp}`);
+    if (candKey && matKey && candKey.kind === matKey.kind && candKey.num === matKey.num) {
+      return m;
+    }
+  }
+  return null;
+}
+
+function classifyQuizReviewCategory(quizTitle: string): string {
+  if (/\b(?:sheet|assignment|homework)\b|شيت|تكليف|واجب/i.test(quizTitle)) {
+    return CAT_IDS.SOLUTIONS;
+  }
+  return CAT_IDS.EXAMS;
+}
+
+interface PublishedQuizReviewResult {
+  materialId: string;
+  linkedQuizMaterialId: string | null;
+  title: string;
+  categoryId: string;
+  pdfUrl: string;
+  upgraded: boolean;
+}
+
+async function publishParsedQuizReview(
+  env: MoodleSyncEnv,
+  callbacks: MoodleSyncCallbacks,
+  params: {
+    moodle: MoodleFetcher;
+    moodleCourseId: string;
+    cicCourseId: string;
+    cicCourseName: string;
+    cmid: string;
+    quizTitle: string;
+    review: ParsedQuizReview;
+    existingQuizMaterialId?: string | null;
+    existingReviewMaterialId?: string | null;
+    existingMaterials?: Array<Record<string, any>>;
+  }
+): Promise<PublishedQuizReviewResult> {
+  const cleanTitle = params.quizTitle.replace(/\s*\(quiz\)\s*$/i, "").trim() || params.review.quizTitle;
+  const pdfBytes = await buildQuizReviewPdf(params.review, {
+    courseName: params.cicCourseName,
+    fetcher: params.moodle,
+  });
+
+  const r2Key = sanitizeSyncR2Key(`${cleanTitle}_Model_Answer.pdf`, `m${params.moodleCourseId}`);
+  await env.R2_BUCKET.put(r2Key, pdfBytes, {
+    httpMetadata: {
+      contentType: "application/pdf",
+      cacheControl: "public, max-age=31536000, immutable",
+    },
+  });
+  const publicUrl = callbacks.buildPublicUrl(r2Key);
+  const categoryId = classifyQuizReviewCategory(cleanTitle);
+  const catLabelAr = categoryId === CAT_IDS.SOLUTIONS ? "حلول التكليفات" : "امتحانات ومراجعات";
+
+  const metaParts: string[] = [
+    `نموذج إجابة تلقائي من ريفيو مودل`,
+    `${params.review.questions.length} سؤال`,
+  ];
+  if (params.review.grade) metaParts.push(`الدرجة: ${params.review.grade}`);
+  else if (params.review.marks) metaParts.push(`الدرجة: ${params.review.marks}`);
+  if (!params.review.hasGradedAnswers) metaParts.push(`(عرض المحاولة المسلمة)`);
+  const reviewNotes = metaParts.join(" | ");
+
+  const listContent = params.review.hasArabicText
+    ? buildQuizReviewTextSummary(params.review, params.cicCourseName).slice(0, 45000)
+    : null;
+  const isList = listContent ? 1 : 0;
+  const answerTitle = `${cleanTitle} - Model Answer`;
+  const displayName = `${cleanTitle} - Answers`;
+  const nowIso = new Date().toISOString();
+
+  let materialId = params.existingReviewMaterialId || "";
+  let upgraded = false;
+
+  if (materialId) {
+    const existingRow = await env.DB.prepare("SELECT id FROM materials WHERE id = ? AND deleted_at IS NULL")
+      .bind(materialId)
+      .first<{ id: string }>();
+    if (existingRow) {
+      await env.DB.prepare(
+        `UPDATE materials
+         SET pdf_url = ?, pdf_display_name = ?, notes = ?, is_list = ?, list_content = ?
+         WHERE id = ?`
+      )
+        .bind(publicUrl, displayName, reviewNotes, isList, listContent, materialId)
+        .run();
+      upgraded = true;
+    } else {
+      materialId = "";
+    }
+  }
+
+  if (!materialId) {
+    materialId = crypto.randomUUID();
+    await env.DB.prepare(
+      `INSERT INTO materials (
+        id, title, type, course_id, category_id, pdf_url, pdf_display_name,
+        external_link, submission_link, deadline, is_assignment, is_list,
+        list_content, is_reference, section_number, notes, archived,
+        sort_order, video_url, deleted_at, created_at
+      ) VALUES (?, ?, 'lecture', ?, ?, ?, ?, NULL, NULL, NULL, 0, ?, ?, 0, NULL, ?, 0, NULL, NULL, NULL, ?)`
+    )
+      .bind(materialId, answerTitle, params.cicCourseId, categoryId, publicUrl, displayName, isList, listContent, reviewNotes, nowIso)
+      .run();
+  }
+
+  // Also attach the review PDF directly onto the original Quiz assignment card (if present & has no custom file)
+  let linkedQuizMaterialId: string | null = null;
+  let quizCardId = params.existingQuizMaterialId || null;
+  if (!quizCardId) {
+    const cardRow = await env.DB.prepare(
+      "SELECT id FROM materials WHERE course_id = ? AND deleted_at IS NULL AND submission_link LIKE ? LIMIT 1"
+    )
+      .bind(params.cicCourseId, `%view.php?id=${params.cmid}%`)
+      .first<{ id: string }>();
+    if (cardRow) quizCardId = cardRow.id;
+  }
+
+  if (quizCardId) {
+    const qCard = await env.DB.prepare(
+      "SELECT id, pdf_url, notes FROM materials WHERE id = ? AND deleted_at IS NULL"
+    )
+      .bind(quizCardId)
+      .first<{ id: string; pdf_url: string | null; notes: string | null }>();
+    if (qCard) {
+      const canAttachPdf =
+        !qCard.pdf_url ||
+        String(qCard.pdf_url).includes("_Model_Answer.pdf") ||
+        String(qCard.pdf_url).includes("mod/quiz/view.php");
+      const baseNote = String(qCard.notes || "")
+        .replace(/\s*\|\s*✅\s*تم سحب نموذج الإجابة.*$/u, "")
+        .trim();
+      const gradeTag = params.review.grade || params.review.marks ? ` (${params.review.grade || params.review.marks})` : "";
+      const updatedNotes = [
+        baseNote || "كويز على منصة المودل",
+        `✅ تم سحب نموذج الإجابة تلقائياً${gradeTag} — متاح هنا وفي قسم ${catLabelAr}`,
+      ].join(" | ");
+
+      if (canAttachPdf) {
+        await env.DB.prepare(
+          "UPDATE materials SET pdf_url = ?, pdf_display_name = ?, notes = ? WHERE id = ?"
+        )
+          .bind(publicUrl, "نموذج الإجابة (Review PDF)", updatedNotes, qCard.id)
+          .run();
+      } else {
+        await env.DB.prepare("UPDATE materials SET notes = ? WHERE id = ?")
+          .bind(updatedNotes, qCard.id)
+          .run();
+      }
+      linkedQuizMaterialId = qCard.id;
+    }
+  }
+
+  // Record tracking row for quizreview:<cmid>
+  const revKey = `quizreview:${params.cmid}`;
+  const revStatus = params.review.hasGradedAnswers ? "synced" : "synced_ungraded";
+  await env.DB.prepare(
+    `INSERT INTO moodle_sync_items (id, moodle_course_id, moodle_key, moodle_cmid, moodle_type, moodle_title, source_url, material_id, status, synced_at)
+     VALUES (?, ?, ?, ?, 'quiz_review', ?, ?, ?, ?, ?)
+     ON CONFLICT(moodle_course_id, moodle_key) DO UPDATE SET
+       source_url = excluded.source_url,
+       material_id = excluded.material_id,
+       status = excluded.status,
+       synced_at = excluded.synced_at`
+  )
+    .bind(
+      crypto.randomUUID(),
+      params.moodleCourseId,
+      revKey,
+      params.cmid,
+      answerTitle,
+      params.review.reviewUrl,
+      materialId,
+      revStatus,
+      nowIso
+    )
+    .run();
+
+  if (params.existingMaterials && !upgraded) {
+    params.existingMaterials.push({
+      id: materialId,
+      title: answerTitle,
+      category_id: categoryId,
+      pdf_url: publicUrl,
+      pdf_display_name: displayName,
+    });
+  }
+
+  return {
+    materialId,
+    linkedQuizMaterialId,
+    title: answerTitle,
+    categoryId,
+    pdfUrl: publicUrl,
+    upgraded,
+  };
 }
 
 // ============ SCHEMA ENSURE & SEED ============
@@ -999,14 +1262,15 @@ export async function runMoodleSync(
       const activities = parseCourseActivities(courseHtml, baseUrl);
 
       const [{ results: trackedRows }, { results: existingMaterials }] = await Promise.all([
-        env.DB.prepare("SELECT moodle_key FROM moodle_sync_items WHERE moodle_course_id = ?")
+        env.DB.prepare("SELECT moodle_key, status, material_id FROM moodle_sync_items WHERE moodle_course_id = ?")
           .bind(course.moodle_course_id)
-          .all<{ moodle_key: string }>(),
-        env.DB.prepare("SELECT id, title, pdf_url, pdf_display_name, external_link, submission_link, video_url FROM materials WHERE course_id = ? AND deleted_at IS NULL")
+          .all<{ moodle_key: string; status: string; material_id: string | null }>(),
+        env.DB.prepare("SELECT id, title, category_id, pdf_url, pdf_display_name, external_link, submission_link, video_url, is_assignment FROM materials WHERE course_id = ? AND deleted_at IS NULL")
           .bind(course.cic_course_id)
           .all<Record<string, any>>(),
       ]);
       const trackedKeys = new Set(trackedRows.map((r) => r.moodle_key));
+      const trackedMap = new Map(trackedRows.map((r) => [r.moodle_key, r]));
 
       for (const act of activities) {
         try {
@@ -1188,99 +1452,203 @@ export async function runMoodleSync(
             newItems.push({ course: course.cic_course_name, title: act.title, category: cls.categoryId });
           } else if (act.modType === "quiz") {
             const mKey = `quiz:${act.cmid}`;
-            if (trackedKeys.has(mKey)) {
-              itemsSkipped++;
-              continue;
-            }
-            const existing = findExistingMaterialMatch(existingMaterials, {
-              title: act.title,
-              cmid: act.cmid,
-              sourceUrl: act.url,
-            });
-            if (existing) {
-              await env.DB.prepare(
-                `INSERT OR IGNORE INTO moodle_sync_items (id, moodle_course_id, moodle_key, moodle_cmid, moodle_type, moodle_title, source_url, material_id, status, synced_at)
-                 VALUES (?, ?, ?, ?, 'quiz', ?, ?, ?, 'linked_existing', ?)`
-              )
-                .bind(crypto.randomUUID(), course.moodle_course_id, mKey, act.cmid, act.title, act.url, existing.id, new Date().toISOString())
-                .run();
-              trackedKeys.add(mKey);
+            const revKey = `quizreview:${act.cmid}`;
+            const quizTracked = trackedMap.get(mKey);
+            const revTracked = trackedMap.get(revKey);
+
+            // Skip leftover old quizzes completely
+            if (quizTracked?.status === "ignored_old") {
               itemsSkipped++;
               continue;
             }
 
-            // Read-only quiz info page fetch
-            const quizRes = await moodle.fetch(`${baseUrl}/mod/quiz/view.php?id=${act.cmid}`, { redirect: "follow" });
-            let deadline: string | null = null;
-            let notesParts: string[] = ["كويز على منصة المودل"];
-
-            if (quizRes.ok) {
-              const quizHtml = await quizRes.text();
-              const closedMatch = quizHtml.match(/(?:Closed|Closes):?\s*<\/strong>\s*([^<]+)/i) ||
-                quizHtml.match(/(?:Closed|Closes):?\s*([A-Za-z]+,?\s+\d{1,2}\s+[A-Za-z]+\s+\d{4},?\s+\d{1,2}:\d{2}\s*[AP]M)/i);
-              if (closedMatch) {
-                deadline = parseMoodleDateToIso(stripTags(closedMatch[1]));
-              }
-              const openedMatch = quizHtml.match(/(?:Opened|Opens):?\s*<\/strong>\s*([^<]+)/i);
-              if (openedMatch) {
-                notesParts.push(`يفتح: ${stripTags(openedMatch[1])}`);
-              }
-              const introMatch = quizHtml.match(/<div[^>]*id="intro"[^>]*>([\s\S]*?)<\/div>/i);
-              if (introMatch) {
-                const introText = stripTags(introMatch[1]).slice(0, 260);
-                if (introText) notesParts.push(introText);
-              }
-            }
-
-            // Skip leftover old quizzes from previous academic years (e.g. 2024-2025)
-            const yearInDeadline = deadline ? Number(deadline.slice(0, 4)) : null;
-            const yearInTitle = act.title.match(/20(2[0-5])/) ? Number(`20${act.title.match(/20(2[0-5])/)![1]}`) : null;
-            if ((yearInDeadline && yearInDeadline < MIN_QUIZ_YEAR) || (yearInTitle && yearInTitle < MIN_QUIZ_YEAR)) {
-              await env.DB.prepare(
-                `INSERT OR IGNORE INTO moodle_sync_items (id, moodle_course_id, moodle_key, moodle_cmid, moodle_type, moodle_title, source_url, material_id, status, synced_at)
-                 VALUES (?, ?, ?, ?, 'quiz', ?, ?, NULL, 'ignored_old', ?)`
-              )
-                .bind(crypto.randomUUID(), course.moodle_course_id, mKey, act.cmid, act.title, act.url, new Date().toISOString())
-                .run();
-              trackedKeys.add(mKey);
+            // If BOTH quiz card AND graded/linked review are already done, skip with zero Moodle requests!
+            const reviewDone = revTracked?.status === "synced" || revTracked?.status === "linked_existing";
+            if (quizTracked && reviewDone) {
               itemsSkipped++;
               continue;
             }
 
-            const materialId = crypto.randomUUID();
-            const nowIso = new Date().toISOString();
+            // Before fetching view.php for an already-tracked quiz, check if a manual Model Answer already exists
+            if (quizTracked && !revTracked) {
+              const existingAns = findExistingQuizReviewMatch(existingMaterials, act.title, act.cmid);
+              if (existingAns) {
+                await env.DB.prepare(
+                  `INSERT OR IGNORE INTO moodle_sync_items (id, moodle_course_id, moodle_key, moodle_cmid, moodle_type, moodle_title, source_url, material_id, status, synced_at)
+                   VALUES (?, ?, ?, ?, 'quiz_review', ?, ?, ?, 'linked_existing', ?)`
+                )
+                  .bind(
+                    crypto.randomUUID(),
+                    course.moodle_course_id,
+                    revKey,
+                    act.cmid,
+                    `${act.title} - Model Answer`,
+                    act.url,
+                    existingAns.id,
+                    new Date().toISOString()
+                  )
+                  .run();
+                trackedKeys.add(revKey);
+                trackedMap.set(revKey, { moodle_key: revKey, status: "linked_existing", material_id: existingAns.id });
+                itemsSkipped++;
+                continue;
+              }
+            }
+
+            // Fetch read-only quiz info page (to read dates/intro AND check for available Review link!)
             const quizUrl = `${baseUrl}/mod/quiz/view.php?id=${act.cmid}`;
+            const quizRes = await moodle.fetch(quizUrl, { redirect: "follow" });
+            const quizHtml = quizRes.ok ? await quizRes.text() : "";
+            const viewInfo = quizHtml ? parseQuizViewPage(quizHtml, baseUrl, act.cmid) : null;
 
-            await env.DB.prepare(
-              `INSERT INTO materials (
-                id, title, type, course_id, category_id, pdf_url, pdf_display_name,
-                external_link, submission_link, deadline, is_assignment, is_list,
-                list_content, is_reference, section_number, notes, archived,
-                sort_order, video_url, deleted_at, created_at
-              ) VALUES (?, ?, 'lecture', ?, ?, NULL, NULL, NULL, ?, ?, 1, 0, NULL, 0, NULL, ?, 0, NULL, NULL, NULL, ?)`
-            )
-              .bind(
-                materialId,
-                `${act.title} (Quiz)`,
-                course.cic_course_id,
-                CAT_IDS.ASSIGNMENTS,
-                quizUrl,
-                deadline,
-                notesParts.join(" | "),
-                nowIso
-              )
-              .run();
+            let quizMaterialId: string | null = quizTracked?.material_id || null;
 
-            await env.DB.prepare(
-              `INSERT OR IGNORE INTO moodle_sync_items (id, moodle_course_id, moodle_key, moodle_cmid, moodle_type, moodle_title, source_url, material_id, status, synced_at)
-               VALUES (?, ?, ?, ?, 'quiz', ?, ?, ?, 'synced', ?)`
-            )
-              .bind(crypto.randomUUID(), course.moodle_course_id, mKey, act.cmid, act.title, quizUrl, materialId, nowIso)
-              .run();
+            // Step A: Sync the Quiz assignment card itself if not yet tracked
+            if (!quizTracked) {
+              const existing = findExistingMaterialMatch(existingMaterials, {
+                title: act.title,
+                cmid: act.cmid,
+                sourceUrl: act.url,
+              });
+              if (existing) {
+                await env.DB.prepare(
+                  `INSERT OR IGNORE INTO moodle_sync_items (id, moodle_course_id, moodle_key, moodle_cmid, moodle_type, moodle_title, source_url, material_id, status, synced_at)
+                   VALUES (?, ?, ?, ?, 'quiz', ?, ?, ?, 'linked_existing', ?)`
+                )
+                  .bind(crypto.randomUUID(), course.moodle_course_id, mKey, act.cmid, act.title, act.url, existing.id, new Date().toISOString())
+                  .run();
+                trackedKeys.add(mKey);
+                trackedMap.set(mKey, { moodle_key: mKey, status: "linked_existing", material_id: existing.id });
+                quizMaterialId = existing.id;
+                itemsSkipped++;
+              } else {
+                const deadline = viewInfo?.closedText ? parseMoodleDateToIso(viewInfo.closedText) : null;
+                const notesParts: string[] = ["كويز على منصة المودل"];
+                if (viewInfo?.openedText) notesParts.push(`يفتح: ${viewInfo.openedText}`);
+                if (viewInfo?.introText) notesParts.push(viewInfo.introText);
 
-            trackedKeys.add(mKey);
-            itemsAdded++;
-            newItems.push({ course: course.cic_course_name, title: `${act.title} (Quiz)`, category: CAT_IDS.ASSIGNMENTS });
+                // Skip leftover old quizzes from previous academic years (e.g. 2024-2025)
+                const yearInDeadline = deadline ? Number(deadline.slice(0, 4)) : null;
+                const yearInTitle = act.title.match(/20(2[0-5])/) ? Number(`20${act.title.match(/20(2[0-5])/)![1]}`) : null;
+                if ((yearInDeadline && yearInDeadline < MIN_QUIZ_YEAR) || (yearInTitle && yearInTitle < MIN_QUIZ_YEAR)) {
+                  await env.DB.prepare(
+                    `INSERT OR IGNORE INTO moodle_sync_items (id, moodle_course_id, moodle_key, moodle_cmid, moodle_type, moodle_title, source_url, material_id, status, synced_at)
+                     VALUES (?, ?, ?, ?, 'quiz', ?, ?, NULL, 'ignored_old', ?)`
+                  )
+                    .bind(crypto.randomUUID(), course.moodle_course_id, mKey, act.cmid, act.title, act.url, new Date().toISOString())
+                    .run();
+                  trackedKeys.add(mKey);
+                  trackedMap.set(mKey, { moodle_key: mKey, status: "ignored_old", material_id: null });
+                  itemsSkipped++;
+                  continue;
+                }
+
+                const materialId = crypto.randomUUID();
+                const nowIso = new Date().toISOString();
+
+                await env.DB.prepare(
+                  `INSERT INTO materials (
+                    id, title, type, course_id, category_id, pdf_url, pdf_display_name,
+                    external_link, submission_link, deadline, is_assignment, is_list,
+                    list_content, is_reference, section_number, notes, archived,
+                    sort_order, video_url, deleted_at, created_at
+                  ) VALUES (?, ?, 'lecture', ?, ?, NULL, NULL, NULL, ?, ?, 1, 0, NULL, 0, NULL, ?, 0, NULL, NULL, NULL, ?)`
+                )
+                  .bind(
+                    materialId,
+                    `${act.title} (Quiz)`,
+                    course.cic_course_id,
+                    CAT_IDS.ASSIGNMENTS,
+                    quizUrl,
+                    deadline,
+                    notesParts.join(" | "),
+                    nowIso
+                  )
+                  .run();
+
+                await env.DB.prepare(
+                  `INSERT OR IGNORE INTO moodle_sync_items (id, moodle_course_id, moodle_key, moodle_cmid, moodle_type, moodle_title, source_url, material_id, status, synced_at)
+                   VALUES (?, ?, ?, ?, 'quiz', ?, ?, ?, 'synced', ?)`
+                )
+                  .bind(crypto.randomUUID(), course.moodle_course_id, mKey, act.cmid, act.title, quizUrl, materialId, nowIso)
+                  .run();
+
+                trackedKeys.add(mKey);
+                trackedMap.set(mKey, { moodle_key: mKey, status: "synced", material_id: materialId });
+                quizMaterialId = materialId;
+                itemsAdded++;
+                newItems.push({ course: course.cic_course_name, title: `${act.title} (Quiz)`, category: CAT_IDS.ASSIGNMENTS });
+              }
+            }
+
+            // Step B: If a Review link is now available on view.php, automatically extract Q&A + Answers as PDF!
+            const bestAttempt = viewInfo?.bestReviewAttempt || null;
+            if (bestAttempt && !reviewDone) {
+              // If already synced_ungraded, only re-fetch when view.php now exposes Marks/Grade!
+              const shouldUpgrade =
+                revTracked?.status === "synced_ungraded" &&
+                Boolean(bestAttempt.marksText || bestAttempt.gradeText);
+              const isFreshReview = !revTracked;
+
+              if (isFreshReview || shouldUpgrade) {
+                const existingAns = isFreshReview
+                  ? findExistingQuizReviewMatch(existingMaterials, act.title, act.cmid)
+                  : null;
+                if (existingAns) {
+                  await env.DB.prepare(
+                    `INSERT OR IGNORE INTO moodle_sync_items (id, moodle_course_id, moodle_key, moodle_cmid, moodle_type, moodle_title, source_url, material_id, status, synced_at)
+                     VALUES (?, ?, ?, ?, 'quiz_review', ?, ?, ?, 'linked_existing', ?)`
+                  )
+                    .bind(
+                      crypto.randomUUID(),
+                      course.moodle_course_id,
+                      revKey,
+                      act.cmid,
+                      `${act.title} - Model Answer`,
+                      bestAttempt.reviewUrl,
+                      existingAns.id,
+                      new Date().toISOString()
+                    )
+                    .run();
+                  trackedKeys.add(revKey);
+                  trackedMap.set(revKey, { moodle_key: revKey, status: "linked_existing", material_id: existingAns.id });
+                  itemsSkipped++;
+                } else if (uploadsThisRun < MAX_NEW_UPLOADS_PER_RUN) {
+                  const revRes = await fetchAndParseQuizReview(moodle, bestAttempt.reviewUrl, baseUrl);
+                  if (revRes.ok && revRes.review) {
+                    const published = await publishParsedQuizReview(env, callbacks, {
+                      moodle,
+                      moodleCourseId: course.moodle_course_id,
+                      cicCourseId: course.cic_course_id,
+                      cicCourseName: course.cic_course_name,
+                      cmid: act.cmid,
+                      quizTitle: act.title,
+                      review: revRes.review,
+                      existingQuizMaterialId: quizMaterialId,
+                      existingReviewMaterialId: shouldUpgrade ? revTracked?.material_id : null,
+                      existingMaterials,
+                    });
+                    trackedKeys.add(revKey);
+                    trackedMap.set(revKey, {
+                      moodle_key: revKey,
+                      status: revRes.review.hasGradedAnswers ? "synced" : "synced_ungraded",
+                      material_id: published.materialId,
+                    });
+                    uploadsThisRun++;
+                    itemsAdded++;
+                    newItems.push({
+                      course: course.cic_course_name,
+                      title: published.title,
+                      category: published.categoryId,
+                    });
+                  }
+                }
+              } else {
+                itemsSkipped++;
+              }
+            } else if (quizTracked) {
+              itemsSkipped++;
+            }
           }
         } catch (actErr: any) {
           errors.push(`[${course.cic_course_name}] ${act.title}: ${actErr?.message || String(actErr)}`);
@@ -1301,17 +1669,28 @@ export async function runMoodleSync(
     try {
       if (cfg.notify_students) {
         const previewTitles = newItems.slice(0, 3).map((x) => `${x.title} (${x.course.split(" (")[0]})`).join("، ");
+        const notifTitle = `📚 تحديث تلقائي من مودل: تم رفع ${itemsAdded} عنصر جديد لسنة تانية CS`;
+        const notifMsg = `${previewTitles}${itemsAdded > 3 ? ` وغيرها (+${itemsAdded - 3})` : ""}`;
+        const notifLink = "/year/2/courses?dept=9eaab1c7-37e2-44a4-afbe-738586d50835&semester=1";
         await env.DB.prepare(
           `INSERT INTO notifications (id, title, message, target_audience, target_year, link, sent_by, created_at)
-           VALUES (?, ?, ?, 'cs', '2', '/year/2/courses', 'Moodle Auto-Sync', ?)`
+           VALUES (?, ?, ?, 'cs', '2', ?, 'Moodle Auto-Sync', ?)`
         )
           .bind(
             crypto.randomUUID(),
-            `📚 تحديث تلقائي من مودل: تم رفع ${itemsAdded} عنصر جديد لسنة تانية CS`,
-            `${previewTitles}${itemsAdded > 3 ? ` وغيرها (+${itemsAdded - 3})` : ""}`,
+            notifTitle,
+            notifMsg,
+            notifLink,
             finishedAt
           )
           .run();
+        await broadcastWebPush(env as any, {
+          title: notifTitle,
+          message: notifMsg,
+          target_audience: "cs",
+          target_year: "2",
+          link: notifLink,
+        }).catch(() => {});
       }
       await env.DB.prepare(
         `INSERT INTO audit_logs (id, admin_id, admin_name, action, details, action_type, related_material_id, material_snapshot, admin_year, created_at)
@@ -1552,7 +1931,7 @@ export async function dedupCoursesByContent(
 
   for (const course of mappedCourses) {
     const { results: materials } = await env.DB.prepare(
-      "SELECT id, title, pdf_url, pdf_display_name, created_at FROM materials WHERE course_id = ? AND deleted_at IS NULL ORDER BY created_at ASC"
+      "SELECT id, title, pdf_url, pdf_display_name, is_assignment, created_at FROM materials WHERE course_id = ? AND deleted_at IS NULL ORDER BY created_at ASC"
     )
       .bind(course.cic_course_id)
       .all<Record<string, any>>();
@@ -1599,6 +1978,14 @@ export async function dedupCoursesByContent(
         const matA = matById.get(a.materialId);
         const matB = matById.get(b.materialId);
         if (!matA || !matB) continue;
+        // Preserve intentional link where a Quiz assignment card shares the same R2 Model Answer PDF as its Exams/Solutions card
+        if (
+          matA.pdf_url &&
+          String(matA.pdf_url) === String(matB.pdf_url) &&
+          Boolean(matA.is_assignment) !== Boolean(matB.is_assignment)
+        ) {
+          continue;
+        }
 
         // Decide which copy to KEEP: prefer PDF over PPTX/DOCX, otherwise keep the older original
         const aIsPdf = a.kind === "pdf";
@@ -1736,5 +2123,241 @@ export async function resyncAndRepairMoodle(
     ...runRes,
     clearedTrackingRows,
     message: `تم إعادة فحص ${clearedTrackingRows} سجل — ${runRes.message}`,
+  };
+}
+
+export interface QuizReviewImportResult {
+  ok: boolean;
+  reason?: string;
+  materialId?: string;
+  linkedQuizMaterialId?: string | null;
+  title?: string;
+  courseName?: string;
+  pdfUrl?: string;
+  questionsCount?: number;
+  marks?: string | null;
+  grade?: string | null;
+  hasGradedAnswers?: boolean;
+  upgraded?: boolean;
+  message: string;
+}
+
+/**
+ * On-demand Owner API: Fetch a Moodle quiz review (from a direct review.php URL or quiz view.php URL),
+ * convert all questions & verified answers into a clean A4 PDF on R2, add it to Exams/Solutions,
+ * and attach it onto the original Quiz card in Assignments.
+ */
+export async function importMoodleQuizReview(
+  env: MoodleSyncEnv,
+  callbacks: MoodleSyncCallbacks,
+  options: {
+    reviewUrl: string;
+    cicCourseId?: string;
+    customTitle?: string;
+    notifyStudents?: boolean;
+  }
+): Promise<QuizReviewImportResult> {
+  await ensureMoodleSyncTables(env);
+
+  const cfg = await env.DB.prepare("SELECT * FROM moodle_sync_config WHERE id = 'default'").first<Record<string, any>>();
+  const rawCookie = String(cfg?.session_cookie || "").trim();
+  if (!rawCookie) {
+    return {
+      ok: false,
+      reason: "unconfigured",
+      message: "يرجى إدخال كوكي جلسة مودل (MoodleSession) أولاً.",
+    };
+  }
+
+  const baseUrl = String(cfg?.moodle_base_url || "https://learn3.sha.edu.eg").replace(/\/+$/, "");
+  const parsed = parseReviewOrQuizUrl(options.reviewUrl, baseUrl);
+  if (!parsed) {
+    return {
+      ok: false,
+      reason: "invalid_url",
+      message: "الرابط غير صالح — الصق رابط ريفيو مودل (mod/quiz/review.php?attempt=...&cmid=...) أو رابط الكويز (mod/quiz/view.php?id=...).",
+    };
+  }
+
+  const moodle = createMoodleFetcher(rawCookie);
+  let targetReviewUrl = parsed.url;
+  let cmid = parsed.cmid || "";
+  let knownQuizTitle = "";
+
+  if (parsed.kind === "view") {
+    cmid = parsed.cmid;
+    const viewRes = await moodle.fetch(parsed.url, { redirect: "follow" });
+    if (!viewRes.ok) {
+      return { ok: false, reason: "http_error", message: `فشل فتح صفحة الكويز (HTTP ${viewRes.status})` };
+    }
+    const viewHtml = await viewRes.text();
+    if (looksLikeLoginPage(viewRes, viewHtml)) {
+      return { ok: false, reason: "session_expired", message: "انتهت صلاحية جلسة مودل — حدّث MoodleSession أولاً." };
+    }
+    const h1 = viewHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+    if (h1) knownQuizTitle = stripTags(h1[1]);
+
+    const viewInfo = parseQuizViewPage(viewHtml, baseUrl, cmid);
+    if (!viewInfo.bestReviewAttempt) {
+      const closeHint = viewInfo.closedText ? ` (يُغلق الكويز: ${viewInfo.closedText})` : "";
+      return {
+        ok: false,
+        reason: "not_permitted",
+        message: viewInfo.hasFinishedAttempt
+          ? `الريفيو غير متاح حالياً من مودل (Not permitted)${closeHint} — سيُسحب تلقائياً فور فتح المراجعة بعد انتهاء وقت الكويز.`
+          : "لم يتم العثور على محاولة منتهية مع رابط Review لهذا الكويز على حساب المودل الحالي.",
+      };
+    }
+    targetReviewUrl = viewInfo.bestReviewAttempt.reviewUrl;
+  }
+
+  const revRes = await fetchAndParseQuizReview(moodle, targetReviewUrl, baseUrl);
+  if (!revRes.ok || !revRes.review) {
+    return {
+      ok: false,
+      reason: revRes.reason || "fetch_failed",
+      message: revRes.message || "تعذر سحب صفحة المراجعة من مودل.",
+    };
+  }
+
+  const review = revRes.review;
+  cmid = cmid || review.cmid || review.attemptId || "manual";
+
+  // Resolve target CIC Course & existing Quiz card / Review card
+  let moodleCourseId = review.moodleCourseId || "";
+  let cicCourseId = options.cicCourseId || "";
+  let cicCourseName = "";
+  let existingQuizMaterialId: string | null = null;
+  let existingReviewMaterialId: string | null = null;
+
+  if (cmid) {
+    const trackedQuiz = await env.DB.prepare(
+      "SELECT moodle_course_id, moodle_title, material_id FROM moodle_sync_items WHERE moodle_cmid = ? AND moodle_type = 'quiz' LIMIT 1"
+    )
+      .bind(cmid)
+      .first<Record<string, any>>();
+    if (trackedQuiz) {
+      if (!moodleCourseId) moodleCourseId = String(trackedQuiz.moodle_course_id || "");
+      if (!knownQuizTitle && trackedQuiz.moodle_title) knownQuizTitle = String(trackedQuiz.moodle_title);
+      if (trackedQuiz.material_id) existingQuizMaterialId = String(trackedQuiz.material_id);
+    }
+
+    const trackedRev = await env.DB.prepare(
+      "SELECT moodle_course_id, material_id FROM moodle_sync_items WHERE moodle_cmid = ? AND moodle_type = 'quiz_review' LIMIT 1"
+    )
+      .bind(cmid)
+      .first<Record<string, any>>();
+    if (trackedRev) {
+      if (!moodleCourseId) moodleCourseId = String(trackedRev.moodle_course_id || "");
+      if (trackedRev.material_id) existingReviewMaterialId = String(trackedRev.material_id);
+    }
+  }
+
+  if (moodleCourseId && !cicCourseId) {
+    const mapped = await env.DB.prepare(
+      "SELECT cic_course_id, cic_course_name FROM moodle_sync_courses WHERE moodle_course_id = ? LIMIT 1"
+    )
+      .bind(moodleCourseId)
+      .first<{ cic_course_id: string; cic_course_name: string }>();
+    if (mapped) {
+      cicCourseId = mapped.cic_course_id;
+      cicCourseName = mapped.cic_course_name;
+    }
+  }
+
+  if (cicCourseId && !cicCourseName) {
+    const courseRow = await env.DB.prepare("SELECT name, code FROM courses WHERE id = ? LIMIT 1")
+      .bind(cicCourseId)
+      .first<{ name: string; code: string }>();
+    if (courseRow) {
+      cicCourseName = courseRow.code ? `${courseRow.name} (${courseRow.code})` : courseRow.name;
+    }
+  }
+
+  if (!cicCourseId) {
+    return {
+      ok: false,
+      reason: "course_not_found",
+      message: "تعذر تحديد المقرر تلقائياً لهذا الكويز — اختر المقرر يدوياً من القائمة وحاول مرة أخرى.",
+    };
+  }
+
+  const finalQuizTitle = options.customTitle?.trim() || knownQuizTitle || review.quizTitle;
+  const published = await publishParsedQuizReview(env, callbacks, {
+    moodle,
+    moodleCourseId: moodleCourseId || "manual",
+    cicCourseId,
+    cicCourseName: cicCourseName || cicCourseId,
+    cmid,
+    quizTitle: finalQuizTitle,
+    review,
+    existingQuizMaterialId,
+    existingReviewMaterialId,
+  });
+
+  const nowIso = new Date().toISOString();
+  try {
+    if (options.notifyStudents ?? Boolean(cfg?.notify_students)) {
+      const quizNotifTitle = `✅ نزل نموذج إجابة: ${published.title}`;
+      const quizNotifMsg = `${cicCourseName ? `${cicCourseName.split(" (")[0]} — ` : ""}${review.questions.length} سؤال${review.grade ? ` (${review.grade})` : ""}`;
+      const quizNotifLink = cicCourseId ? `/course/${cicCourseId}` : "/year/2/courses?dept=9eaab1c7-37e2-44a4-afbe-738586d50835&semester=1";
+      await env.DB.prepare(
+        `INSERT INTO notifications (id, title, message, target_audience, target_year, link, sent_by, created_at)
+         VALUES (?, ?, ?, 'cs', '2', ?, 'Moodle Auto-Sync', ?)`
+      )
+        .bind(
+          crypto.randomUUID(),
+          quizNotifTitle,
+          quizNotifMsg,
+          quizNotifLink,
+          nowIso
+        )
+        .run();
+      await broadcastWebPush(env as any, {
+        title: quizNotifTitle,
+        message: quizNotifMsg,
+        target_audience: "cs",
+        target_year: "2",
+        link: quizNotifLink,
+      }).catch(() => {});
+    }
+    await env.DB.prepare(
+      `INSERT INTO audit_logs (id, admin_id, admin_name, action, details, action_type, related_material_id, material_snapshot, admin_year, created_at)
+       VALUES (?, '00000000-0000-0000-0000-000000000000', 'Moodle Quiz Review Sync', ?, ?, 'add', ?, NULL, '2', ?)`
+    )
+      .bind(
+        crypto.randomUUID(),
+        `${published.upgraded ? "تحديث" : "سحب"} نموذج إجابة كويز: ${published.title}`,
+        `${cicCourseName} | ${review.questions.length} سؤال | ${review.grade || review.marks || "Review"} | ${published.pdfUrl}`,
+        published.materialId,
+        nowIso
+      )
+      .run();
+  } catch (e) {
+    console.warn("Quiz review audit/notify failed:", e);
+  }
+
+  if (moodle.cookieRotated()) {
+    await env.DB.prepare("UPDATE moodle_sync_config SET session_cookie = ?, updated_at = ? WHERE id = 'default'")
+      .bind(moodle.getCookie(), nowIso)
+      .run()
+      .catch(() => {});
+  }
+
+  await callbacks.refreshPublicCache();
+
+  return {
+    ok: true,
+    materialId: published.materialId,
+    linkedQuizMaterialId: published.linkedQuizMaterialId,
+    title: published.title,
+    courseName: cicCourseName,
+    pdfUrl: published.pdfUrl,
+    questionsCount: review.questions.length,
+    marks: review.marks,
+    grade: review.grade,
+    hasGradedAnswers: review.hasGradedAnswers,
+    upgraded: published.upgraded,
+    message: `تم ${published.upgraded ? "تحديث" : "سحب ورفع"} نموذج إجابة «${published.title}» بنجاح (${review.questions.length} سؤال${review.grade ? ` • ${review.grade}` : ""}) وربطه بكارت الكويز ✅`,
   };
 }

@@ -31,6 +31,7 @@ import BachelorTechPage from "./pages/BachelorTechPage";
 // Lazy load heavy pages for faster initial load
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const SchedulePage = lazy(() => import("./pages/SchedulePage"));
+const LearnCSharpPage = lazy(() => import("./pages/LearnCSharpPage"));
 
 // Lazy load heavy visual components
 const ParticleBackground = lazy(() => import("./components/ParticleBackground"));
@@ -58,8 +59,12 @@ const AnimatedRoutes = () => {
   let animationKey = location.pathname;
   const parts = location.pathname.split('/').filter(Boolean);
   
+  // Keep /learn/csharp/:lessonId stable without full-page remount when navigating between lessons
+  if (parts[0] === 'learn' && parts[1] === 'csharp') {
+    animationKey = '/learn/csharp';
+  }
   // Handle /:yearId/:semesterId/:courseSlug/:categorySlug
-  if (parts.length >= 3 && parts[0] !== 'year' && parts[0] !== 'course') {
+  else if (parts.length >= 3 && parts[0] !== 'year' && parts[0] !== 'course') {
     animationKey = `/${parts[0]}/${parts[1]}/${parts[2]}`;
   } 
   // Handle /course/:id/:categorySlug (just in case)
@@ -81,6 +86,8 @@ const AnimatedRoutes = () => {
           <Route path="/year/:yearId/departments" element={<YearDepartmentsPage />} />
           <Route path="/year/:yearId/semesters" element={<YearSemestersPage />} />
           <Route path="/year/:yearId/courses" element={<YearCoursesPage />} />
+          <Route path="/learn/csharp" element={<Suspense fallback={<div className="min-h-screen" />}><LearnCSharpPage /></Suspense>} />
+          <Route path="/learn/csharp/:lessonId" element={<Suspense fallback={<div className="min-h-screen" />}><LearnCSharpPage /></Suspense>} />
           <Route path="/course/:id" element={<CoursePage />} />
           <Route path="/:yearId/:semesterId/:courseSlug" element={<CoursePage />} />
           <Route path="/:yearId/:semesterId/:courseSlug/:categorySlug" element={<CoursePage />} />

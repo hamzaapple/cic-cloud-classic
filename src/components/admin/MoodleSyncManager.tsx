@@ -13,6 +13,8 @@ import {
   FolderSync,
   Plus,
   Trash2,
+  FileCheck2,
+  ExternalLink,
 } from "lucide-react";
 import type { Course } from "@/lib/store";
 import { Button } from "@/components/ui/button";
@@ -112,6 +114,16 @@ export default function MoodleSyncManager({
   const [newDriveName, setNewDriveName] = useState("");
   const [newDriveCourseId, setNewDriveCourseId] = useState("");
   const [addingDrive, setAddingDrive] = useState(false);
+  const [reviewUrlInput, setReviewUrlInput] = useState("");
+  const [reviewCourseId, setReviewCourseId] = useState("");
+  const [importingReview, setImportingReview] = useState(false);
+  const [reviewResult, setReviewResult] = useState<{
+    ok: boolean;
+    message: string;
+    pdfUrl?: string;
+    title?: string;
+    questionsCount?: number;
+  } | null>(null);
 
   const apiBase = getWorkerApiBase();
 
@@ -357,6 +369,45 @@ export default function MoodleSyncManager({
     }
   };
 
+  const handleImportQuizReview = async () => {
+    if (!reviewUrlInput.trim()) {
+      toast.error(lang === "ar" ? "الصق رابط ريفيو الكويز أولاً" : "Paste the quiz review URL first");
+      return;
+    }
+    setImportingReview(true);
+    setReviewResult(null);
+    try {
+      const res = await fetch(`${apiBase}/api/moodle-sync/quiz-review`, {
+        method: "POST",
+        headers: { ...getAuthHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          review_url: reviewUrlInput.trim(),
+          ...(reviewCourseId ? { cic_course_id: reviewCourseId } : {}),
+        }),
+      });
+      const json = await res.json();
+      setReviewResult({
+        ok: Boolean(json.ok),
+        message: json.message || json.error || "تم التنفيذ",
+        pdfUrl: json.pdfUrl,
+        title: json.title,
+        questionsCount: json.questionsCount,
+      });
+      if (json.ok) {
+        setReviewUrlInput("");
+        toast.success(json.message || "تم سحب نموذج الإجابة ورفعه بنجاح ✅");
+        onSynced?.();
+        await loadStatus();
+      } else {
+        toast.error(json.message || json.error || "تعذر سحب الريفيو");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "فشل سحب ريفيو الكويز");
+    } finally {
+      setImportingReview(false);
+    }
+  };
+
   const handleRefreshDbCache = async () => {
     setRefreshingCache(true);
     try {
@@ -576,6 +627,82 @@ export default function MoodleSyncManager({
               : (lang === "ar" ? "حفظ وتفعيل الجلسة" : "Save Session")}
           </Button>
         </div>
+      </div>
+
+      {/* Quiz Review Direct Import Box */}
+      <div className="glass-card p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h3 className="text-sm font-bold flex items-center gap-2">
+            <FileCheck2 className="w-4 h-4 text-emerald-500" />
+            {lang === "ar"
+              ? "سحب ريفيو وإجابات كويز مودل تلقائياً (PDF)"
+              : "Import Moodle Quiz Review & Answers (Auto PDF)"}
+          </h3>
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 font-medium">
+            {lang === "ar" ? "تلقائي كل 25 دقيقة + فوري بالرابط" : "Auto every 25m + Instant URL"}
+          </span>
+        </div>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          {lang === "ar"
+            ? "المزامنة تفحص الكويزات تلقائياً وتسحب الريفيو كملف PDF منسّق بالأسئلة والإجابات الصحيحة فور فتح المراجعة على مودل، وتربطه بكارت الكويز وقسم امتحانات ومراجعات/حلول التكليفات. يمكنك أيضاً لصق رابط الريفيو هنا للسحب الفوري:"
+            : "Auto-sync checks quizzes every 25 minutes and builds a clean Model Answer PDF once Moodle opens review. You can also paste any review.php or quiz view.php link here for instant import:"}
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <Input
+            dir="ltr"
+            placeholder="https://learn3.sha.edu.eg/mod/quiz/review.php?attempt=...&cmid=..."
+            value={reviewUrlInput}
+            onChange={(e) => setReviewUrlInput(e.target.value)}
+            className="bg-secondary/50 font-mono text-xs sm:col-span-2"
+          />
+          <select
+            value={reviewCourseId}
+            onChange={(e) => setReviewCourseId(e.target.value)}
+            className="rounded-lg bg-secondary/50 border border-input px-2.5 py-1.5 text-xs"
+          >
+            <option value="">{lang === "ar" ? "تحديد المقرر تلقائياً (موصى به)" : "Auto-detect course"}</option>
+            {allCicCourses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name} {c.code ? `(${c.code})` : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button
+            size="sm"
+            onClick={handleImportQuizReview}
+            disabled={importingReview || !cfg?.has_cookie}
+            className="gap-1.5"
+          >
+            <FileCheck2 className="w-4 h-4" />
+            {importingReview
+              ? (lang === "ar" ? "جاري سحب الأسئلة وبناء PDF..." : "Extracting & building PDF...")
+              : (lang === "ar" ? "سحب الريفيو ورفع نموذج الإجابة PDF" : "Import Review PDF Now")}
+          </Button>
+        </div>
+        {reviewResult && (
+          <div
+            className={`text-xs px-3 py-2.5 rounded-lg border flex flex-wrap items-center justify-between gap-2 ${
+              reviewResult.ok
+                ? "bg-emerald-500/10 border-emerald-500/25 text-foreground"
+                : "bg-amber-500/10 border-amber-500/25 text-foreground"
+            }`}
+          >
+            <span>{reviewResult.message}</span>
+            {reviewResult.pdfUrl && (
+              <a
+                href={reviewResult.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                {lang === "ar" ? "فتح ملف الـ PDF" : "Open PDF"}
+              </a>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Mapped Year 2 CS Courses */}

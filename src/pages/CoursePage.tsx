@@ -9,7 +9,8 @@ import { useQuery } from "@tanstack/react-query";
 import MaterialCard from "@/components/MaterialCard";
 import { BulkOfflineDownloadButton } from "@/components/BulkOfflineDownloadButton";
 import { DhikrTopPill } from "@/components/DhikrBanner";
-import { ArrowRight, ArrowLeft, FolderDown, Share2 } from "lucide-react";
+import { ArrowRight, ArrowLeft, FolderDown, Share2, Code2, Sparkles, Terminal, Trophy } from "lucide-react";
+import { loadCSharpCompletedIds, CSHARP_LESSONS } from "@/data/csharp-curriculum";
 import { toast } from "sonner";
 import { playBackSfx, playClickSfx } from "@/hooks/use-sfx";
 import { slugify, findCourseBySlug } from "@/lib/utils";
@@ -363,6 +364,80 @@ const CoursePage = () => {
             />
           </div>
         </motion.div>
+
+        {/* Interactive "Learn C# with CIC!" Academy Card inside Object-Oriented Programming (CS 210) */}
+        {(course.id === "b7afc4d8-2a2e-4f10-ba94-2a51a2930526" ||
+          /object[- ]oriented|\boop\b|cs\s*210|البرمجة الشيئية/i.test(`${course.name} ${course.code}`)) && (() => {
+          const doneCount = loadCSharpCompletedIds().length;
+          const totalCount = CSHARP_LESSONS.length;
+          const pct = Math.round((doneCount / totalCount) * 100);
+          return (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-8 rounded-2xl p-5 sm:p-6 border border-emerald-500/30 bg-gradient-to-l from-emerald-500/12 via-teal-500/[0.06] to-primary/[0.08] shadow-md backdrop-blur-sm relative overflow-hidden"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
+                      <Sparkles className="w-3 h-3" />
+                      {lang === "ar" ? "منصة تعلم تفاعلية جديدة" : "Interactive Academy"}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <Terminal className="w-3 h-3" />
+                      {lang === "ar" ? `${totalCount} درس + محرر كود مباشر` : `${totalCount} Lessons + Live Editor`}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                      <Trophy className="w-3 h-3" />
+                      {lang === "ar" ? "اختبار شامل 25 سؤال" : "25-Q Final Exam"}
+                    </span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-display font-extrabold text-foreground flex items-center gap-2.5">
+                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow shrink-0">
+                      <Code2 className="w-5 h-5" />
+                    </span>
+                    {lang === "ar" ? "تعلم سي شارب مع CIC!" : "Learn C# with CIC!"}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
+                    {lang === "ar"
+                      ? "محاكاة كاملة لمنهج W3Schools لسي شارب والبرمجة الشيئية (OOP) من الصفر للاحتراف: شرح مبسط، أمثلة قابلة للتعديل والتشغيل داخل المتصفح، وحلول عملية لمنهج CS 210."
+                      : "Complete W3Schools-style C# & OOP curriculum inside CIC Cloud: bite-sized lessons, editable live C# playground, practical how-tos, and a full CS 210 exam."}
+                  </p>
+                  {doneCount > 0 && (
+                    <div className="pt-1 max-w-xs space-y-1">
+                      <div className="flex justify-between text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                        <span>{lang === "ar" ? "تقدمك الحالي" : "Your Progress"}</span>
+                        <span>{doneCount} / {totalCount} ({pct}%)</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-background/80 overflow-hidden">
+                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClickSfx();
+                      navigate("/learn/csharp");
+                    }}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] cursor-pointer"
+                  >
+                    <Code2 className="w-4 h-4" />
+                    <span>
+                      {doneCount > 0
+                        ? (lang === "ar" ? "أكمل التعلم الآن" : "Continue Learning")
+                        : (lang === "ar" ? "ابدأ تعلم C# الآن" : "Start Learning C#")}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          );
+        })()}
 
         {/* Course Notes banner with subtle light background */}
         {course.notes && (

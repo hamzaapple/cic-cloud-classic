@@ -4,12 +4,19 @@ import {
   runMoodleSync,
   dedupCoursesByContent,
   resyncAndRepairMoodle,
+  importMoodleQuizReview,
 } from "./moodle-sync-worker";
 import {
   ensureGdriveSyncTables,
   extractDriveFolderId,
   runGdriveSync,
 } from "./gdrive-sync-worker";
+import {
+  ensurePushSubscriptionsTable,
+  broadcastWebPush,
+  normalizePushDept,
+  type PushDispatchResult,
+} from "./web-push-worker";
 
 interface R2HttpMetadata {
   contentType?: string;
@@ -112,6 +119,9 @@ export interface Env {
   CLOUDINARY_API_SECRET?: string;
   CLOUDINARY_UPLOAD_PRESET?: string;
   CLOUDINARY_FOLDER?: string;
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
+  VAPID_SUBJECT?: string;
 }
 
 interface TokenClaims {
@@ -129,7 +139,6 @@ const LEGACY_SUPABASE_URL = "https://fyuxsyqgpukeqvpmwzxn.supabase.co";
 const LEGACY_SUPABASE_ANON_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ5dXhzeXFncHVrZXF2cG13enhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4MzcwNDIsImV4cCI6MjA4ODQxMzA0Mn0.tdtIYrOxYsHbEqBf25bpB1qihtC8JTwifhBpKyAAE60";
 
-const DEFAULT_AUTH_SECRET = "cic-cloud-hmac-v2-ad40970a-b0cc-4ec1-8ef6-20c80726fb29";
 const TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days
 
 const ALLOWED_ORIGINS = new Set([
@@ -138,10 +147,32 @@ const ALLOWED_ORIGINS = new Set([
   "https://cic-cloud.59r6xk7stj.workers.dev",
   "https://cic-cloud.vercel.app",
   "https://cic-cloud.pages.dev",
+  "https://cic-cloud.lovable.app",
   "http://localhost:8080",
   "http://localhost:5173",
   "http://localhost:4173",
 ]);
+
+function isAllowedOrigin(origin: string): boolean {
+  if (!origin) return false;
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  try {
+    const u = new URL(origin);
+    if (u.protocol !== "https:") return false;
+    const h = u.hostname.toLowerCase();
+    return (
+      h === "cic-cloud.com" ||
+      h.endsWith(".cic-cloud.com") ||
+      (h.startsWith("cic-cloud") &&
+        (h.endsWith(".vercel.app") ||
+          h.endsWith(".pages.dev") ||
+          h.endsWith(".workers.dev") ||
+          h.endsWith(".lovable.app")))
+    );
+  } catch {
+    return false;
+  }
+}
 
 const ALLOWED_UPLOAD_EXTENSIONS = new Set([
   ".pdf", ".mp4", ".webm", ".ogg", ".mov", ".mkv", ".avi",
@@ -161,7 +192,7 @@ const MAX_SINGLE_UPLOAD_BYTES = 100 * 1024 * 1024;
 
 function getCorsHeaders(request?: Request): Record<string, string> {
   const origin = request?.headers.get("Origin") || "";
-  const allowedOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "https://cic-cloud.com";
+  const allowedOrigin = isAllowedOrigin(origin) ? origin : "https://cic-cloud.com";
   return {
     "Access-Control-Allow-Origin": allowedOrigin,
     Vary: "Origin",
@@ -210,8 +241,20 @@ async function hmacSign(message: string, secret: string): Promise<string> {
   return toBase64Url(new Uint8Array(sig));
 }
 
+function constantTimeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 async function createToken(claims: Omit<TokenClaims, "exp">, env: Env): Promise<string> {
-  const secret = env.AUTH_SECRET || DEFAULT_AUTH_SECRET;
+  const secret = env.AUTH_SECRET?.trim();
+  if (!secret || secret.length < 16) {
+    throw new Error("Server AUTH_SECRET is not configured");
+  }
   const fullClaims: TokenClaims = {
     ...claims,
     exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS,
@@ -223,6 +266,9 @@ async function createToken(claims: Omit<TokenClaims, "exp">, env: Env): Promise<
 }
 
 async function verifyToken(request: Request, env: Env): Promise<TokenClaims | null> {
+  const secret = env.AUTH_SECRET?.trim();
+  if (!secret || secret.length < 16) return null;
+
   const authHeader = request.headers.get("Authorization") || "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
   if (!token) return null;
@@ -230,9 +276,8 @@ async function verifyToken(request: Request, env: Env): Promise<TokenClaims | nu
   const parts = token.split(".");
   if (parts.length !== 3) return null;
 
-  const secret = env.AUTH_SECRET || DEFAULT_AUTH_SECRET;
   const expectedSig = await hmacSign(`${parts[0]}.${parts[1]}`, secret);
-  if (expectedSig !== parts[2]) return null;
+  if (!constantTimeEqual(expectedSig, parts[2])) return null;
 
   try {
     const payloadJson = new TextDecoder().decode(fromBase64Url(parts[1]));
@@ -1267,7 +1312,7 @@ async function handleMoodleSyncRequest(request: Request, url: URL, env: Env): Pr
       for (const r of countsRes.results) {
         const cid = String(r.moodle_course_id);
         if (!itemCounts[cid]) itemCounts[cid] = { synced: 0, linked: 0 };
-        if (r.status === "synced") itemCounts[cid].synced += Number(r.cnt || 0);
+        if (r.status === "synced" || r.status === "synced_ungraded") itemCounts[cid].synced += Number(r.cnt || 0);
         else if (r.status === "linked_existing") itemCounts[cid].linked += Number(r.cnt || 0);
       }
 
@@ -1478,6 +1523,39 @@ async function handleMoodleSyncRequest(request: Request, url: URL, env: Env): Pr
         }
       );
       return jsonResponse(result, 200, request);
+    }
+
+    if (subPath === "quiz-review" && method === "POST") {
+      const body = (await request.json().catch(() => null)) as {
+        review_url?: string;
+        reviewUrl?: string;
+        cic_course_id?: string;
+        cicCourseId?: string;
+        custom_title?: string;
+        customTitle?: string;
+        notify_students?: boolean;
+      } | null;
+      const reviewUrl = String(body?.review_url || body?.reviewUrl || "").trim();
+      if (!reviewUrl) {
+        return jsonResponse({ ok: false, error: "يرجى لصق رابط ريفيو الكويز أولاً" }, 400, request);
+      }
+      const result = await importMoodleQuizReview(
+        env,
+        {
+          buildPublicUrl,
+          inferContentType,
+          refreshPublicCache: async () => {
+            await rebuildPublicSnapshot(env, url.origin);
+          },
+        },
+        {
+          reviewUrl,
+          cicCourseId: body?.cic_course_id || body?.cicCourseId || undefined,
+          customTitle: body?.custom_title || body?.customTitle || undefined,
+          notifyStudents: typeof body?.notify_students === "boolean" ? body.notify_students : undefined,
+        }
+      );
+      return jsonResponse(result, result.ok ? 200 : 400, request);
     }
 
     if (subPath === "gdrive/run" && method === "POST") {
@@ -2485,9 +2563,18 @@ async function handleDbMutationOrPrivate(
       if (!claims) return jsonResponse({ error: "غير مصرح" }, 401, request);
 
       if (method === "POST") {
+        if (!hasPerm(claims, "announcements", "add_courses", "add_pdf_existing", "strict_add_only")) {
+          return jsonResponse({ error: "ليست لديك صلاحية إرسال إشعارات" }, 403, request);
+        }
         const body = (await request.json().catch(() => null)) as any;
+        if (!body?.title || !body?.message) {
+          return jsonResponse({ error: "العنوان والرسالة مطلوبان" }, 400, request);
+        }
         const id = crypto.randomUUID();
         const now = new Date().toISOString();
+        const targetAudience = body.target_audience || "all";
+        const targetYear = body.target_year ?? null;
+        const link = body.link ?? null;
         await env.DB.prepare(
           "INSERT INTO notifications (id, title, message, target_audience, target_year, link, sent_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
         )
@@ -2495,15 +2582,39 @@ async function handleDbMutationOrPrivate(
             id,
             body.title,
             body.message,
-            body.target_audience || "all",
-            body.target_year ?? null,
-            body.link ?? null,
+            targetAudience,
+            targetYear,
+            link,
             body.sent_by || claims.displayName || "system",
             now
           )
           .run();
         const created = await env.DB.prepare("SELECT * FROM notifications WHERE id = ?").bind(id).first();
-        return jsonResponse(created, 201, request);
+        const pushPayload = {
+          title: String(body.title),
+          message: String(body.message),
+          target_audience: targetAudience,
+          target_year: targetYear,
+          link,
+        };
+        let push: PushDispatchResult | undefined;
+        if (body.sync_push) {
+          push = await broadcastWebPush(env, pushPayload).catch((err) => ({
+            sent: 0,
+            failed: 0,
+            skipped: 0,
+            cleaned: 0,
+            total: 0,
+            error: String(err),
+          }));
+        } else {
+          ctx.waitUntil(
+            broadcastWebPush(env, pushPayload).catch((err) => {
+              console.error("[WebPush] background broadcast failed:", err);
+            })
+          );
+        }
+        return jsonResponse(push ? { ...(created || {}), push } : created, 201, request);
       }
       if (method === "DELETE" && idParam) {
         if (claims.role !== "owner") {
@@ -2812,6 +2923,145 @@ async function handleDbMutationOrPrivate(
   }
 }
 
+// ============ NATIVE CLOUDFLARE WEB PUSH API ============
+async function handlePushRequest(
+  request: Request,
+  url: URL,
+  env: Env
+): Promise<Response> {
+  const subPath = url.pathname.replace(/^\/api\/push\/?/, "");
+  const method = request.method;
+
+  try {
+    // Public: return VAPID public key for PushManager.subscribe()
+    if ((subPath === "vapid-public-key" || subPath === "public-key") && method === "GET") {
+      const publicKey = env.VAPID_PUBLIC_KEY?.trim();
+      if (!publicKey) {
+        return jsonResponse({ error: "VAPID public key is not configured on Worker" }, 500, request);
+      }
+      return jsonResponse({ publicKey }, 200, request);
+    }
+
+    // Public: upsert device push subscription in D1
+    if (subPath === "subscribe" && method === "POST") {
+      const body = (await request.json().catch(() => null)) as {
+        endpoint?: string;
+        p256dh?: string;
+        auth?: string;
+        user_agent?: string;
+        department?: string;
+        academic_year?: string;
+      } | null;
+
+      const endpoint = String(body?.endpoint || "").trim();
+      const p256dh = String(body?.p256dh || "").trim();
+      const auth = String(body?.auth || "").trim();
+      if (!endpoint || !endpoint.startsWith("https://") || !p256dh || !auth) {
+        return jsonResponse({ error: "Invalid push subscription payload" }, 400, request);
+      }
+
+      await ensurePushSubscriptionsTable(env);
+      const dept = normalizePushDept(body?.department || "all");
+      const year = String(body?.academic_year || "1").trim() || "1";
+      const ua = String(body?.user_agent || request.headers.get("User-Agent") || "").slice(0, 300);
+      const now = new Date().toISOString();
+
+      const existing = await env.DB.prepare("SELECT id FROM push_subscriptions WHERE endpoint = ?")
+        .bind(endpoint)
+        .first<{ id: string }>();
+
+      if (existing) {
+        await env.DB.prepare(
+          `UPDATE push_subscriptions
+           SET p256dh = ?, auth = ?, user_agent = ?, department = ?, academic_year = ?, updated_at = ?
+           WHERE id = ?`
+        )
+          .bind(p256dh, auth, ua, dept, year, now, existing.id)
+          .run();
+        return jsonResponse({ ok: true, id: existing.id, updated: true }, 200, request);
+      }
+
+      const id = crypto.randomUUID();
+      await env.DB.prepare(
+        `INSERT INTO push_subscriptions (id, endpoint, p256dh, auth, user_agent, department, academic_year, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(id, endpoint, p256dh, auth, ua, dept, year, now, now)
+        .run();
+      return jsonResponse({ ok: true, id, updated: false }, 201, request);
+    }
+
+    // Public: unsubscribe device by endpoint
+    if (subPath === "unsubscribe" && method === "POST") {
+      const body = (await request.json().catch(() => null)) as { endpoint?: string } | null;
+      const endpoint = String(body?.endpoint || "").trim();
+      if (!endpoint) {
+        return jsonResponse({ error: "Missing endpoint" }, 400, request);
+      }
+      await ensurePushSubscriptionsTable(env);
+      await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?").bind(endpoint).run();
+      return jsonResponse({ ok: true }, 200, request);
+    }
+
+    // Authenticated Admin endpoints below
+    const claims = await verifyToken(request, env);
+    if (!claims) return jsonResponse({ error: "غير مصرح" }, 401, request);
+
+    if (subPath === "stats" && method === "GET") {
+      if (!hasPerm(claims, "announcements")) {
+        return jsonResponse({ error: "ليست لديك صلاحية عرض إحصائيات الإشعارات" }, 403, request);
+      }
+      await ensurePushSubscriptionsTable(env);
+      const totalRow = await env.DB.prepare("SELECT COUNT(*) as c FROM push_subscriptions").first<{ c: number }>();
+      const byDeptRows = await env.DB.prepare(
+        "SELECT department, COUNT(*) as c FROM push_subscriptions GROUP BY department"
+      ).all<{ department: string; c: number }>();
+      const byYearRows = await env.DB.prepare(
+        "SELECT academic_year, COUNT(*) as c FROM push_subscriptions GROUP BY academic_year"
+      ).all<{ academic_year: string; c: number }>();
+      return jsonResponse(
+        {
+          configured: Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY),
+          total: Number(totalRow?.c || 0),
+          byDepartment: Object.fromEntries(byDeptRows.results.map((r) => [r.department || "all", Number(r.c)])),
+          byYear: Object.fromEntries(byYearRows.results.map((r) => [r.academic_year || "1", Number(r.c)])),
+        },
+        200,
+        request
+      );
+    }
+
+    if (subPath === "send" && method === "POST") {
+      if (!hasPerm(claims, "announcements")) {
+        return jsonResponse({ error: "ليست لديك صلاحية إرسال إشعارات Push" }, 403, request);
+      }
+      const body = (await request.json().catch(() => null)) as {
+        title?: string;
+        message?: string;
+        target_audience?: string;
+        target_year?: string | null;
+        link?: string | null;
+      } | null;
+      if (!body?.title || !body?.message) {
+        return jsonResponse({ error: "العنوان والرسالة مطلوبان" }, 400, request);
+      }
+      const result = await broadcastWebPush(env, {
+        title: body.title,
+        message: body.message,
+        target_audience: body.target_audience || "all",
+        target_year: body.target_year ?? null,
+        link: body.link ?? "/",
+      });
+      return jsonResponse(result, 200, request);
+    }
+
+    return jsonResponse({ error: `Unknown push route: ${method} /api/push/${subPath}` }, 404, request);
+  } catch (err: any) {
+    console.error("Push API error:", err);
+    return jsonResponse({ error: err?.message || "Push API error" }, 500, request);
+  }
+}
+
 export default {
   async fetch(
     request: Request,
@@ -2823,12 +3073,9 @@ export default {
     // Canonical domain & HTTPS unification -> ALWAYS https://cic-cloud.com
     // 1) Special case: if an old visitor has a cached Service Worker registered on www.cic-cloud.com or workers.dev,
     //    serve a self-unregistering cleanup SW for /sw-push.js so browsers cleanly drop the old origin SW and redirect!
-    const isNonCanonicalHost =
-      url.hostname === "www.cic-cloud.com" ||
-      url.hostname.endsWith(".workers.dev");
-    const isInsecureHttp =
-      url.protocol === "http:" &&
-      (url.hostname === "cic-cloud.com" || url.hostname === "www.cic-cloud.com");
+    const isLocalHost = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+    const isNonCanonicalHost = !isLocalHost && url.hostname !== "cic-cloud.com";
+    const isInsecureHttp = !isLocalHost && url.protocol === "http:";
 
     if (isNonCanonicalHost && url.pathname === "/sw-push.js") {
       const cleanupSw = `
@@ -2898,6 +3145,11 @@ self.addEventListener("activate", (event) => {
     // Cloudinary CDN Video Upload & Signing API endpoints
     if (url.pathname.startsWith("/api/cloudinary/")) {
       return handleCloudinaryRequest(request, url, env);
+    }
+
+    // Native Cloudflare Web Push endpoints (VAPID + D1 subscriptions)
+    if (url.pathname.startsWith("/api/push/")) {
+      return handlePushRequest(request, url, env);
     }
 
     // Live D1 Database endpoints (with 3-layer Edge + R2 snapshot caching!)

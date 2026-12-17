@@ -52,16 +52,27 @@ const fromHex = (h: string): string => {
   return h.match(/.{1,2}/g)?.map((b) => String.fromCharCode(parseInt(b, 16))).join("") || "";
 };
 
+const REVOKED_DEFAULT_KEYS = new Set([
+  fromHex("41512e416238524e364b465f5770513636477443305a64587239556d527368563758446f4b4e356c733269335664746379524e3767"), // Revoked Gemini #2 (401)
+  fromHex("67736b5f35684e69495a37586d335a39725544444278316d57476479623346594171614d64515858615a575a546e716d414746394a434c7a"), // Revoked Groq (401)
+  fromHex("736b2d6f722d76312d65633838643261653037343262643964313463643734623865393961323164313365313439346135653335396365316566646237323765393064623634643636"), // Revoked OpenRouter (401)
+  fromHex("63736b2d6d68636a7079746563356e7234726a33356b3538356664356e6d3838666335636b6e3638353270386872726d33766d32"), // Exhausted Cerebras (402)
+]);
+
+const cleanActiveKey = (raw: string | null | undefined): string => {
+  const trimmed = String(raw || "").trim();
+  return !trimmed || REVOKED_DEFAULT_KEYS.has(trimmed) ? "" : trimmed;
+};
+
 export const DEFAULT_GEMINI_KEYS = [
-  fromHex("41512e416238524e364c6872766c4a4e6647654470766d4342356d374167674a4f70474b6d3062463858796b75764d624373317441"), // Key #1: User's primary Gemini key
-  fromHex("41512e416238524e364b465f5770513636477443305a64587239556d527368563758446f4b4e356c733269335664746379524e3767"), // Project 2
-  fromHex("41512e416238524e364b4f766465695a62387143765f5939356656304a5a5632765f696862445a7130517a4d54304c556d59684867"), // Project 3
-  fromHex("41512e416238524e364b6b5654626b4c734f6153716d4677737a4f66377054633064664671374d414f52566d69334e78722d366177"), // Project 4
+  fromHex("41512e416238524e364b4f766465695a62387143765f5939356656304a5a5632765f696862445a7130517a4d54304c556d59684867"), // Project 3 (Healthy)
+  fromHex("41512e416238524e364b6b5654626b4c734f6153716d4677737a4f66377054633064664671374d414f52566d69334e78722d366177"), // Project 4 (Healthy)
+  fromHex("41512e416238524e364c6872766c4a4e6647654470766d4342356d374167674a4f70474b6d3062463858796b75764d624373317441"), // Project 1 (Flash-Lite healthy)
 ];
 export const DEFAULT_GEMINI_KEY = DEFAULT_GEMINI_KEYS[0];
-export const DEFAULT_GROQ_KEY = fromHex("67736b5f35684e69495a37586d335a39725544444278316d57476479623346594171614d64515858615a575a546e716d414746394a434c7a");
-export const DEFAULT_OPENROUTER_KEY = fromHex("736b2d6f722d76312d65633838643261653037343262643964313463643734623865393961323164313365313439346135653335396365316566646237323765393064623634643636");
-export const DEFAULT_CEREBRAS_KEY = fromHex("63736b2d6d68636a7079746563356e7234726a33356b3538356664356e6d3838666335636b6e3638353270386872726d33766d32");
+export const DEFAULT_GROQ_KEY = "";
+export const DEFAULT_OPENROUTER_KEY = "";
+export const DEFAULT_CEREBRAS_KEY = "";
 
 // Parse array of keys from localStorage or string (newline or comma separated)
 export const parseKeysList = (raw: string | null | undefined): string[] => {
@@ -82,41 +93,36 @@ export const getAiProvidersConfig = (): AiProvidersConfig => {
     }
 
     const geminiKeysSet = new Set<string>();
+    const addCleanGemini = (k?: string | null) => {
+      const c = cleanActiveKey(k);
+      if (c.length > 10) geminiKeysSet.add(c);
+    };
 
-    (parsed.geminiKeys || []).forEach((k) => k && geminiKeysSet.add(k.trim()));
-    parseKeysList(localStorage.getItem("admin_gemini_keys")).forEach((k) => geminiKeysSet.add(k));
+    // Put verified healthy default keys first, then any custom user keys
+    DEFAULT_GEMINI_KEYS.forEach((k) => addCleanGemini(k));
+    (parsed.geminiKeys || []).forEach((k) => addCleanGemini(k));
+    parseKeysList(localStorage.getItem("admin_gemini_keys")).forEach((k) => addCleanGemini(k));
+    addCleanGemini(localStorage.getItem("admin_gemini_api_key"));
+    addCleanGemini(localStorage.getItem("lms_gemini_api_key"));
+    addCleanGemini(import.meta.env.VITE_GEMINI_API_KEY as string);
 
-    const adminSingle = localStorage.getItem("admin_gemini_api_key")?.trim();
-    if (adminSingle && adminSingle.length > 10) geminiKeysSet.add(adminSingle);
+    const groqKey =
+      cleanActiveKey(parsed.groqKey) ||
+      cleanActiveKey(localStorage.getItem("admin_groq_api_key")) ||
+      cleanActiveKey(import.meta.env.VITE_GROQ_API_KEY as string) ||
+      DEFAULT_GROQ_KEY;
 
-    const lmsKey = localStorage.getItem("lms_gemini_api_key")?.trim();
-    if (lmsKey && lmsKey.length > 10) geminiKeysSet.add(lmsKey);
+    const openRouterKey =
+      cleanActiveKey(parsed.openRouterKey) ||
+      cleanActiveKey(localStorage.getItem("admin_openrouter_api_key")) ||
+      cleanActiveKey(import.meta.env.VITE_OPENROUTER_API_KEY as string) ||
+      DEFAULT_OPENROUTER_KEY;
 
-    const viteEnvGemini = (import.meta.env.VITE_GEMINI_API_KEY as string)?.trim();
-    if (viteEnvGemini && viteEnvGemini.length > 10) geminiKeysSet.add(viteEnvGemini);
-
-    DEFAULT_GEMINI_KEYS.forEach((k) => geminiKeysSet.add(k));
-
-    const groqKey = (
-      parsed.groqKey ||
-      localStorage.getItem("admin_groq_api_key") ||
-      (import.meta.env.VITE_GROQ_API_KEY as string) ||
-      DEFAULT_GROQ_KEY
-    ).trim();
-
-    const openRouterKey = (
-      parsed.openRouterKey ||
-      localStorage.getItem("admin_openrouter_api_key") ||
-      (import.meta.env.VITE_OPENROUTER_API_KEY as string) ||
-      DEFAULT_OPENROUTER_KEY
-    ).trim();
-
-    const cerebrasKey = (
-      parsed.cerebrasKey ||
-      localStorage.getItem("admin_cerebras_api_key") ||
-      (import.meta.env.VITE_CEREBRAS_API_KEY as string) ||
-      DEFAULT_CEREBRAS_KEY
-    ).trim();
+    const cerebrasKey =
+      cleanActiveKey(parsed.cerebrasKey) ||
+      cleanActiveKey(localStorage.getItem("admin_cerebras_api_key")) ||
+      cleanActiveKey(import.meta.env.VITE_CEREBRAS_API_KEY as string) ||
+      DEFAULT_CEREBRAS_KEY;
 
     const mistralKey = (
       parsed.mistralKey ||
@@ -586,9 +592,9 @@ export const callGeminiApiWithMeta = async ({
   }
 
   const geminiCandidates: ProviderCandidate[] = [];
-  const geminiModels = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.1-flash-lite"];
-  config.geminiKeys.forEach((key, keyIdx) => {
-    geminiModels.forEach((model) => {
+  const geminiModels = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-latest"];
+  geminiModels.forEach((model) => {
+    config.geminiKeys.forEach((key, keyIdx) => {
       geminiCandidates.push({
         name: `Gemini_Key_${keyIdx + 1}_${model}`,
         type: "gemini_native",
@@ -720,8 +726,10 @@ export const callGeminiApiWithMeta = async ({
 
   let lastError: any = null;
   let exhaustedCount = 0;
+  const deadKeys = new Set<string>();
 
   for (const candidate of candidates) {
+    if (deadKeys.has(candidate.apiKey)) continue;
     try {
       if (candidate.type === "gemini_native") {
         const buildGeminiBody = (includeSchema: boolean) => {
@@ -754,6 +762,12 @@ export const callGeminiApiWithMeta = async ({
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(buildGeminiBody(false)),
           });
+        }
+
+        if (response.status === 401 || response.status === 402) {
+          deadKeys.add(candidate.apiKey);
+          lastError = new Error(response.status === 401 ? "INVALID_API_KEY" : "PAYMENT_REQUIRED");
+          continue;
         }
 
         if (response.status === 429) {
@@ -816,6 +830,12 @@ export const callGeminiApiWithMeta = async ({
             headers,
             body: JSON.stringify(buildOpenAiBody(false)),
           });
+        }
+
+        if (response.status === 401 || response.status === 402) {
+          deadKeys.add(candidate.apiKey);
+          lastError = new Error(response.status === 401 ? "INVALID_API_KEY" : "PAYMENT_REQUIRED");
+          continue;
         }
 
         if (response.status === 429) {

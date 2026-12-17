@@ -641,8 +641,21 @@ export const db = {
     target_year?: string | null;
     link?: string | null;
     sent_by?: string;
+    sync_push?: boolean;
   }) => {
-    return await apiMutate<Notification>("/api/db/notifications", "POST", notif);
+    return await apiMutate<
+      Notification & {
+        push?: { sent: number; failed: number; skipped: number; cleaned: number; total: number; error?: string };
+      }
+    >("/api/db/notifications", "POST", notif);
+  },
+  getPushStats: async () => {
+    return await apiGet<{
+      configured: boolean;
+      total: number;
+      byDepartment: Record<string, number>;
+      byYear: Record<string, number>;
+    }>("/api/push/stats");
   },
   deleteNotification: async (id: string) => {
     await apiMutate(`/api/db/notifications/${encodeURIComponent(id)}`, "DELETE");

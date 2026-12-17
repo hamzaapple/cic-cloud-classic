@@ -4,6 +4,8 @@ import { useI18n } from "@/lib/i18n";
 import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
 import { playBackSfx, playClickSfx } from "@/hooks/use-sfx";
 import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { db, fallbackCourses } from "@/lib/store";
 import { setPushAudience } from "@/lib/push-registration";
 import { setStoredYear, setStoredClassRoute } from "@/lib/year-context";
 
@@ -37,6 +39,29 @@ const YearSemestersPage = () => {
       setStoredClassRoute(current);
     }
   }, [yearId, deptId]);
+
+  const { data: allCourses = [] } = useQuery({
+    queryKey: ["courses", "all"],
+    queryFn: db.getCourses,
+    initialData: fallbackCourses,
+    initialDataUpdatedAt: 0,
+  });
+
+  const resolvedDeptId =
+    deptId === "cs-dept-id" || deptId === "cs"
+      ? "9eaab1c7-37e2-44a4-afbe-738586d50835"
+      : deptId === "ai-cyber-dept-id" || deptId === "ai_cyber"
+        ? "ca4069a4-fc50-4e96-8fb7-c1f4ea67da4f"
+        : deptId;
+
+  const getSemCount = (semId: string) =>
+    allCourses.filter(
+      (c) =>
+        (c.academic_year || "1") === yearId &&
+        c.code !== "BACHELOR-PROG" &&
+        (c.semester || "2") === semId &&
+        (!resolvedDeptId || c.department_id === resolvedDeptId)
+    ).length;
 
   const Arrow = lang === "ar" ? ArrowLeft : ArrowRight;
   const BackArrow = lang === "ar" ? ArrowRight : ArrowLeft;
@@ -113,6 +138,15 @@ const YearSemestersPage = () => {
                       >
                         {lang === "ar" ? semester.name_ar : semester.name_en}
                       </h3>
+                      <span className="mt-2 text-xs px-3 py-1 rounded-full bg-secondary/70 text-muted-foreground font-medium">
+                        {getSemCount(semester.id) > 0
+                          ? lang === "ar"
+                            ? `${getSemCount(semester.id)} مقررات متاحة`
+                            : `${getSemCount(semester.id)} courses`
+                          : lang === "ar"
+                            ? "لا توجد مقررات حالياً"
+                            : "No courses yet"}
+                      </span>
                     </div>
                   </motion.div>
                 </Link>

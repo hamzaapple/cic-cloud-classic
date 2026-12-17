@@ -11,6 +11,7 @@
  */
 
 import { computeContentFingerprint, compareFingerprints } from "./content-fingerprint";
+import { broadcastWebPush } from "./web-push-worker";
 import type { MoodleSyncEnv, MoodleSyncCallbacks } from "./moodle-sync-worker";
 
 const GDRIVE_MAX_FILE_BYTES = 45 * 1024 * 1024;
@@ -583,17 +584,27 @@ export async function runGdriveSync(
           .slice(0, 3)
           .map((x) => `${x.title} (${x.course.split(" (")[0]})`)
           .join("، ");
+        const notifTitle = `📁 تحديث تلقائي من Google Drive: تم رفع ${itemsAdded} ملف جديد لسنة تانية CS`;
+        const notifLink = "/year/2/courses?dept=9eaab1c7-37e2-44a4-afbe-738586d50835&semester=1";
         await env.DB.prepare(
           `INSERT INTO notifications (id, title, message, target_audience, target_year, link, sent_by, created_at)
-           VALUES (?, ?, ?, 'cs', '2', '/year/2/courses', 'Google Drive Auto-Sync', ?)`
+           VALUES (?, ?, ?, 'cs', '2', ?, 'Google Drive Auto-Sync', ?)`
         )
           .bind(
             crypto.randomUUID(),
-            `📁 تحديث تلقائي من Google Drive: تم رفع ${itemsAdded} ملف جديد لسنة تانية CS`,
+            notifTitle,
             preview,
+            notifLink,
             nowIso
           )
           .run();
+        await broadcastWebPush(env as any, {
+          title: notifTitle,
+          message: preview,
+          target_audience: "cs",
+          target_year: "2",
+          link: notifLink,
+        }).catch(() => {});
       }
       await env.DB.prepare(
         `INSERT INTO audit_logs (id, admin_id, admin_name, action, details, action_type, related_material_id, material_snapshot, admin_year, created_at)

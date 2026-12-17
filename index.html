@@ -11,14 +11,8 @@
         var h = location.hostname;
         var isLocal = h === "localhost" || h === "127.0.0.1" || h.endsWith(".local");
         if (isLocal) return;
-        var shouldRedirect =
-          h === "www.cic-cloud.com" ||
-          h === "cic-cloud.lovable.app" ||
-          h === "cic-cloud.vercel.app" ||
-          h === "cic-cloud.pages.dev" ||
-          h.endsWith(".workers.dev") ||
-          (h === "cic-cloud.com" && location.protocol !== "https:");
-        if (shouldRedirect) {
+        var isCanonical = h === "cic-cloud.com" && location.protocol === "https:";
+        if (!isCanonical) {
           location.replace("https://cic-cloud.com" + location.pathname + location.search + location.hash);
         }
       })();

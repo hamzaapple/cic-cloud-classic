@@ -74,15 +74,22 @@ export default async function handler(req: any, res: any) {
 
     // Default verified keys from 4 distinct projects + Groq + OpenRouter + Cerebras (hex-encoded)
     const fromHex = (h: string): string => h.match(/.{1,2}/g)?.map((b) => String.fromCharCode(parseInt(b, 16))).join("") || "";
-    const DEFAULT_GEMINI_KEYS_RAW = [
-      fromHex("41512e416238524e364c6872766c4a4e6647654470766d4342356d374167674a4f70474b6d3062463858796b75764d624373317441"),
+    const REVOKED_DEFAULT_KEYS = new Set([
       fromHex("41512e416238524e364b465f5770513636477443305a64587239556d527368563758446f4b4e356c733269335664746379524e3767"),
+      fromHex("67736b5f35684e69495a37586d335a39725544444278316d57476479623346594171614d64515858615a575a546e716d414746394a434c7a"),
+      fromHex("736b2d6f722d76312d65633838643261653037343262643964313463643734623865393961323164313365313439346135653335396365316566646237323765393064623634643636"),
+      fromHex("63736b2d6d68636a7079746563356e7234726a33356b3538356664356e6d3838666335636b6e3638353270386872726d33766d32"),
+    ]);
+    const DEFAULT_GEMINI_KEYS_RAW = [
       fromHex("41512e416238524e364b4f766465695a62387143765f5939356656304a5a5632765f696862445a7130517a4d54304c556d59684867"),
       fromHex("41512e416238524e364b6b5654626b4c734f6153716d4677737a4f66377054633064664671374d414f52566d69334e78722d366177"),
+      fromHex("41512e416238524e364c6872766c4a4e6647654470766d4342356d374167674a4f70474b6d3062463858796b75764d624373317441"),
     ].join(",");
-    const DEFAULT_GROQ_KEY = fromHex("67736b5f35684e69495a37586d335a39725544444278316d57476479623346594171614d64515858615a575a546e716d414746394a434c7a");
-    const DEFAULT_OPENROUTER_KEY = fromHex("736b2d6f722d76312d65633838643261653037343262643964313463643734623865393961323164313365313439346135653335396365316566646237323765393064623634643636");
-    const DEFAULT_CEREBRAS_KEY = fromHex("63736b2d6d68636a7079746563356e7234726a33356b3538356664356e6d3838666335636b6e3638353270386872726d33766d32");
+
+    const cleanKey = (k: string | undefined | null): string => {
+      const t = String(k || '').trim();
+      return !t || REVOKED_DEFAULT_KEYS.has(t) ? '' : t;
+    };
 
     // 1. Gather all API Keys from Environment, Defaults & Request
     const envGeminiKeysRaw = `${process.env.GEMINI_API_KEYS || ''},${process.env.GEMINI_API_KEY || ''},${process.env.VITE_GEMINI_API_KEY || ''},${DEFAULT_GEMINI_KEYS_RAW}`;
@@ -94,45 +101,16 @@ export default async function handler(req: any, res: any) {
       new Set(
         `${envGeminiKeysRaw},${clientGeminiKeysRaw}`
           .split(/[\n,]+/)
-          .map((k) => k.trim())
+          .map((k) => cleanKey(k))
           .filter((k) => k.length > 15)
       )
     );
 
-    const groqKey = (
-      clientConfig?.groqKey ||
-      process.env.GROQ_API_KEY ||
-      process.env.VITE_GROQ_API_KEY ||
-      DEFAULT_GROQ_KEY
-    ).trim();
-
-    const openRouterKey = (
-      clientConfig?.openRouterKey ||
-      process.env.OPENROUTER_API_KEY ||
-      process.env.VITE_OPENROUTER_API_KEY ||
-      DEFAULT_OPENROUTER_KEY
-    ).trim();
-
-    const cerebrasKey = (
-      clientConfig?.cerebrasKey ||
-      process.env.CEREBRAS_API_KEY ||
-      process.env.VITE_CEREBRAS_API_KEY ||
-      DEFAULT_CEREBRAS_KEY
-    ).trim();
-
-    const mistralKey = (
-      clientConfig?.mistralKey ||
-      process.env.MISTRAL_API_KEY ||
-      process.env.VITE_MISTRAL_API_KEY ||
-      ''
-    ).trim();
-
-    const githubToken = (
-      clientConfig?.githubToken ||
-      process.env.GITHUB_TOKEN ||
-      process.env.VITE_GITHUB_TOKEN ||
-      ''
-    ).trim();
+    const groqKey = cleanKey(clientConfig?.groqKey) || cleanKey(process.env.GROQ_API_KEY) || cleanKey(process.env.VITE_GROQ_API_KEY);
+    const openRouterKey = cleanKey(clientConfig?.openRouterKey) || cleanKey(process.env.OPENROUTER_API_KEY) || cleanKey(process.env.VITE_OPENROUTER_API_KEY);
+    const cerebrasKey = cleanKey(clientConfig?.cerebrasKey) || cleanKey(process.env.CEREBRAS_API_KEY) || cleanKey(process.env.VITE_CEREBRAS_API_KEY);
+    const mistralKey = cleanKey(clientConfig?.mistralKey) || cleanKey(process.env.MISTRAL_API_KEY) || cleanKey(process.env.VITE_MISTRAL_API_KEY);
+    const githubToken = cleanKey(clientConfig?.githubToken) || cleanKey(process.env.GITHUB_TOKEN) || cleanKey(process.env.VITE_GITHUB_TOKEN);
 
     // 2. Download PDF inline if available, safe (SSRF protection), and needed
     const hasRichPdfText = typeof pdfText === 'string' && pdfText.trim().length >= 200;
@@ -236,9 +214,9 @@ export default async function handler(req: any, res: any) {
     }
 
     const geminiCandidates: ProviderCandidate[] = [];
-    const geminiModels = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite'];
-    allGeminiKeys.forEach((key, keyIdx) => {
-      geminiModels.forEach((model) => {
+    const geminiModels = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
+    geminiModels.forEach((model) => {
+      allGeminiKeys.forEach((key, keyIdx) => {
         geminiCandidates.push({
           name: `Gemini_Key_${keyIdx + 1}_${model}`,
           type: 'gemini_native',

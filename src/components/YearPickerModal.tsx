@@ -7,7 +7,7 @@ import { syncPushPreferences } from "@/lib/push-registration";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
-import { db } from "@/lib/store";
+import { db, fallbackCourses, fallbackDepartments } from "@/lib/store";
 import { playClickSfx } from "@/hooks/use-sfx";
 
 interface Props {
@@ -57,14 +57,24 @@ const YearPickerModal = ({ open, onClose }: Props) => {
 
   const handleClose = () => {
     setManualOpen(false);
-    handleClose();
+    onClose?.();
   };
 
   const [step, setStep] = useState<1 | 2>(!year ? 1 : 2);
   const [selectedYear, setSelectedYear] = useState<string | null>(year);
 
-  const { data: allDepartments = [] } = useQuery({ queryKey: ["departments"], queryFn: db.getDepartments });
-  const { data: allCourses = [] } = useQuery({ queryKey: ["courses"], queryFn: db.getCourses });
+  const { data: allDepartments = [] } = useQuery({
+    queryKey: ["departments"],
+    queryFn: db.getDepartments,
+    initialData: fallbackDepartments,
+    initialDataUpdatedAt: 0,
+  });
+  const { data: allCourses = [] } = useQuery({
+    queryKey: ["courses"],
+    queryFn: db.getCourses,
+    initialData: fallbackCourses,
+    initialDataUpdatedAt: 0,
+  });
 
   const availableDepts = allDepartments.filter(d => d.name_en !== "Bachelor");
 

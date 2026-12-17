@@ -23,23 +23,10 @@ const item: Variants = {
 
 const YearCoursesPage = () => {
   const { yearId } = useParams<{ yearId: string }>();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const deptId = searchParams.get("dept");
-  const semesterId = searchParams.get("semester") || "2"; // Default to 2 for backward compatibility
-  const { t, tCourse, lang } = useI18n();
-
-  useEffect(() => {
-    if (yearId === "2b") {
-      setPushAudience("bachelor");
-    }
-    if (yearId) {
-      setStoredYear(yearId);
-      const current = deptId
-        ? `/year/${yearId}/courses?dept=${deptId}&semester=${semesterId}`
-        : `/year/${yearId}/courses?semester=${semesterId}`;
-      setStoredClassRoute(current);
-    }
-  }, [yearId, deptId, semesterId]);
+  const explicitSemester = searchParams.get("semester");
+  const { t, lang } = useI18n();
 
   const { data: departments = [] } = useQuery({
     queryKey: ["departments"],
@@ -48,7 +35,16 @@ const YearCoursesPage = () => {
     initialDataUpdatedAt: 0,
   });
 
-  const targetDeptId = deptId === "cs-dept-id" ? "9eaab1c7-37e2-44a4-afbe-738586d50835" : (deptId === "ai-cyber-dept-id" ? "ca4069a4-fc50-4e96-8fb7-c1f4ea67da4f" : deptId);
+  const targetDeptId = (() => {
+    if (!deptId) return null;
+    const lower = deptId.trim().toLowerCase();
+    if (lower === "cs-dept-id" || lower === "cs") return "9eaab1c7-37e2-44a4-afbe-738586d50835";
+    if (lower === "ai-cyber-dept-id" || lower === "ai_cyber" || lower === "ai" || lower === "cyber") {
+      return "ca4069a4-fc50-4e96-8fb7-c1f4ea67da4f";
+    }
+    if (lower === "bachelor" || lower === "bachelor-dept-id") return "485db5d6-70f1-43d5-abbb-5bd4a83be398";
+    return deptId;
+  })();
 
   const { data: allCourses = [] } = useQuery({
     queryKey: ["courses", "all"],
@@ -69,11 +65,36 @@ const YearCoursesPage = () => {
     ? allCourses.filter(c => c.department_id === targetDeptId || sharedSet.has(c.id))
     : allCourses;
 
-  const courses = baseCourses.filter(c =>
+  const yearBaseCourses = baseCourses.filter(c =>
     (c.academic_year || "1") === yearId &&
-    c.code !== "BACHELOR-PROG" &&
-    (!semesterId || semesterId === "all" || (c.semester || "2") === semesterId)
+    c.code !== "BACHELOR-PROG"
   );
+
+  const sem1Courses = yearBaseCourses.filter(c => (c.semester || "2") === "1");
+  const sem2Courses = yearBaseCourses.filter(c => (c.semester || "2") === "2");
+
+  // Smart default when ?semester= is omitted: pick the semester that actually has courses (fixes Year 2 default!)
+  const semesterId = explicitSemester || (sem2Courses.length > 0 ? "2" : sem1Courses.length > 0 ? "1" : "1");
+
+  useEffect(() => {
+    if (yearId === "2b") {
+      setPushAudience("bachelor");
+    }
+    if (yearId) {
+      setStoredYear(yearId);
+      const current = deptId
+        ? `/year/${yearId}/courses?dept=${deptId}&semester=${semesterId}`
+        : `/year/${yearId}/courses?semester=${semesterId}`;
+      setStoredClassRoute(current);
+    }
+  }, [yearId, deptId, semesterId]);
+
+  const courses = yearBaseCourses.filter(c =>
+    !semesterId || semesterId === "all" || (c.semester || "2") === semesterId
+  );
+
+  const otherSemester = semesterId === "1" ? "2" : "1";
+  const otherSemesterCount = otherSemester === "1" ? sem1Courses.length : sem2Courses.length;
 
   const department = departments.find(d => d.id === deptId || d.id === targetDeptId);
 
@@ -137,8 +158,24 @@ const YearCoursesPage = () => {
 
         <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {courses.length === 0 ? (
-            <div className="col-span-full text-center py-16 text-muted-foreground">
-              {t("index.noCourses")}
+            <div className="col-span-full text-center py-16 space-y-4 text-muted-foreground">
+              <p>{t("index.noCourses")}</p>
+              {otherSemesterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClickSfx();
+                    const next = new URLSearchParams(searchParams);
+                    next.set("semester", otherSemester);
+                    setSearchParams(next, { replace: true });
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  {lang === "ar"
+                    ? `عرض مقررات الفصل الدراسي ${otherSemester === "1" ? "الأول" : "الثاني"} (${otherSemesterCount} مقررات)`
+                    : `View Semester ${otherSemester} Courses (${otherSemesterCount})`}
+                </button>
+              )}
             </div>
           ) : (
             courses.map((course) =>

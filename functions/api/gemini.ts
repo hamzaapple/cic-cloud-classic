@@ -102,19 +102,26 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     const effectiveTemperature =
       typeof temperature === 'number' ? temperature : jsonMode ? 0.25 : 0.45;
 
-    // Default verified keys from 4 distinct projects + Groq + OpenRouter + Cerebras (hex-encoded)
+    // Healthy verified default Gemini keys (ordered with full-quota projects first)
     const fromHex = (h: string): string => h.match(/.{1,2}/g)?.map((b) => String.fromCharCode(parseInt(b, 16))).join("") || "";
+    const REVOKED_DEFAULT_KEYS = new Set([
+      fromHex("41512e416238524e364b465f5770513636477443305a64587239556d527368563758446f4b4e356c733269335664746379524e3767"), // Revoked Gemini #2 (401)
+      fromHex("67736b5f35684e69495a37586d335a39725544444278316d57476479623346594171614d64515858615a575a546e716d414746394a434c7a"), // Revoked Groq (401)
+      fromHex("736b2d6f722d76312d65633838643261653037343262643964313463643734623865393961323164313365313439346135653335396365316566646237323765393064623634643636"), // Revoked OpenRouter (401)
+      fromHex("63736b2d6d68636a7079746563356e7234726a33356b3538356664356e6d3838666335636b6e3638353270386872726d33766d32"), // Exhausted Cerebras (402)
+    ]);
     const DEFAULT_GEMINI_KEYS_RAW = [
-      fromHex("41512e416238524e364c6872766c4a4e6647654470766d4342356d374167674a4f70474b6d3062463858796b75764d624373317441"),
-      fromHex("41512e416238524e364b465f5770513636477443305a64587239556d527368563758446f4b4e356c733269335664746379524e3767"),
-      fromHex("41512e416238524e364b4f766465695a62387143765f5939356656304a5a5632765f696862445a7130517a4d54304c556d59684867"),
-      fromHex("41512e416238524e364b6b5654626b4c734f6153716d4677737a4f66377054633064664671374d414f52566d69334e78722d366177"),
+      fromHex("41512e416238524e364b4f766465695a62387143765f5939356656304a5a5632765f696862445a7130517a4d54304c556d59684867"), // Project 3 (Healthy)
+      fromHex("41512e416238524e364b6b5654626b4c734f6153716d4677737a4f66377054633064664671374d414f52566d69334e78722d366177"), // Project 4 (Healthy)
+      fromHex("41512e416238524e364c6872766c4a4e6647654470766d4342356d374167674a4f70474b6d3062463858796b75764d624373317441"), // Project 1 (Flash-Lite healthy)
     ].join(",");
-    const DEFAULT_GROQ_KEY = fromHex("67736b5f35684e69495a37586d335a39725544444278316d57476479623346594171614d64515858615a575a546e716d414746394a434c7a");
-    const DEFAULT_OPENROUTER_KEY = fromHex("736b2d6f722d76312d65633838643261653037343262643964313463643734623865393961323164313365313439346135653335396365316566646237323765393064623634643636");
-    const DEFAULT_CEREBRAS_KEY = fromHex("63736b2d6d68636a7079746563356e7234726a33356b3538356664356e6d3838666335636b6e3638353270386872726d33766d32");
 
-    // 1. Gather all API Keys
+    const cleanKey = (k: string | undefined | null): string => {
+      const t = String(k || '').trim();
+      return !t || REVOKED_DEFAULT_KEYS.has(t) ? '' : t;
+    };
+
+    // 1. Gather all API Keys (skipping known revoked defaults cached in old browsers)
     const envGeminiKeysRaw = `${env?.GEMINI_API_KEYS || ''},${env?.GEMINI_API_KEY || ''},${env?.VITE_GEMINI_API_KEY || ''},${DEFAULT_GEMINI_KEYS_RAW}`;
     const clientGeminiKeysRaw = Array.isArray(clientConfig?.geminiKeys)
       ? clientConfig.geminiKeys.join(',')
@@ -124,16 +131,16 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       new Set(
         `${envGeminiKeysRaw},${clientGeminiKeysRaw}`
           .split(/[\n,]+/)
-          .map((k) => k.trim())
+          .map((k) => cleanKey(k))
           .filter((k) => k.length > 15)
       )
     );
 
-    const groqKey = (clientConfig?.groqKey || env?.GROQ_API_KEY || env?.VITE_GROQ_API_KEY || DEFAULT_GROQ_KEY).trim();
-    const openRouterKey = (clientConfig?.openRouterKey || env?.OPENROUTER_API_KEY || env?.VITE_OPENROUTER_API_KEY || DEFAULT_OPENROUTER_KEY).trim();
-    const cerebrasKey = (clientConfig?.cerebrasKey || env?.CEREBRAS_API_KEY || env?.VITE_CEREBRAS_API_KEY || DEFAULT_CEREBRAS_KEY).trim();
-    const mistralKey = (clientConfig?.mistralKey || env?.MISTRAL_API_KEY || env?.VITE_MISTRAL_API_KEY || '').trim();
-    const githubToken = (clientConfig?.githubToken || env?.GITHUB_TOKEN || env?.VITE_GITHUB_TOKEN || '').trim();
+    const groqKey = cleanKey(clientConfig?.groqKey) || cleanKey(env?.GROQ_API_KEY) || cleanKey(env?.VITE_GROQ_API_KEY);
+    const openRouterKey = cleanKey(clientConfig?.openRouterKey) || cleanKey(env?.OPENROUTER_API_KEY) || cleanKey(env?.VITE_OPENROUTER_API_KEY);
+    const cerebrasKey = cleanKey(clientConfig?.cerebrasKey) || cleanKey(env?.CEREBRAS_API_KEY) || cleanKey(env?.VITE_CEREBRAS_API_KEY);
+    const mistralKey = cleanKey(clientConfig?.mistralKey) || cleanKey(env?.MISTRAL_API_KEY) || cleanKey(env?.VITE_MISTRAL_API_KEY);
+    const githubToken = cleanKey(clientConfig?.githubToken) || cleanKey(env?.GITHUB_TOKEN) || cleanKey(env?.VITE_GITHUB_TOKEN);
 
     // 2. Download PDF inline if available, safe (SSRF protection), and needed
     // Fixed: previously `if (pdfUrl && !listContent)` skipped PDF whenever any listContent existed!
@@ -238,11 +245,11 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       });
     }
 
-    // C. Gemini Key Rotation (4 projects)
+    // C. Gemini Key Rotation (interleaved by model across all healthy projects!)
     const geminiCandidates: ProviderCandidate[] = [];
-    const geminiModels = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite'];
-    allGeminiKeys.forEach((key, keyIdx) => {
-      geminiModels.forEach((model) => {
+    const geminiModels = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
+    geminiModels.forEach((model) => {
+      allGeminiKeys.forEach((key, keyIdx) => {
         geminiCandidates.push({
           name: `Gemini_Key_${keyIdx + 1}_${model}`,
           type: 'gemini_native',
@@ -375,11 +382,13 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     openAiContextParts.push(prompt);
     openAiMessages.push({ role: 'user', content: openAiContextParts.join('\n\n---\n\n') });
 
-    // 5. Fallback Loop
+    // 5. Fallback Loop (fast-skips dead 401/402 keys immediately!)
     let lastError = '';
     let exhaustedCount = 0;
+    const deadKeys = new Set<string>();
 
     for (const candidate of candidates) {
+      if (deadKeys.has(candidate.apiKey)) continue;
       try {
         if (candidate.type === 'gemini_native') {
           const buildGeminiBody = (includeSchema: boolean) => {
@@ -412,6 +421,12 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(buildGeminiBody(false)),
             });
+          }
+
+          if (response.status === 401 || response.status === 402) {
+            deadKeys.add(candidate.apiKey);
+            lastError = `AUTH_OR_BILLING_${response.status}`;
+            continue;
           }
 
           if (response.status === 429) {
@@ -466,6 +481,12 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
               headers,
               body: JSON.stringify(buildOpenAiBody(false)),
             });
+          }
+
+          if (response.status === 401 || response.status === 402) {
+            deadKeys.add(candidate.apiKey);
+            lastError = `AUTH_OR_BILLING_${response.status}`;
+            continue;
           }
 
           if (response.status === 429) {

@@ -23,13 +23,31 @@ const NotificationManager = () => {
   const [targetYear, setTargetYear] = useState("all");
   const [link, setLink] = useState("");
   const [loading, setLoading] = useState(false);
+  const [pushStats, setPushStats] = useState<{
+    configured: boolean;
+    total: number;
+    byDepartment: Record<string, number>;
+    byYear: Record<string, number>;
+  } | null>(null);
 
   const loadNotifications = async () => {
     const data = await db.getNotifications();
     setNotifications(data);
   };
 
-  useEffect(() => { loadNotifications(); }, []);
+  const loadPushStats = async () => {
+    try {
+      const stats = await db.getPushStats();
+      setPushStats(stats);
+    } catch {
+      /* ignore if lacking perm */
+    }
+  };
+
+  useEffect(() => {
+    loadNotifications();
+    loadPushStats();
+  }, []);
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,25 +56,24 @@ const NotificationManager = () => {
 
     try {
       const safeLink = link.trim() ? normalizeLink(link) : null;
-      await db.addNotification({
+      const res = await db.addNotification({
         title: title.trim(),
         message: message.trim(),
         target_audience: targetAudience,
         target_year: targetYear === "all" ? null : targetYear,
         link: safeLink,
         sent_by: isOwner ? "owner" : (user.displayName || "moderator"),
+        sync_push: true,
       });
 
-      // Try to show a local notification for the sender (safely using Service Worker for Android compatibility)
-      if ("Notification" in window && "serviceWorker" in navigator && window.Notification.permission === "granted") {
-        navigator.serviceWorker.ready.then(registration => {
-          registration.showNotification(title.trim(), { body: message.trim(), icon: "/logo.png" }).catch(e => console.log("Local notif error", e));
-        }).catch(() => { /* ignore */ });
-      }
-
-      await loadNotifications();
+      await Promise.all([loadNotifications(), loadPushStats()]);
       setTitle(""); setMessage(""); setLink("");
-      toast.success(t("notif.sentSuccess"));
+      const pushSummary = res?.push
+        ? (lang === "ar"
+            ? ` (وصل Push لـ ${res.push.sent} جهاز${res.push.cleaned ? ` • تم تنظيف ${res.push.cleaned} منتهي` : ""})`
+            : ` (Push delivered to ${res.push.sent} devices)`)
+        : "";
+      toast.success(`${t("notif.sentSuccess")}${pushSummary}`);
     } catch {
       toast.error(t("notif.sentFail"));
     } finally {
@@ -78,9 +95,26 @@ const NotificationManager = () => {
     <div className="grid lg:grid-cols-3 gap-8">
       <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="lg:col-span-1">
         <div className="glass-card rounded-2xl p-6 sticky top-24">
-          <h2 className="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+          <h2 className="font-display font-semibold text-lg mb-3 flex items-center gap-2">
             <Send className="w-5 h-5 text-primary" /> {t("notif.sendNotification")}
           </h2>
+          {pushStats && (
+            <div className="mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs space-y-1">
+              <div className="flex items-center justify-between font-semibold text-emerald-700 dark:text-emerald-400">
+                <span>📡 Cloudflare Web Push {pushStats.configured ? "مفعّل ✓" : "غير مضبوط"}</span>
+                <span>{pushStats.total} {lang === "ar" ? "جهاز مشترك" : "devices"}</span>
+              </div>
+              {pushStats.total > 0 && (
+                <div className="text-[11px] text-muted-foreground flex flex-wrap gap-2">
+                  {Object.entries(pushStats.byDepartment).map(([k, v]) => (
+                    <span key={k} className="px-1.5 py-0.5 rounded bg-background/70">
+                      {k}: {v}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           <form onSubmit={handleSend} className="space-y-3">
             <Input placeholder={t("notif.title")} value={title} onChange={e => setTitle(e.target.value)} className="bg-secondary/50" />
             <Textarea placeholder={t("notif.message")} value={message} onChange={e => setMessage(e.target.value)} className="bg-secondary/50 min-h-[80px]" />
