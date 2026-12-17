@@ -77,9 +77,39 @@ export const setStoredClassRoute = (route: string) => {
   }
 };
 
+export const CS_DEPT_ID = "9eaab1c7-37e2-44a4-afbe-738586d50835";
+export const AI_CYBER_DEPT_ID = "ca4069a4-fc50-4e96-8fb7-c1f4ea67da4f";
+export const BACHELOR_DEPT_ID = "485db5d6-70f1-43d5-abbb-5bd4a83be398";
+
+export const resolveDeptIdFromContext = (): string | null => {
+  try {
+    const ctx = localStorage.getItem("cic_dept_context");
+    if (ctx === "cs") return CS_DEPT_ID;
+    if (ctx === "ai_cyber") return AI_CYBER_DEPT_ID;
+    return null;
+  } catch {
+    return null;
+  }
+};
+
 export const getStudentHomeRoute = (): string => {
   const storedRoute = getStoredClassRoute();
   if (storedRoute && storedRoute.startsWith("/year/")) {
+    // Auto-heal poisoned Year 1/2 routes that lost their ?dept= parameter
+    const m = storedRoute.match(/^\/year\/(1|2)\/(courses|semesters)(\?.*)?$/);
+    if (m) {
+      const yr = m[1];
+      const page = m[2];
+      const qs = new URLSearchParams((m[3] || "").replace(/^\?/, ""));
+      if (!qs.get("dept")) {
+        const savedDept = resolveDeptIdFromContext();
+        if (savedDept) {
+          qs.set("dept", savedDept);
+          return `/year/${yr}/${page}?${qs.toString()}`;
+        }
+        return `/year/${yr}/departments`;
+      }
+    }
     return storedRoute;
   }
   const year = getStoredYear();

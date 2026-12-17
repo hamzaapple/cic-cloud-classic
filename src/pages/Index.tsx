@@ -12,6 +12,7 @@ import {
   getStoredYear,
   getStudentHomeRoute,
   setStoredClassRoute,
+  BACHELOR_DEPT_ID,
 } from "@/lib/year-context";
 
 const SHOROUK_QUICK_LINKS = [
@@ -95,7 +96,13 @@ const YearCard = ({ year, idx }: { year: (typeof YEARS)[0]; idx: number }) => {
     queryFn: db.getCourses,
   });
 
-  const yearCourses = allCourses.filter((c) => (c.academic_year || "1") === year.id);
+  const yearCourses = allCourses.filter(
+    (c) =>
+      (c.academic_year || "1") === year.id &&
+      c.department_id !== BACHELOR_DEPT_ID &&
+      c.code !== "BACH-1" &&
+      c.code !== "BACHELOR-PROG"
+  );
   const loadYearUrls = () => db.getMaterialUrlsForCourses(yearCourses.map((c) => c.id));
 
   const handleNavigate = () => {

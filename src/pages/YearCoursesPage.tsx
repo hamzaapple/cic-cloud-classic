@@ -1,5 +1,5 @@
 import { motion, type Variants } from "framer-motion";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { db, fallbackCourses, fallbackDepartments } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -9,7 +9,14 @@ import { DhikrTopPill } from "@/components/DhikrBanner";
 import { playBackSfx, playClickSfx } from "@/hooks/use-sfx";
 import { useEffect } from "react";
 import { setPushAudience, syncPushPreferences } from "@/lib/push-registration";
-import { setStoredYear, setStoredClassRoute } from "@/lib/year-context";
+import {
+  setStoredYear,
+  setStoredClassRoute,
+  CS_DEPT_ID,
+  AI_CYBER_DEPT_ID,
+  BACHELOR_DEPT_ID,
+  resolveDeptIdFromContext,
+} from "@/lib/year-context";
 import { coursePath } from "@/lib/utils";
 
 const container: Variants = {
@@ -37,25 +44,31 @@ const YearCoursesPage = () => {
   const targetDeptId = (() => {
     if (!deptId) return null;
     const lower = deptId.trim().toLowerCase();
-    if (lower === "cs-dept-id" || lower === "cs") return "9eaab1c7-37e2-44a4-afbe-738586d50835";
+    if (lower === "cs-dept-id" || lower === "cs") return CS_DEPT_ID;
     if (lower === "ai-cyber-dept-id" || lower === "ai_cyber" || lower === "ai" || lower === "cyber") {
-      return "ca4069a4-fc50-4e96-8fb7-c1f4ea67da4f";
+      return AI_CYBER_DEPT_ID;
     }
-    if (lower === "bachelor" || lower === "bachelor-dept-id") return "485db5d6-70f1-43d5-abbb-5bd4a83be398";
+    if (lower === "bachelor" || lower === "bachelor-dept-id") return BACHELOR_DEPT_ID;
     return deptId;
   })();
+
+  // Years 1 & 2 have separate departments (CS vs AI & Cyber) — never mix departments when ?dept= is omitted
+  const requiresDepartment = yearId === "1" || yearId === "2";
+  const missingRequiredDept = requiresDepartment && !targetDeptId;
+  const savedDeptFallback = missingRequiredDept ? resolveDeptIdFromContext() : null;
 
   const { data: allCourses = [] } = useQuery({
     queryKey: ["courses"],
     queryFn: db.getCourses,
     placeholderData: fallbackCourses,
+    enabled: !missingRequiredDept,
   });
 
   // Also include courses explicitly shared with this department via shared_department_courses!
   const { data: sharedCourseIds = [] } = useQuery({
     queryKey: ["shared-courses-dept", targetDeptId],
     queryFn: () => db.getSharedCoursesForDept(targetDeptId!),
-    enabled: Boolean(targetDeptId),
+    enabled: Boolean(targetDeptId) && !missingRequiredDept,
   });
 
   const sharedSet = new Set(sharedCourseIds);
@@ -65,7 +78,8 @@ const YearCoursesPage = () => {
 
   const yearBaseCourses = baseCourses.filter(c =>
     (c.academic_year || "1") === yearId &&
-    c.code !== "BACHELOR-PROG"
+    c.code !== "BACHELOR-PROG" &&
+    (yearId === "2b" || (c.department_id !== BACHELOR_DEPT_ID && c.code !== "BACH-1"))
   );
 
   const sem1Courses = yearBaseCourses.filter(c => (c.semester || "2") === "1");
@@ -75,17 +89,18 @@ const YearCoursesPage = () => {
   const semesterId = explicitSemester || (sem2Courses.length > 0 ? "2" : sem1Courses.length > 0 ? "1" : "1");
 
   useEffect(() => {
+    if (missingRequiredDept) return;
     if (yearId === "2b") {
       setPushAudience("bachelor");
     }
     if (yearId) {
       setStoredYear(yearId);
-      const current = deptId
-        ? `/year/${yearId}/courses?dept=${deptId}&semester=${semesterId}`
+      const current = targetDeptId
+        ? `/year/${yearId}/courses?dept=${targetDeptId}&semester=${semesterId}`
         : `/year/${yearId}/courses?semester=${semesterId}`;
       setStoredClassRoute(current);
     }
-  }, [yearId, deptId, semesterId]);
+  }, [yearId, targetDeptId, semesterId, missingRequiredDept]);
 
   const courses = yearBaseCourses.filter(c =>
     !semesterId || semesterId === "all" || (c.semester || "2") === semesterId
@@ -114,6 +129,16 @@ const YearCoursesPage = () => {
 
   const Arrow = lang === "ar" ? ArrowLeft : ArrowRight;
   const BackArrow = lang === "ar" ? ArrowRight : ArrowLeft;
+
+  if (missingRequiredDept) {
+    if (savedDeptFallback) {
+      const qs = new URLSearchParams();
+      qs.set("dept", savedDeptFallback);
+      if (explicitSemester) qs.set("semester", explicitSemester);
+      return <Navigate to={`/year/${yearId}/courses?${qs.toString()}`} replace />;
+    }
+    return <Navigate to={`/year/${yearId}/departments`} replace />;
+  }
 
   return (
     <div className="min-h-screen pt-24 pb-12 px-4">

@@ -8,7 +8,7 @@ import { BulkOfflineDownloadButton } from "@/components/BulkOfflineDownloadButto
 import { playBackSfx, playClickSfx } from "@/hooks/use-sfx";
 import { useEffect } from "react";
 import { setPushAudience, syncPushPreferences } from "@/lib/push-registration";
-import { setStoredYear, setStoredClassRoute } from "@/lib/year-context";
+import { setStoredYear, setStoredClassRoute, BACHELOR_DEPT_ID } from "@/lib/year-context";
 
 const container: Variants = {
   hidden: { opacity: 0 },
@@ -54,7 +54,11 @@ const YearDepartmentsPage = () => {
     placeholderData: fallbackCourses,
   });
 
-  const yearCourses = allCourses.filter(c => (c.academic_year || "1") === yearId);
+  const yearCourses = allCourses.filter(
+    c =>
+      (c.academic_year || "1") === yearId &&
+      (yearId === "2b" || (c.department_id !== BACHELOR_DEPT_ID && c.code !== "BACH-1" && c.code !== "BACHELOR-PROG"))
+  );
   const loadYearUrls = () => db.getMaterialUrlsForCourses(yearCourses.map(c => c.id));
 
   // "Bachelor" is a hidden section (used outside the university) — listed only

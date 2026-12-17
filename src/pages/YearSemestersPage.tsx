@@ -1,5 +1,5 @@
 import { motion, type Variants } from "framer-motion";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
 import { playBackSfx, playClickSfx } from "@/hooks/use-sfx";
@@ -7,7 +7,14 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { db, fallbackCourses, fallbackDepartments } from "@/lib/store";
 import { setPushAudience } from "@/lib/push-registration";
-import { setStoredYear, setStoredClassRoute } from "@/lib/year-context";
+import {
+  setStoredYear,
+  setStoredClassRoute,
+  CS_DEPT_ID,
+  AI_CYBER_DEPT_ID,
+  BACHELOR_DEPT_ID,
+  resolveDeptIdFromContext,
+} from "@/lib/year-context";
 
 const container: Variants = {
   hidden: { opacity: 0 },
@@ -29,40 +36,47 @@ const YearSemestersPage = () => {
   const deptId = searchParams.get("dept");
   const { lang } = useI18n();
 
+  const resolvedDeptId =
+    deptId === "cs-dept-id" || deptId === "cs"
+      ? CS_DEPT_ID
+      : deptId === "ai-cyber-dept-id" || deptId === "ai_cyber"
+        ? AI_CYBER_DEPT_ID
+        : deptId;
+
+  const requiresDepartment = yearId === "1" || yearId === "2";
+  const missingRequiredDept = requiresDepartment && !resolvedDeptId;
+  const savedDeptFallback = missingRequiredDept ? resolveDeptIdFromContext() : null;
+
   useEffect(() => {
+    if (missingRequiredDept) return;
     if (yearId === "2b") {
       setPushAudience("bachelor");
     }
     if (yearId) {
       setStoredYear(yearId);
-      const current = deptId ? `/year/${yearId}/semesters?dept=${deptId}` : `/year/${yearId}/semesters`;
+      const current = resolvedDeptId ? `/year/${yearId}/semesters?dept=${resolvedDeptId}` : `/year/${yearId}/semesters`;
       setStoredClassRoute(current);
     }
-  }, [yearId, deptId]);
+  }, [yearId, resolvedDeptId, missingRequiredDept]);
 
   const { data: allDepartments = [] } = useQuery({
     queryKey: ["departments"],
     queryFn: db.getDepartments,
     placeholderData: fallbackDepartments,
+    enabled: !missingRequiredDept,
   });
 
   const { data: allCourses = [] } = useQuery({
     queryKey: ["courses"],
     queryFn: db.getCourses,
     placeholderData: fallbackCourses,
+    enabled: !missingRequiredDept,
   });
-
-  const resolvedDeptId =
-    deptId === "cs-dept-id" || deptId === "cs"
-      ? "9eaab1c7-37e2-44a4-afbe-738586d50835"
-      : deptId === "ai-cyber-dept-id" || deptId === "ai_cyber"
-        ? "ca4069a4-fc50-4e96-8fb7-c1f4ea67da4f"
-        : deptId;
 
   const { data: sharedCourseIds = [] } = useQuery({
     queryKey: ["shared-courses-dept", resolvedDeptId],
     queryFn: () => db.getSharedCoursesForDept(resolvedDeptId!),
-    enabled: Boolean(resolvedDeptId),
+    enabled: Boolean(resolvedDeptId) && !missingRequiredDept,
   });
 
   const sharedSet = new Set(sharedCourseIds);
@@ -73,12 +87,20 @@ const YearSemestersPage = () => {
       (c) =>
         (c.academic_year || "1") === yearId &&
         c.code !== "BACHELOR-PROG" &&
+        (yearId === "2b" || (c.department_id !== BACHELOR_DEPT_ID && c.code !== "BACH-1")) &&
         (c.semester || "2") === semId &&
         (!resolvedDeptId || c.department_id === resolvedDeptId || sharedSet.has(c.id))
     ).length;
 
   const Arrow = lang === "ar" ? ArrowLeft : ArrowRight;
   const BackArrow = lang === "ar" ? ArrowRight : ArrowLeft;
+
+  if (missingRequiredDept) {
+    if (savedDeptFallback) {
+      return <Navigate to={`/year/${yearId}/semesters?dept=${savedDeptFallback}`} replace />;
+    }
+    return <Navigate to={`/year/${yearId}/departments`} replace />;
+  }
 
   const yearNamesAr: Record<string, string> = { "1": "الصف الأول", "2": "الصف الثاني", "3": "الصف الثالث", "4": "الصف الرابع", "2b": "الصف الدراسي الثاني - بكالوريا" };
   const yearNamesEn: Record<string, string> = { "1": "First Year", "2": "Second Year", "3": "Third Year", "4": "Fourth Year", "2b": "Second Year - Bachelor" };
