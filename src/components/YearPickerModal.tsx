@@ -60,6 +60,19 @@ const YearPickerModal = ({ open, onClose }: Props) => {
     onClose?.();
   };
 
+  // Allow dismissing manually opened YearPickerModal via Escape key
+  useEffect(() => {
+    if (!visible || (!onClose && !manualOpen)) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setManualOpen(false);
+        onClose?.();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [visible, onClose, manualOpen]);
+
   const [step, setStep] = useState<1 | 2>(!year ? 1 : 2);
   const [selectedYear, setSelectedYear] = useState<string | null>(year);
 

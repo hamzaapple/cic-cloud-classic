@@ -37,15 +37,15 @@ export const DhikrTopPill = ({ className = "" }: { className?: string }) => {
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card/95 border border-emerald-500/25 text-foreground/90 shadow-sm text-xs font-semibold select-none backdrop-blur-md ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-card/95 border border-emerald-500/25 text-foreground/90 shadow-sm text-xs font-semibold select-none max-w-full min-w-0 ${className}`}
       dir="rtl"
     >
       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-      <span className="truncate max-w-[230px] sm:max-w-[300px]">{DHIKR[index]}</span>
+      <span className="truncate max-w-[140px] sm:max-w-[260px]">{DHIKR[index]}</span>
       <button
         type="button"
         onClick={() => setIsVisible(false)}
-        className="p-0.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+        className="p-0.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors shrink-0 cursor-pointer"
         title="إخفاء"
         aria-label="Hide reminder"
       >
