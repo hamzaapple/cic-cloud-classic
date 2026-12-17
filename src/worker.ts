@@ -853,7 +853,12 @@ async function handleMpuComplete(request: Request, _url: URL, env: Env): Promise
   );
 }
 
-async function handleR2View(request: Request, url: URL, env: Env): Promise<Response> {
+async function handleR2View(
+  request: Request,
+  url: URL,
+  env: Env,
+  ctx?: { waitUntil(p: Promise<unknown>): void }
+): Promise<Response> {
   const key = sanitizeKey(url.searchParams.get("key"), false);
   if (!key || key.startsWith("_cache/") || key.startsWith("feedback/")) {
     return jsonResponse({ error: "Missing or invalid key" }, 400, request);
@@ -861,6 +866,28 @@ async function handleR2View(request: Request, url: URL, env: Env): Promise<Respo
 
   const isHead = request.method === "HEAD";
   const rangeHeader = request.headers.get("Range");
+
+  // Check Cloudflare Edge Cache for non-range GET requests (0 R2 reads on cache hits!)
+  let edgeCache: Cache | null = null;
+  let edgeCacheKey: Request | null = null;
+  if (!isHead && !rangeHeader) {
+    try {
+      edgeCache = (caches as unknown as { default: Cache }).default;
+      edgeCacheKey = new Request(`https://cic-cloud.com/api/r2/view?key=${encodeURIComponent(key)}`, {
+        method: "GET",
+      });
+      const cachedHit = await edgeCache.match(edgeCacheKey);
+      if (cachedHit) {
+        const out = new Response(cachedHit.body, cachedHit);
+        const cors = getCorsHeaders(request);
+        for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
+        out.headers.set("X-CIC-R2-Cache", "EDGE-HIT");
+        return out;
+      }
+    } catch {
+      edgeCache = null;
+    }
+  }
 
   if (isHead) {
     const headObj = await env.R2_BUCKET.head(key);
@@ -942,7 +969,14 @@ async function handleR2View(request: Request, url: URL, env: Env): Promise<Respo
   }
 
   headers["Content-Length"] = String(obj.size);
-  return new Response(obj.body, { status: 200, headers });
+  const fullResp = new Response(obj.body, { status: 200, headers });
+
+  // Store files <= 25 MB in Cloudflare Edge Cache asynchronously
+  if (edgeCache && edgeCacheKey && ctx && obj.size > 0 && obj.size <= 25 * 1024 * 1024) {
+    const toCache = fullResp.clone();
+    ctx.waitUntil(edgeCache.put(edgeCacheKey, toCache).catch(() => undefined));
+  }
+  return fullResp;
 }
 
 async function handleDownload(request: Request, url: URL, env: Env): Promise<Response> {
@@ -1010,6 +1044,7 @@ const PUBLIC_CACHE_RESOURCES = new Set([
   "material-urls",
   "links",
   "announcements",
+  "banner-feed",
   "shared-courses",
   "notification-templates",
   "notifications",
@@ -1023,18 +1058,18 @@ function cachedJsonResponse(
   status: number,
   request: Request | undefined,
   cacheControl: string,
-  cacheHeader = "MISS"
+  cacheHeader = "MISS",
+  etag?: string
 ): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": cacheControl,
-      "X-Content-Type-Options": "nosniff",
-      "X-CIC-Cache": cacheHeader,
-      ...getCorsHeaders(request),
-    },
-  });
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": cacheControl,
+    "X-Content-Type-Options": "nosniff",
+    "X-CIC-Cache": cacheHeader,
+    ...getCorsHeaders(request),
+  };
+  if (etag) headers["ETag"] = etag;
+  return new Response(JSON.stringify(data), { status, headers });
 }
 
 async function purgeEdgePublicCaches(origin: string): Promise<void> {
@@ -1047,6 +1082,7 @@ async function purgeEdgePublicCaches(origin: string): Promise<void> {
       "/api/db/materials",
       "/api/db/links",
       "/api/db/announcements",
+      "/api/db/banner-feed",
       "/api/db/shared-courses",
       "/api/db/notification-templates",
       "/api/db/notifications",
@@ -1060,6 +1096,7 @@ async function purgeEdgePublicCaches(origin: string): Promise<void> {
 }
 
 async function rebuildPublicSnapshot(env: Env, originForPurge = "https://cic-cloud.com"): Promise<PublicDbSnapshot> {
+  const nowIso = new Date().toISOString();
   const [
     depts,
     cats,
@@ -1078,7 +1115,7 @@ async function rebuildPublicSnapshot(env: Env, originForPurge = "https://cic-clo
     env.DB.prepare("SELECT * FROM courses ORDER BY created_at ASC").all(),
     env.DB.prepare("SELECT * FROM materials WHERE deleted_at IS NULL ORDER BY created_at DESC").all(),
     env.DB.prepare("SELECT * FROM important_links ORDER BY created_at ASC").all(),
-    env.DB.prepare("SELECT * FROM announcements ORDER BY created_at DESC").all(),
+    env.DB.prepare("SELECT * FROM announcements WHERE expires_at > ? ORDER BY created_at DESC").bind(nowIso).all(),
     env.DB.prepare("SELECT * FROM shared_department_courses").all(),
     env.DB.prepare("SELECT * FROM notification_templates").all(),
     env.DB.prepare("SELECT * FROM notifications ORDER BY created_at DESC LIMIT 200").all(),
@@ -1116,7 +1153,11 @@ async function rebuildPublicSnapshot(env: Env, originForPurge = "https://cic-clo
   return snapshot;
 }
 
-async function getPublicSnapshot(env: Env, forceRefresh = false): Promise<{ data: PublicDbSnapshot; source: string }> {
+async function getPublicSnapshot(
+  env: Env,
+  forceRefresh = false,
+  ctx?: { waitUntil(p: Promise<unknown>): void }
+): Promise<{ data: PublicDbSnapshot; source: string }> {
   const now = Date.now();
 
   if (!forceRefresh && memPublicSnapshot && now - memPublicSnapshot.fetchedAt < MEM_SNAPSHOT_TTL_MS) {
@@ -1134,6 +1175,17 @@ async function getPublicSnapshot(env: Env, forceRefresh = false): Promise<{ data
           if (now - (parsed.updatedAtMs || 0) < R2_SNAPSHOT_TTL_MS) {
             memPublicSnapshot = { data: parsed, fetchedAt: now };
             return { data: parsed, source: "R2" };
+          }
+          // Stale-While-Revalidate: serve the R2 snapshot immediately and refresh in background!
+          if (ctx) {
+            memPublicSnapshot = { data: parsed, fetchedAt: now };
+            if (!inflightSnapshotPromise) {
+              inflightSnapshotPromise = rebuildPublicSnapshot(env).finally(() => {
+                inflightSnapshotPromise = null;
+              });
+              ctx.waitUntil(inflightSnapshotPromise.catch(() => undefined));
+            }
+            return { data: parsed, source: "R2-SWR" };
           }
         }
       }
@@ -1198,10 +1250,23 @@ async function handleCachedPublicDbGet(
       edgeCacheKey = new Request(url.toString(), { method: "GET" });
       const hit = await edgeCache.match(edgeCacheKey);
       if (hit) {
+        const hitEtag = hit.headers.get("ETag");
+        const ifNoneMatch = request.headers.get("If-None-Match");
+        if (hitEtag && ifNoneMatch && ifNoneMatch.trim() === hitEtag) {
+          return new Response(null, {
+            status: 304,
+            headers: {
+              ETag: hitEtag,
+              "Cache-Control": "public, max-age=30, stale-while-revalidate=300",
+              "X-CIC-Cache": "EDGE-304",
+              ...getCorsHeaders(request),
+            },
+          });
+        }
         const out = new Response(hit.body, hit);
         const cors = getCorsHeaders(request);
         for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
-        out.headers.set("Cache-Control", "private, no-cache");
+        out.headers.set("Cache-Control", "public, max-age=30, stale-while-revalidate=300");
         out.headers.set("X-CIC-Cache", "EDGE-HIT");
         return out;
       }
@@ -1210,7 +1275,21 @@ async function handleCachedPublicDbGet(
     }
   }
 
-  const { data: snap, source } = await getPublicSnapshot(env, forceFresh);
+  const { data: snap, source } = await getPublicSnapshot(env, forceFresh, ctx);
+  const etag = !isAuthenticated ? `"snap-${snap.updatedAtMs || 0}"` : undefined;
+  const ifNoneMatch = request.headers.get("If-None-Match");
+  if (etag && ifNoneMatch && ifNoneMatch.trim() === etag) {
+    return new Response(null, {
+      status: 304,
+      headers: {
+        ETag: etag,
+        "Cache-Control": "public, max-age=30, stale-while-revalidate=300",
+        "X-CIC-Cache": `${source}-304`,
+        ...getCorsHeaders(request),
+      },
+    });
+  }
+
   let payload: unknown = null;
 
   if (resource === "departments") {
@@ -1249,6 +1328,48 @@ async function handleCachedPublicDbGet(
   } else if (resource === "announcements") {
     const nowIso = new Date().toISOString();
     payload = snap.announcements.filter((a) => String(a.expires_at || "") > nowIso);
+  } else if (resource === "banner-feed") {
+    // Lightweight ~3 KB global banner feed (replaces fetching all 820 materials on every student page!)
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const cutoffRecentMs = nowMs - 72 * 60 * 60 * 1000;
+    const cutoffUrgentMs = nowMs + 48 * 60 * 60 * 1000;
+    const activeAnnouncements = snap.announcements.filter((a) => String(a.expires_at || "") > nowIso);
+    const urgentAssignments: any[] = [];
+    const recentMaterials: any[] = [];
+    for (const m of snap.materials) {
+      if (m.archived || m.deleted_at) continue;
+      if (m.is_assignment && m.deadline) {
+        const dl = Date.parse(String(m.deadline).includes("T") ? String(m.deadline) : String(m.deadline).replace(" ", "T"));
+        if (Number.isFinite(dl) && dl > nowMs && dl <= cutoffUrgentMs) {
+          urgentAssignments.push({
+            id: m.id,
+            title: m.title,
+            course_id: m.course_id,
+            category_id: m.category_id,
+            deadline: m.deadline,
+          });
+        }
+      }
+      if (recentMaterials.length < 24 && m.created_at) {
+        const ct = Date.parse(String(m.created_at));
+        if (Number.isFinite(ct) && ct > cutoffRecentMs) {
+          recentMaterials.push({
+            id: m.id,
+            title: m.title,
+            pdf_display_name: m.pdf_display_name,
+            course_id: m.course_id,
+            category_id: m.category_id,
+            created_at: m.created_at,
+          });
+        }
+      }
+    }
+    payload = {
+      announcements: activeAnnouncements,
+      urgentAssignments,
+      recentMaterials,
+    };
   } else if (resource === "shared-courses") {
     const targetDept = url.searchParams.get("target_department_id");
     const courseId = url.searchParams.get("course_id");
@@ -1265,11 +1386,11 @@ async function handleCachedPublicDbGet(
     payload = snap.notifications;
   }
 
-  const clientCacheControl = isAuthenticated ? "no-store" : "private, no-cache";
-  const resp = cachedJsonResponse(payload, 200, request, clientCacheControl, source);
+  const clientCacheControl = isAuthenticated ? "no-store" : "public, max-age=30, stale-while-revalidate=300";
+  const resp = cachedJsonResponse(payload, 200, request, clientCacheControl, source, etag);
 
   if (edgeCache && edgeCacheKey && !isAuthenticated && !forceFresh) {
-    const edgeResp = cachedJsonResponse(payload, 200, request, "public, max-age=60, s-maxage=60", source);
+    const edgeResp = cachedJsonResponse(payload, 200, request, "public, max-age=60, s-maxage=60", source, etag);
     ctx.waitUntil(edgeCache.put(edgeCacheKey, edgeResp).catch(() => undefined));
   }
 
@@ -2106,7 +2227,7 @@ async function handleDbRequest(
       if (cachedRes) return cachedRes;
     }
 
-    const res = await handleDbMutationOrPrivate(request, url, env, resource, idParam, subAction, method);
+    const res = await handleDbMutationOrPrivate(request, url, env, ctx, resource, idParam, subAction, method);
 
     // Synchronously rebuild R2 snapshot + purge edge cache after any successful public-table write
     if (method !== "GET" && PUBLIC_CACHE_RESOURCES.has(resource) && res.status >= 200 && res.status < 300) {
@@ -2131,6 +2252,7 @@ async function handleDbMutationOrPrivate(
   request: Request,
   url: URL,
   env: Env,
+  ctx: { waitUntil(p: Promise<unknown>): void },
   resource: string,
   idParam: string | undefined,
   subAction: string | undefined,
@@ -2345,6 +2467,55 @@ async function handleDbMutationOrPrivate(
           await env.DB.batch(stmts);
         }
         return jsonResponse({ ok: true }, 200, request);
+      }
+
+      if (method === "POST" && idParam === "bulk-update") {
+        const body = (await request.json().catch(() => null)) as {
+          ids?: string[];
+          updates?: Record<string, unknown>;
+        } | null;
+        const ids = Array.isArray(body?.ids) ? body!.ids.filter((x) => typeof x === "string" && x) : [];
+        const updates = body?.updates || {};
+        if (ids.length === 0) return jsonResponse({ error: "لا توجد مواد محددة" }, 400, request);
+        const keys = Object.keys(updates);
+        const isArchiveOnly = keys.length === 1 && keys[0] === "archived";
+        const allowed = isArchiveOnly
+          ? hasPerm(claims, "delete_materials", "edit_content", "edit_materials")
+          : hasPerm(claims, "edit_content", "edit_materials");
+        if (!allowed) {
+          return jsonResponse({ error: "ليست لديك صلاحية تعديل المواد" }, 403, request);
+        }
+        const boolKeys = new Set(["is_assignment", "is_list", "is_reference", "archived"]);
+        const allowedKeys = ["course_id", "category_id", "archived", "section_number", "sort_order"];
+        const fields: string[] = [];
+        const baseVals: unknown[] = [];
+        for (const k of allowedKeys) {
+          if (k in updates) {
+            fields.push(`${k} = ?`);
+            baseVals.push(boolKeys.has(k) ? (updates[k] ? 1 : 0) : (updates[k] ?? null));
+          }
+        }
+        if (fields.length === 0) return jsonResponse({ error: "لا توجد حقول صالحة للتحديث" }, 400, request);
+        const stmts = ids.map((matId) =>
+          env.DB.prepare(`UPDATE materials SET ${fields.join(", ")} WHERE id = ?`).bind(...baseVals, matId)
+        );
+        await env.DB.batch(stmts);
+        return jsonResponse({ ok: true, count: ids.length }, 200, request);
+      }
+
+      if (method === "POST" && idParam === "bulk-delete") {
+        if (!hasPerm(claims, "delete_materials")) {
+          return jsonResponse({ error: "ليست لديك صلاحية حذف المواد" }, 403, request);
+        }
+        const body = (await request.json().catch(() => null)) as { ids?: string[] } | null;
+        const ids = Array.isArray(body?.ids) ? body!.ids.filter((x) => typeof x === "string" && x) : [];
+        if (ids.length === 0) return jsonResponse({ error: "لا توجد مواد محددة" }, 400, request);
+        const now = new Date().toISOString();
+        const stmts = ids.map((matId) =>
+          env.DB.prepare("UPDATE materials SET deleted_at = ? WHERE id = ?").bind(now, matId)
+        );
+        await env.DB.batch(stmts);
+        return jsonResponse({ ok: true, count: ids.length }, 200, request);
       }
 
       if (method === "POST" && idParam && subAction === "restore") {
@@ -2933,13 +3104,13 @@ async function handlePushRequest(
   const method = request.method;
 
   try {
-    // Public: return VAPID public key for PushManager.subscribe()
+    // Public: return VAPID public key for PushManager.subscribe() (cached 24h)
     if ((subPath === "vapid-public-key" || subPath === "public-key") && method === "GET") {
       const publicKey = env.VAPID_PUBLIC_KEY?.trim();
       if (!publicKey) {
         return jsonResponse({ error: "VAPID public key is not configured on Worker" }, 500, request);
       }
-      return jsonResponse({ publicKey }, 200, request);
+      return cachedJsonResponse({ publicKey }, 200, request, "public, max-age=86400, stale-while-revalidate=604800", "STATIC");
     }
 
     // Public: upsert device push subscription in D1
@@ -3243,7 +3414,7 @@ self.addEventListener("activate", (event) => {
         );
       }
       if (url.pathname === "/api/r2/view" && (request.method === "GET" || request.method === "HEAD")) {
-        return handleR2View(request, url, env);
+        return handleR2View(request, url, env, ctx);
       }
       if (url.pathname === "/api/r2/download" && (request.method === "GET" || request.method === "HEAD")) {
         return handleDownload(request, url, env);

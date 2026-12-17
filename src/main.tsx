@@ -37,12 +37,11 @@ if ("serviceWorker" in navigator) {
       const reg = await navigator.serviceWorker.register("/sw-push.js", { scope: "/" });
       reg.update().catch(() => undefined);
 
-      // Check for updates on focus and visibility change
-      window.addEventListener("focus", () => {
-        reg.update().catch(() => undefined);
-      });
+      // Check for SW updates sparingly on visibility change (not every window focus!)
+      let lastUpdateCheck = Date.now();
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") {
+        if (document.visibilityState === "visible" && Date.now() - lastUpdateCheck > 15 * 60 * 1000) {
+          lastUpdateCheck = Date.now();
           reg.update().catch(() => undefined);
         }
       });
@@ -63,18 +62,24 @@ if ("serviceWorker" in navigator) {
         }
       });
 
-      // 3) Ensure subscription is valid
-      const { ensurePushSubscription } = await import("./lib/push-resubscribe");
-      ensurePushSubscription({ silent: true });
+      // 3) Ensure push subscription is valid on student pages (skip /login & /admin)
+      const path = window.location.pathname;
+      if (!path.startsWith("/admin") && path !== "/login") {
+        const { ensurePushSubscription } = await import("./lib/push-resubscribe");
+        ensurePushSubscription({ silent: true });
+      }
     } catch (err) {
       console.warn("[SW] Setup failed:", err);
     }
   })();
 
-  // Reload when a new Service Worker takes control (only when online)
+  // Reload when a new Service Worker takes control (only when online and never mid-edit in /admin!)
   let refreshing = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!refreshing && navigator.onLine) {
+    const path = window.location.pathname;
+    const activeTag = document.activeElement?.tagName;
+    const isEditing = activeTag === "INPUT" || activeTag === "TEXTAREA" || path.startsWith("/admin");
+    if (!refreshing && navigator.onLine && !isEditing) {
       refreshing = true;
       window.location.reload();
     }

@@ -55,15 +55,25 @@ export const DhikrTopPill = ({ className = "" }: { className?: string }) => {
   );
 };
 
+const DHIKR_DISMISSED_KEY = "cic_dhikr_dismissed_v1";
+
 const DhikrBanner = () => {
   const location = useLocation();
   const [index, setIndex] = useState(pickIndex);
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem(DHIKR_DISMISSED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   const [isVisible, setIsVisible] = useState(true);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Course pages already render <DhikrTopPill /> right next to the course name — avoid duplicating
-  const isCoursePage =
+  // Course pages already render <DhikrTopPill /> and Learn C# has full-width tables/exercises — avoid overlap
+  const isCourseOrLearnPage =
     location.pathname.startsWith("/course/") ||
+    location.pathname.startsWith("/learn/") ||
     /^\/\d+b?\/\d+\/[^/]+/.test(location.pathname);
 
   useEffect(() => {
@@ -88,18 +98,19 @@ const DhikrBanner = () => {
   }, []);
 
   useEffect(() => {
+    if (dismissed) return;
     const timeout = setTimeout(
       () => setIsVisible((v) => !v),
-      isVisible ? 30 * 1000 : 60 * 1000
+      isVisible ? 25 * 1000 : 90 * 1000
     );
     return () => clearTimeout(timeout);
-  }, [isVisible]);
+  }, [isVisible, dismissed]);
 
-  if (isCoursePage) return null;
+  if (isCourseOrLearnPage || dismissed) return null;
 
-  // Compact bottom-end pill on desktop/tablet (never a giant overlapping circle)
+  // Compact bottom-end pill on desktop/tablet (stays dismissed when user closes it)
   return (
-    <div className="hidden sm:flex fixed z-30 pointer-events-none bottom-5 end-5 px-4 justify-end">
+    <div className="hidden md:flex fixed z-30 pointer-events-none bottom-4 end-4 px-2 justify-end">
       <AnimatePresence>
         {isVisible && (
           <motion.div
@@ -120,8 +131,14 @@ const DhikrBanner = () => {
               </p>
               <button
                 type="button"
-                onClick={() => setIsVisible(false)}
-                className="p-0.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                onClick={() => {
+                  setDismissed(true);
+                  setIsVisible(false);
+                  try {
+                    sessionStorage.setItem(DHIKR_DISMISSED_KEY, "1");
+                  } catch {}
+                }}
+                className="p-0.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
                 title="إخفاء"
                 aria-label="Hide reminder"
               >

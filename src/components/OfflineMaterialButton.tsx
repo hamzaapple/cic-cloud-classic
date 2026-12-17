@@ -60,11 +60,12 @@ export const OfflineMaterialButton = ({ url, className }: { url: string; classNa
             const blobUrl = await getCachedUrl(url);
             if (blobUrl) {
               window.open(blobUrl, "_blank", "noopener,noreferrer");
+              setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
             } else {
               window.open(url, "_blank", "noopener,noreferrer");
             }
           }}
-          className="flex items-center gap-1.5 text-xs text-emerald-500 hover:bg-emerald-500/20 px-2 py-1 bg-emerald-500/10 rounded-s-full transition-all cursor-pointer"
+          className="flex items-center gap-1.5 text-xs text-emerald-500 hover:bg-emerald-500/20 px-2.5 py-1.5 bg-emerald-500/10 rounded-s-full transition-colors cursor-pointer"
           title={lang === "ar" ? "تصفح الملف أوفلاين" : "View Offline"}
         >
           <CheckCircle2 className="w-3.5 h-3.5" />
@@ -72,7 +73,8 @@ export const OfflineMaterialButton = ({ url, className }: { url: string; classNa
         </button>
         <button
           onClick={handleToggle}
-          className="flex items-center text-xs text-emerald-500 hover:text-destructive hover:bg-destructive/10 px-2 py-1 bg-emerald-500/10 rounded-e-full transition-all cursor-pointer"
+          aria-label={lang === "ar" ? "حذف من الذاكرة المحلية" : "Remove from offline storage"}
+          className="flex items-center text-xs text-emerald-500 hover:text-destructive hover:bg-destructive/10 px-2.5 py-1.5 bg-emerald-500/10 rounded-e-full transition-colors cursor-pointer"
           title={lang === "ar" ? "حذف من الذاكرة المحلية" : "Remove from offline storage"}
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -84,7 +86,7 @@ export const OfflineMaterialButton = ({ url, className }: { url: string; classNa
   return (
     <button
       onClick={handleToggle}
-      className={cn("flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary hover:bg-primary/10 px-2 py-1 bg-secondary/50 rounded-full transition-all cursor-pointer", className)}
+      className={cn("flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary hover:bg-primary/10 px-2.5 py-1.5 bg-secondary/50 rounded-full transition-colors cursor-pointer", className)}
       title={lang === "ar" ? "حفظ للمشاهدة بدون إنترنت" : "Save for offline viewing"}
     >
       <HardDriveDownload className="w-3.5 h-3.5" />

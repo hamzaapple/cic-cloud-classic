@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import NotificationBell from "./NotificationBell";
-import { useState, useMemo, lazy, Suspense } from "react";
+import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { useSfx, playClickSfx } from "@/hooks/use-sfx";
 import { useYear } from "@/hooks/use-year";
 import { useI18n } from "@/lib/i18n";
@@ -114,6 +114,20 @@ const Navbar = () => {
     window.dispatchEvent(new CustomEvent("cic-open-year-picker"));
   };
 
+  // Close mobile drawer on route change or Escape key
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileMenuOpen]);
+
   return (
     <header
       className={
@@ -150,11 +164,11 @@ const Navbar = () => {
             </span>
           </Link>
 
-          {!isLoginPage && year && isApple && (
+          {!isLoginPage && year && (
             <button
               type="button"
               onClick={openYearSwitcher}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-secondary/90 hover:bg-secondary text-foreground/85 border border-border/60 transition-colors mac-cursor"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium bg-secondary/90 hover:bg-secondary text-foreground/85 border border-border/60 transition-colors cursor-pointer"
               title={lang === "ar" ? "تغيير الفرقة أو القسم" : "Switch year or department"}
             >
               <GraduationCap className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -379,8 +393,8 @@ const Navbar = () => {
             }}
             className={
               isApple
-                ? "icloud-icon-btn mac-cursor !h-7 !min-w-7 !px-1 sm:!h-8 sm:!min-w-8 sm:!px-2 gap-1 text-xs font-semibold"
-                : "hidden sm:inline-flex items-center gap-1 p-1.5 sm:p-2 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 text-xs font-bold transition-colors cursor-pointer"
+                ? "icloud-icon-btn !h-8 !min-w-8 !px-2 gap-1 text-xs font-semibold cursor-pointer"
+                : "hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 text-xs font-bold transition-colors cursor-pointer"
             }
             aria-label="Toggle language"
           >
@@ -391,23 +405,26 @@ const Navbar = () => {
           {!isLoginPage && <NotificationBell />}
           <ThemeToggle />
 
-          {/* Mobile menu button for BOTH Classic and Apple themes (< lg) */}
+          {/* Mobile menu button for BOTH Classic and Apple themes (< lg) — wrapper enforces lg:hidden cleanly! */}
           {!isLoginPage && (
-            <button
-              type="button"
-              onClick={() => {
-                playClickSfx();
-                setMobileMenuOpen((v) => !v);
-              }}
-              className={
-                isApple
-                  ? "lg:hidden icloud-icon-btn mac-cursor !h-7 !min-w-7 !px-1 sm:!h-8 sm:!min-w-8 shrink-0"
-                  : "lg:hidden inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-secondary text-foreground hover:bg-secondary/80 transition-colors cursor-pointer shrink-0"
-              }
-              aria-label={lang === "ar" ? "القائمة" : "Menu"}
-            >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
+            <div className="lg:hidden shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  setMobileMenuOpen((v) => !v);
+                }}
+                aria-expanded={mobileMenuOpen}
+                aria-label={lang === "ar" ? "القائمة" : "Menu"}
+                className={
+                  isApple
+                    ? "icloud-icon-btn !h-9 !min-w-9 !px-2 cursor-pointer"
+                    : "inline-flex items-center justify-center w-9 h-9 rounded-lg bg-secondary text-foreground hover:bg-secondary/80 transition-colors cursor-pointer"
+                }
+              >
+                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -445,7 +462,7 @@ const Navbar = () => {
                 </Link>
               );
             })}
-            {year && isApple && (
+            {year && (
               <button
                 type="button"
                 onClick={() => {

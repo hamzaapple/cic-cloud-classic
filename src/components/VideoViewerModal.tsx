@@ -208,8 +208,8 @@ const VideoViewerModal = ({
         className={cn(
           "flex flex-col gap-0 p-0 overflow-hidden transition-all duration-300 ease-in-out bg-black border-border/50",
           isMaximized
-            ? "max-w-none w-[100vw] h-[100vh] sm:rounded-none border-0 m-0"
-            : "max-w-5xl w-[95vw] h-[85vh] sm:h-[90vh]"
+            ? "max-w-none w-[100vw] h-[100dvh] sm:rounded-none border-0 m-0"
+            : "max-w-5xl w-[95vw] h-[85dvh] sm:h-[90dvh]"
         )}
       >
         {/* Header */}
@@ -229,6 +229,8 @@ const VideoViewerModal = ({
                   size="sm"
                   variant="outline"
                   onClick={() => setIsMaximized(!isMaximized)}
+                  aria-label={isMaximized ? "تصغير الفيديو" : "تكبير الفيديو"}
+                  title={isMaximized ? "تصغير الفيديو" : "تكبير الفيديو"}
                   className="gap-1.5 text-xs h-9"
                 >
                   {isMaximized ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}

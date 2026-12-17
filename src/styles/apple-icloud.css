@@ -19,17 +19,6 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "SF Pro Arabic Rounded";
-  src:
-    local("SF Pro Arabic Rounded"),
-    local("SF Arabic Rounded"),
-    url("/fonts/SF-Arabic-Rounded.ttf") format("truetype");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* ── Apple Light Mode Tokens ─────────────────────────────────────────────── */
 html[data-design="apple"],
 [data-morph-lock="apple"] {
@@ -163,12 +152,11 @@ html[data-design="apple"] .apple-title,
   font-weight: 700;
 }
 
-/* Authentic macOS Arrow Cursor for cards & list items (as in iCloud Mail) */
-html[data-design="apple"] .mac-cursor,
-html[data-design="apple"] .glass-card,
-html[data-design="apple"] .icloud-list-row,
+/* Respect pointer affordance on clickable Apple cards & links */
+html[data-design="apple"] a .glass-card,
+html[data-design="apple"] button.glass-card,
 html[data-design="apple"] .icloud-segmented-item {
-  cursor: default !important;
+  cursor: pointer;
 }
 
 html[data-design="apple"] ::selection {

@@ -356,8 +356,25 @@ export default function LearnCSharpPage() {
     return groupOrder.map((g) => byGroup[g]);
   }, [lessons, searchQuery]);
 
+  // Close mobile sidebar drawer on Escape
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSidebarOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sidebarOpen]);
+
+  const completedIdSet = useMemo(() => new Set(completedIds), [completedIds]);
+
+  const completedValidCount = useMemo(
+    () => lessons.reduce((acc, l) => (completedIdSet.has(l.id) ? acc + 1 : acc), 0),
+    [lessons, completedIdSet]
+  );
+
   const completionPct = lessons.length
-    ? Math.round((completedIds.filter((id) => lessons.some((l) => l.id === id)).length / lessons.length) * 100)
+    ? Math.round((completedValidCount / lessons.length) * 100)
     : 0;
 
   const quizScore = useMemo(() => {
@@ -376,7 +393,7 @@ export default function LearnCSharpPage() {
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ابحث بالعربي أو الإنجليزي (Logical, LINQ)..."
+            placeholder="ابحث في الدروس (Logical, LINQ)..."
             className="ps-8 h-8 text-xs bg-secondary/50"
           />
         </div>
@@ -384,7 +401,7 @@ export default function LearnCSharpPage() {
           <div className="flex items-center justify-between text-[11px] font-semibold">
             <span className="text-muted-foreground">تقدّمك في منهج W3Schools</span>
             <span className="text-[#04AA6D] dark:text-emerald-400">
-              {completedIds.filter((id) => lessons.some((l) => l.id === id)).length} / {lessons.length} ({completionPct}%)
+              {completedValidCount} / {lessons.length} ({completionPct}%)
             </span>
           </div>
           <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
@@ -399,7 +416,7 @@ export default function LearnCSharpPage() {
       <div className="flex-1 overflow-y-auto p-2.5 space-y-4">
         {groupedLessons.map((grp) => {
           const accent = GROUP_ACCENTS[grp.group] || "from-emerald-500 to-teal-500";
-          const grpDone = grp.items.filter((i) => completedIds.includes(i.id)).length;
+          const grpDone = grp.items.reduce((acc, i) => (completedIdSet.has(i.id) ? acc + 1 : acc), 0);
           return (
             <div key={grp.group} className="space-y-1">
               <div className="px-2 py-1 flex items-center justify-between gap-2">
@@ -418,7 +435,7 @@ export default function LearnCSharpPage() {
               <div className="space-y-0.5">
                 {grp.items.map((item) => {
                   const isActive = mode === "learn" && item.id === lesson?.id;
-                  const isDone = completedIds.includes(item.id);
+                  const isDone = completedIdSet.has(item.id);
                   const qCount = item.exerciseTopic ? exerciseCountByTopic[item.exerciseTopic] : 0;
 
                   return (
@@ -671,7 +688,7 @@ export default function LearnCSharpPage() {
         <>
           {/* Mobile Sidebar Drawer */}
           {sidebarOpen && (
-            <div className="fixed inset-0 z-50 lg:hidden flex">
+            <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="فهرس دروس W3Schools C#">
               <div
                 className="fixed inset-0 bg-black/55 backdrop-blur-sm"
                 onClick={() => setSidebarOpen(false)}
@@ -685,7 +702,8 @@ export default function LearnCSharpPage() {
                   <button
                     type="button"
                     onClick={() => setSidebarOpen(false)}
-                    className="p-1.5 rounded-lg hover:bg-secondary"
+                    aria-label="إغلاق القائمة"
+                    className="p-1.5 rounded-lg hover:bg-secondary cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>

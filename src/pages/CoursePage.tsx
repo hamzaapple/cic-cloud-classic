@@ -3,14 +3,14 @@ import { Info, ArrowDownToLine } from "lucide-react"; // أيقونة للتنب
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { db, categoriesForDepartment, fallbackCourses, fallbackCategories, fallbackMaterials } from "@/lib/store";
+import { db, categoriesForDepartment, fallbackCourses, fallbackCategories } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import MaterialCard from "@/components/MaterialCard";
 import { BulkOfflineDownloadButton } from "@/components/BulkOfflineDownloadButton";
 import { DhikrTopPill } from "@/components/DhikrBanner";
-import { ArrowRight, ArrowLeft, FolderDown, Share2, Code2, Sparkles, Terminal, Trophy } from "lucide-react";
-import { loadCSharpCompletedIds, CSHARP_LESSONS } from "@/data/csharp-curriculum";
+import { ArrowRight, ArrowLeft, ChevronLeft, ChevronRight, FolderDown, Share2, Code2, Sparkles, Terminal, Trophy } from "lucide-react";
+import { loadCSharpCompletedIds, CSHARP_W3_LESSONS_TOTAL } from "@/lib/csharp-progress";
 import { toast } from "sonner";
 import { playBackSfx, playClickSfx } from "@/hooks/use-sfx";
 import { slugify, findCourseBySlug } from "@/lib/utils";
@@ -24,26 +24,28 @@ const CoursePage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { data: courses = [], isFetching: isFetchingCourses } = useQuery({ queryKey: ["courses"], queryFn: db.getCourses, initialData: fallbackCourses, initialDataUpdatedAt: 0 });
+  const { data: courses = [], isFetching: isFetchingCourses } = useQuery({
+    queryKey: ["courses"],
+    queryFn: db.getCourses,
+    placeholderData: fallbackCourses,
+  });
   
   const course = id
     ? courses.find(c => c.id === id)
     : (yearId && semesterId && courseSlug ? findCourseBySlug(courses, yearId, semesterId, courseSlug) : undefined);
 
-  const { data: allMaterials = [] } = useQuery({ 
+  const { data: allMaterials = [], isLoading: isLoadingMaterials } = useQuery({ 
     queryKey: ["materials", course?.id], 
     queryFn: () => db.getMaterials(course?.id),
-    initialData: course?.id ? fallbackMaterials.filter(m => m.course_id === course.id) : undefined,
-    initialDataUpdatedAt: 0,
     enabled: !!course?.id
   });
   
   const { data: allCategories = [] } = useQuery({
     queryKey: ["material_categories"],
     queryFn: db.getCategories,
-    initialData: fallbackCategories,
-    initialDataUpdatedAt: 0,
+    placeholderData: fallbackCategories,
   });
+  const tabsScrollRef = useRef<HTMLDivElement>(null);
 
   // Categories scoped to this course's department and academic year (memoized for stable effect deps)
   const categories = useMemo(
@@ -88,22 +90,26 @@ const CoursePage = () => {
   const validCategoryIds = useMemo(() => new Set(categories.map(c => c.id)), [categories]);
   const isDefaultCat = activeCategory === defaultCategory;
 
-  const materials = allMaterials
-    .filter(m => !m.archived && (
-      m.category_id === activeCategory ||
-      // Also surface any uncategorized material under the default category so it's never hidden!
-      (isDefaultCat && (!m.category_id || !validCategoryIds.has(m.category_id)))
-    ))
-    .sort((a, b) => {
-      if (a.is_reference && !b.is_reference) return -1;
-      if (!a.is_reference && b.is_reference) return 1;
-      if (a.sort_order !== null && a.sort_order !== undefined && b.sort_order !== null && b.sort_order !== undefined && a.sort_order !== b.sort_order) {
-        return a.sort_order - b.sort_order;
-      }
-      const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
-      const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
-      return timeB - timeA;
-    });
+  const materials = useMemo(
+    () =>
+      allMaterials
+        .filter(m => !m.archived && (
+          m.category_id === activeCategory ||
+          // Also surface any uncategorized material under the default category so it's never hidden!
+          (isDefaultCat && (!m.category_id || !validCategoryIds.has(m.category_id)))
+        ))
+        .sort((a, b) => {
+          if (a.is_reference && !b.is_reference) return -1;
+          if (!a.is_reference && b.is_reference) return 1;
+          if (a.sort_order !== null && a.sort_order !== undefined && b.sort_order !== null && b.sort_order !== undefined && a.sort_order !== b.sort_order) {
+            return a.sort_order - b.sort_order;
+          }
+          const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
+          const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
+          return timeB - timeA;
+        }),
+    [allMaterials, activeCategory, isDefaultCat, validCategoryIds]
+  );
 
   const activeCategoryObj = categories.find(c => c.id === activeCategory);
   const isAssignmentsCategory = Boolean(
@@ -369,8 +375,8 @@ const CoursePage = () => {
         {(course.id === "b7afc4d8-2a2e-4f10-ba94-2a51a2930526" ||
           /object[- ]oriented|\boop\b|cs\s*210|البرمجة الشيئية/i.test(`${course.name} ${course.code}`)) && (() => {
           const doneCount = loadCSharpCompletedIds().length;
-          const totalCount = CSHARP_LESSONS.length;
-          const pct = Math.round((doneCount / totalCount) * 100);
+          const totalCount = CSHARP_W3_LESSONS_TOTAL;
+          const pct = Math.min(100, Math.round((doneCount / totalCount) * 100));
           return (
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -463,14 +469,25 @@ const CoursePage = () => {
           </motion.div>
         )}
 
-        {/* Dynamic tabs from DB + Share button */}
-        <div className="flex items-center gap-2 mb-8">
-          <div className="flex gap-1 flex-1 bg-secondary/50 rounded-xl p-1 overflow-x-auto">
+        {/* Dynamic tabs from DB + Scroll buttons + Share button */}
+        <div className="flex items-center gap-1.5 mb-8">
+          <button
+            type="button"
+            onClick={() => tabsScrollRef.current?.scrollBy({ left: lang === "ar" ? 220 : -220, behavior: "smooth" })}
+            aria-label={lang === "ar" ? "الأقسام السابقة" : "Scroll tabs back"}
+            className="shrink-0 p-2 rounded-xl bg-secondary/60 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
+          >
+            {lang === "ar" ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          </button>
+          <div
+            ref={tabsScrollRef}
+            className="flex gap-1 flex-1 bg-secondary/50 rounded-xl p-1 overflow-x-auto scrollbar-hide scroll-smooth"
+          >
             {categories.map(cat => (
                 <button
                   key={cat.id}
                   onClick={() => { playClickSfx(); setActiveCategoryId(cat.id); }}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
+                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     activeCategory === cat.id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -479,9 +496,18 @@ const CoursePage = () => {
               ))}
           </div>
           <button
+            type="button"
+            onClick={() => tabsScrollRef.current?.scrollBy({ left: lang === "ar" ? -220 : 220, behavior: "smooth" })}
+            aria-label={lang === "ar" ? "الأقسام التالية" : "Scroll tabs forward"}
+            className="shrink-0 p-2 rounded-xl bg-secondary/60 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
+          >
+            {lang === "ar" ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+          </button>
+          <button
             onClick={handleShareCategory}
             title={lang === "ar" ? "مشاركة القسم" : "Share Category"}
-            className="shrink-0 p-2.5 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+            aria-label={lang === "ar" ? "مشاركة القسم" : "Share Category"}
+            className="shrink-0 p-2.5 rounded-xl bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
           >
             <Share2 className="w-4 h-4" />
           </button>
@@ -559,7 +585,13 @@ const CoursePage = () => {
                 </button>
               </motion.div>
             )}
-            {displayedMaterials.length === 0 ? (
+            {isLoadingMaterials && allMaterials.length === 0 ? (
+              <div className="space-y-3 animate-pulse">
+                <div className="h-20 rounded-2xl bg-secondary/50" />
+                <div className="h-20 rounded-2xl bg-secondary/40" />
+                <div className="h-20 rounded-2xl bg-secondary/30" />
+              </div>
+            ) : displayedMaterials.length === 0 ? (
               <div className="text-center py-16 text-muted-foreground">
                 {t("course.noMaterials")}
               </div>

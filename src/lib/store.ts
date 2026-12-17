@@ -1,11 +1,11 @@
 // Unified Auth + Live Cloudflare D1 Database & Cloudflare R2 Storage client
-import fallbackData from "@/data/fallback-data.json";
+import fallbackCore from "@/data/fallback-core.json";
 import { getWorkerApiBase, uploadFileToR2 } from "@/lib/r2";
 
-export const fallbackDepartments: Department[] = (fallbackData.departments || []) as Department[];
-export const fallbackCategories: MaterialCategory[] = (fallbackData.categories || []) as MaterialCategory[];
-export const fallbackCourses: Course[] = (fallbackData.courses || []) as Course[];
-export const fallbackMaterials: Material[] = (fallbackData.materials || []) as Material[];
+export const fallbackDepartments: Department[] = (fallbackCore.departments || []) as Department[];
+export const fallbackCategories: MaterialCategory[] = (fallbackCore.categories || []) as MaterialCategory[];
+export const fallbackCourses: Course[] = (fallbackCore.courses || []) as Course[];
+export const fallbackMaterials: Material[] = [];
 
 // Clean up any legacy offline-hack localStorage keys from previous broken builds
 if (typeof localStorage !== "undefined") {
@@ -513,6 +513,15 @@ export const db = {
   reorderMaterials: async (orderedIds: string[]) => {
     await apiMutate("/api/db/materials/reorder", "POST", { orderedIds });
   },
+  bulkUpdateMaterials: async (
+    ids: string[],
+    updates: { course_id?: string; category_id?: string | null; archived?: boolean; section_number?: string | null }
+  ) => {
+    return await apiMutate<{ ok: boolean; count: number }>("/api/db/materials/bulk-update", "POST", { ids, updates });
+  },
+  bulkDeleteMaterials: async (ids: string[]) => {
+    return await apiMutate<{ ok: boolean; count: number }>("/api/db/materials/bulk-delete", "POST", { ids });
+  },
 
   // Links
   getLinks: async (departmentId?: string | null): Promise<ImportantLink[]> => {
@@ -682,13 +691,30 @@ export const db = {
     });
   },
 
-  // Announcements
+  // Announcements + Lightweight Banner Feed (~3 KB instead of 600 KB full materials!)
   getAnnouncements: async (): Promise<Announcement[]> => {
     try {
       return await apiGet<Announcement[]>("/api/db/announcements");
     } catch {
       return [];
     }
+  },
+  getBannerFeed: async (): Promise<{
+    announcements: Announcement[];
+    urgentAssignments: Array<{ id: string; title: string; course_id: string; category_id?: string | null; deadline: string }>;
+    recentMaterials: Array<{ id: string; title: string; pdf_display_name?: string | null; course_id: string; category_id?: string | null; created_at: string }>;
+  }> => {
+    try {
+      const data = await apiGet<any>("/api/db/banner-feed");
+      if (data && typeof data === "object") {
+        return {
+          announcements: Array.isArray(data.announcements) ? data.announcements : [],
+          urgentAssignments: Array.isArray(data.urgentAssignments) ? data.urgentAssignments : [],
+          recentMaterials: Array.isArray(data.recentMaterials) ? data.recentMaterials : [],
+        };
+      }
+    } catch {}
+    return { announcements: [], urgentAssignments: [], recentMaterials: [] };
   },
   addAnnouncement: async (announcement: {
     content: string;

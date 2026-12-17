@@ -23,11 +23,23 @@ export default defineConfig(({ mode }) => ({
       filename: "sw-push.js",
       injectRegister: null, // we register manually in main.tsx
       injectManifest: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,woff,ttf,eot,properties,bcmap,gif,pfb,json}"],
+        // Precache ONLY the lean core app shell (<1 MB) instead of 462 files / 14 MB!
+        // PDF.js, fonts, C# JSONs, KaTeX, and lazy pages are runtime-cached on demand in sw-push.js.
+        globPatterns: [
+          "index.html",
+          "manifest.webmanifest",
+          "logo.png",
+          "favicon.ico",
+          "assets/index-*.{js,css}",
+          "assets/react-vendor-*.js",
+          "assets/router-*.js",
+          "assets/ui-*.js",
+          "assets/framer-*.js",
+        ],
         injectionPoint: "self.__WB_MANIFEST",
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },
-      includeAssets: ["favicon.ico", "robots.txt"],
+      includeAssets: ["robots.txt"],
       manifest: {
         name: "CIC — CA Interactive Cloud",
         short_name: "CIC",

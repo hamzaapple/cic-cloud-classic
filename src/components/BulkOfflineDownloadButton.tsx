@@ -8,7 +8,11 @@ import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 
 interface BulkOfflineDownloadButtonProps {
-  urls: string[];
+  urls?: string[];
+  /** Lazy URL loader invoked ONLY when the user clicks Download (eliminates eager N+1 API calls on page load!) */
+  loadUrls?: () => Promise<string[]>;
+  /** Whether content exists when using lazy loadUrls */
+  hasContent?: boolean;
   className?: string;
   variant?: "outline" | "default" | "secondary" | "ghost";
   size?: "default" | "sm" | "lg" | "icon";
@@ -16,7 +20,9 @@ interface BulkOfflineDownloadButtonProps {
 }
 
 export const BulkOfflineDownloadButton = ({ 
-  urls, 
+  urls = [], 
+  loadUrls,
+  hasContent,
   className, 
   variant = "outline",
   size = "sm",
@@ -33,7 +39,7 @@ export const BulkOfflineDownloadButton = ({
   // Filter out URLs that are already cached
   const uncachedUrls = urls.filter(url => !isCached(url));
   const isAllCached = urls.length > 0 && uncachedUrls.length === 0;
-  const isEmpty = urls.length === 0;
+  const isEmpty = loadUrls ? hasContent === false : urls.length === 0;
 
   const handleDownload = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -51,8 +57,23 @@ export const BulkOfflineDownloadButton = ({
     abortControllerRef.current = new AbortController();
     
     try {
+      let targetUrls = uncachedUrls;
+      if (loadUrls && targetUrls.length === 0) {
+        const fetched = await loadUrls();
+        targetUrls = fetched.filter(url => Boolean(url) && !isCached(url));
+        if (fetched.length === 0) {
+          toast.info(lang === "ar" ? "لا توجد ملفات متاحة للتحميل حالياً" : "No files available to download");
+          return;
+        }
+        if (targetUrls.length === 0) {
+          toast.info(lang === "ar" ? "جميع الملفات متاحة أوفلاين بالفعل" : "All files are already available offline");
+          return;
+        }
+        setProgress({ completed: 0, total: targetUrls.length, pct: 0 });
+      }
+
       const success = await saveMultipleToOffline(
-        uncachedUrls, 
+        targetUrls, 
         (completed, total, pct) => setProgress({ completed, total, pct }),
         abortControllerRef.current.signal
       );

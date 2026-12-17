@@ -12,9 +12,15 @@
       "/*",
       "!/assets/*",
       "!/pdfjs-viewer/*",
+      "!/fonts/*",
+      "!/data/*",
       "!/logo.png",
+      "!/pwa-*",
       "!/icon-*",
-      "!/favicon*"
+      "!/favicon*",
+      "!/manifest.webmanifest",
+      "!/notification-badge.png",
+      "!/placeholder.svg"
     ]
   },
   "r2_buckets": [

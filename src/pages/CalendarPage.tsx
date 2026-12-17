@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, getDay, addMonths, subMonths } from "date-fns";
 import { ar, enUS } from "date-fns/locale";
 import { safeFormatDate, parseDeadlineDate, coursePath } from "@/lib/utils";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Clock, Filter } from "lucide-react";
 import { useYear } from "@/hooks/use-year";
@@ -31,34 +31,62 @@ const CalendarPage = () => {
   }, []);
 
   const locale = lang === "ar" ? ar : enUS;
-  const materials = allMaterials.filter(m => {
-    if (!m.deadline || m.archived || m.deleted_at) return false;
-    const course = courses.find(c => c.id === m.course_id);
-    if (!course || course.code === "BACHELOR-PROG") return false;
-    if (!showAllYears && year && year !== "all" && (course.academic_year || "1") !== year) return false;
-    
-    // Filter by department if context is set
-    if (!showAllYears && deptContext && deptContext !== "all" && course.department_id) {
-      const courseDept = allDepartments.find(d => d.id === course.department_id);
-      if (courseDept) {
-        const isCs = courseDept.name_en === "CS";
-        if (deptContext === "cs" && !isCs) return false;
-        if (deptContext === "ai_cyber" && isCs) return false;
-        if (deptContext === "bachelor" && courseDept.name_en !== "Bachelor") return false;
-      }
-    }
-    return true;
-  });
+  const courseById = useMemo(() => new Map(courses.map((c) => [c.id, c])), [courses]);
+  const deptById = useMemo(() => new Map(allDepartments.map((d) => [d.id, d])), [allDepartments]);
+
+  const materials = useMemo(
+    () =>
+      allMaterials.filter((m) => {
+        if (!m.deadline || m.archived || m.deleted_at) return false;
+        const course = courseById.get(m.course_id);
+        if (!course || course.code === "BACHELOR-PROG") return false;
+        if (!showAllYears && year && year !== "all" && (course.academic_year || "1") !== year) return false;
+
+        if (!showAllYears && deptContext && deptContext !== "all" && course.department_id) {
+          const courseDept = deptById.get(course.department_id);
+          if (courseDept) {
+            const isCs = courseDept.name_en === "CS";
+            if (deptContext === "cs" && !isCs) return false;
+            if (deptContext === "ai_cyber" && isCs) return false;
+            if (deptContext === "bachelor" && courseDept.name_en !== "Bachelor") return false;
+          }
+        }
+        return true;
+      }),
+    [allMaterials, courseById, deptById, showAllYears, year, deptContext]
+  );
+
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
-  const days = eachDayOfInterval({ start: monthStart, end: monthEnd });
+  const days = useMemo(() => eachDayOfInterval({ start: monthStart, end: monthEnd }), [currentMonth]);
   const startDay = getDay(monthStart);
 
-  const getEventsForDay = (day: Date) =>
-    materials.filter(m => {
+  const eventsByDayKey = useMemo(() => {
+    const map = new Map<string, typeof materials>();
+    for (const m of materials) {
       const d = parseDeadlineDate(m.deadline);
-      return Boolean(d && isSameDay(d, day));
-    });
+      if (!d) continue;
+      const k = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+      const list = map.get(k);
+      if (list) list.push(m);
+      else map.set(k, [m]);
+    }
+    return map;
+  }, [materials]);
+
+  const upcomingMaterials = useMemo(() => {
+    const now = new Date();
+    return materials
+      .filter((m) => {
+        const d = parseDeadlineDate(m.deadline);
+        return Boolean(d && d >= now);
+      })
+      .sort((a, b) => (parseDeadlineDate(a.deadline)?.getTime() || 0) - (parseDeadlineDate(b.deadline)?.getTime() || 0))
+      .slice(0, 6);
+  }, [materials]);
+
+  const getEventsForDay = (day: Date) =>
+    eventsByDayKey.get(`${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`) || [];
 
   const dayHeaders = lang === "ar"
     ? ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"]
@@ -119,13 +147,18 @@ const CalendarPage = () => {
                     {safeFormatDate(day, "d")}
                   </span>
                   {events.map(ev => {
-                    const course = courses.find(c => c.id === ev.course_id);
+                    const course = courseById.get(ev.course_id);
                     return (
-                      <div key={ev.id} className="mt-0.5 text-[10px] leading-tight px-1 py-0.5 rounded truncate"
-                        style={{ background: course ? `hsl(${course.color} / 0.15)` : undefined, color: course ? `hsl(${course.color})` : undefined }}
-                        title={ev.title}>
+                      <button
+                        type="button"
+                        key={ev.id}
+                        onClick={() => course && navigate(`${coursePath(course, courses)}?material=${encodeURIComponent(ev.id)}${ev.category_id ? `&category=${encodeURIComponent(ev.category_id)}` : ""}`)}
+                        className="mt-0.5 w-full text-start text-[10px] font-semibold leading-tight px-1.5 py-0.5 rounded truncate block cursor-pointer"
+                        style={{ background: course ? `hsl(${course.color} / 0.18)` : "hsl(var(--primary) / 0.15)", color: course ? `hsl(${course.color})` : "hsl(var(--primary))" }}
+                        title={ev.title}
+                      >
                         {ev.title.length > 15 ? ev.title.slice(0, 15) + "…" : ev.title}
-                      </div>
+                      </button>
                     );
                   })}
                 </motion.div>
@@ -137,22 +170,20 @@ const CalendarPage = () => {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mt-8">
           <h2 className="font-display font-semibold text-lg mb-4">{t("calendar.upcoming")}</h2>
           <div className="space-y-2">
-            {materials
-              .filter(m => {
-                const d = parseDeadlineDate(m.deadline);
-                return Boolean(d && d >= new Date());
-              })
-              .sort((a, b) => (parseDeadlineDate(a.deadline)?.getTime() || 0) - (parseDeadlineDate(b.deadline)?.getTime() || 0))
-              .slice(0, 5)
-              .map((m, i) => {
-                const course = courses.find(c => c.id === m.course_id);
+            {upcomingMaterials.length === 0 ? (
+              <div className="glass-card rounded-xl p-8 text-center text-sm text-muted-foreground">
+                {lang === "ar" ? "لا توجد مواعيد تسليم قادمة حالياً 🎉" : "No upcoming deadlines right now 🎉"}
+              </div>
+            ) : (
+              upcomingMaterials.map((m, i) => {
+                const course = courseById.get(m.course_id);
                 const deadlineDate = parseDeadlineDate(m.deadline);
                 return (
                   <motion.div
                     key={m.id}
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 + i * 0.05 }}
+                    transition={{ delay: 0.15 + i * 0.04 }}
                     onClick={() => course && navigate(`${coursePath(course, courses)}?material=${encodeURIComponent(m.id)}${m.category_id ? `&category=${encodeURIComponent(m.category_id)}` : ""}`)}
                     className="glass-card rounded-xl p-4 flex items-center gap-4 cursor-pointer hover:border-primary/40 transition-colors"
                   >
@@ -166,7 +197,8 @@ const CalendarPage = () => {
                     </div>
                   </motion.div>
                 );
-              })}
+              })
+            )}
           </div>
         </motion.div>
       </div>

@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
 import { playBackSfx, playClickSfx } from "@/hooks/use-sfx";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { db, fallbackCourses } from "@/lib/store";
+import { db, fallbackCourses, fallbackDepartments } from "@/lib/store";
 import { setPushAudience } from "@/lib/push-registration";
 import { setStoredYear, setStoredClassRoute } from "@/lib/year-context";
 
@@ -40,11 +40,16 @@ const YearSemestersPage = () => {
     }
   }, [yearId, deptId]);
 
+  const { data: allDepartments = [] } = useQuery({
+    queryKey: ["departments"],
+    queryFn: db.getDepartments,
+    placeholderData: fallbackDepartments,
+  });
+
   const { data: allCourses = [] } = useQuery({
-    queryKey: ["courses", "all"],
+    queryKey: ["courses"],
     queryFn: db.getCourses,
-    initialData: fallbackCourses,
-    initialDataUpdatedAt: 0,
+    placeholderData: fallbackCourses,
   });
 
   const resolvedDeptId =
@@ -54,13 +59,22 @@ const YearSemestersPage = () => {
         ? "ca4069a4-fc50-4e96-8fb7-c1f4ea67da4f"
         : deptId;
 
+  const { data: sharedCourseIds = [] } = useQuery({
+    queryKey: ["shared-courses-dept", resolvedDeptId],
+    queryFn: () => db.getSharedCoursesForDept(resolvedDeptId!),
+    enabled: Boolean(resolvedDeptId),
+  });
+
+  const sharedSet = new Set(sharedCourseIds);
+  const currentDept = allDepartments.find((d) => d.id === resolvedDeptId || d.id === deptId);
+
   const getSemCount = (semId: string) =>
     allCourses.filter(
       (c) =>
         (c.academic_year || "1") === yearId &&
         c.code !== "BACHELOR-PROG" &&
         (c.semester || "2") === semId &&
-        (!resolvedDeptId || c.department_id === resolvedDeptId)
+        (!resolvedDeptId || c.department_id === resolvedDeptId || sharedSet.has(c.id))
     ).length;
 
   const Arrow = lang === "ar" ? ArrowLeft : ArrowRight;
@@ -102,6 +116,11 @@ const YearSemestersPage = () => {
           <h1 className="text-3xl md:text-5xl font-display font-bold mb-4">
             <span className="text-foreground">{yearName}</span>
           </h1>
+          {currentDept && (
+            <p className="text-sm font-semibold text-primary mb-2">
+              {lang === "ar" ? currentDept.name_ar : currentDept.name_en}
+            </p>
+          )}
           <p className="text-lg text-muted-foreground max-w-md mx-auto">
             {lang === "ar" ? "اختر الفصل الدراسي" : "Select Semester"}
           </p>
@@ -120,7 +139,7 @@ const YearSemestersPage = () => {
                   <motion.div
                     whileHover={{ y: -8, scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
-                    className="glass-card rounded-2xl py-8 px-6 h-full relative overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:border-white/20 flex flex-col items-center justify-center text-center group"
+                    className="glass-card rounded-2xl py-8 px-6 h-full relative overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:border-white/20 flex flex-col items-center justify-center text-center group"
                   >
                     <div
                       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full blur-2xl opacity-20 pointer-events-none group-hover:opacity-40 transition-opacity duration-500"

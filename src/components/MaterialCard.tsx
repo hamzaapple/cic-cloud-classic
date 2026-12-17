@@ -33,7 +33,7 @@ import { isPast } from "date-fns";
 import { safeFormatDate, slugify, coursePath, normalizeLink, parseDeadlineDate } from "@/lib/utils";
 import { ar, enUS } from "date-fns/locale";
 import { playClickSfx } from "@/hooks/use-sfx";
-import { useState, useMemo, lazy, Suspense } from "react";
+import { useState, useMemo, lazy, Suspense, memo } from "react";
 import { OfflineMaterialButton } from "./OfflineMaterialButton";
 import { downloadFileDirectly } from "@/lib/download";
 import { toR2DownloadUrl, isR2Url } from "@/lib/r2";
@@ -50,7 +50,6 @@ import {
   isYouTubeUrl,
   parseCloudinaryVideo,
   parseYouTubeUrl,
-  uploadVideoToCloudinary,
 } from "@/lib/cloudinary";
 
 const PdfViewerModal = lazy(() => import("@/components/PdfViewerModal"));
@@ -180,6 +179,7 @@ const MaterialCard = ({
     const courseObj = courses.find((c) => c.id === editCourseId);
     const subfolder = courseObj?.code?.replace(/[^A-Za-z0-9_-]/g, "") || undefined;
     try {
+      const { uploadVideoToCloudinary } = await import("@/lib/cloudinary");
       const res = await uploadVideoToCloudinary(file, {
         subfolder,
         onProgress: (pct) => setEditCldProgress(pct),
@@ -1164,10 +1164,12 @@ const MaterialCard = ({
               onClick={() => setEditOpen(false)}
             />
             <motion.div
+              role="dialog"
+              aria-modal="true"
               initial={{ scale: 0.94, y: 16 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.94, y: 16 }}
-              className="relative icloud-pane p-6 w-full max-w-lg max-h-[88vh] overflow-y-auto z-10"
+              className="relative icloud-pane p-6 w-full max-w-lg max-h-[88dvh] overflow-y-auto z-10"
             >
               <div className="flex items-center justify-between mb-5">
                 <h2 className="font-semibold text-base flex items-center gap-2">
@@ -1177,6 +1179,7 @@ const MaterialCard = ({
                 <button
                   type="button"
                   onClick={() => setEditOpen(false)}
+                  aria-label={lang === "ar" ? "إغلاق" : "Close"}
                   className="icloud-icon-btn"
                 >
                   <X className="w-4 h-4" />
@@ -1510,4 +1513,4 @@ const MaterialCard = ({
   );
 };
 
-export default MaterialCard;
+export default memo(MaterialCard);

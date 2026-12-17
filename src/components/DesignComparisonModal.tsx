@@ -22,7 +22,6 @@ import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 import { playClickSfx } from "@/hooks/use-sfx";
 import { useDesign, type DesignMode } from "@/hooks/use-design";
-import { supabase } from "@/integrations/supabase/client";
 
 type SectionId = "navbar" | "years" | "course" | "material" | "tabs";
 
@@ -599,17 +598,6 @@ export const DesignComparisonModal: React.FC<Props> = ({
         });
       } catch {
         // ignore
-      }
-
-      try {
-        await (supabase as any).rpc("submit_design_feedback", {
-          p_rating: rating,
-          p_preferred_design: preferredDesign,
-          p_suggestion: feedbackText.trim() || null,
-          p_section_votes: sectionVotes,
-        });
-      } catch {
-        // Silently ignore if remote DB doesn't have migration applied yet
       }
 
       setHasSubmitted(true);

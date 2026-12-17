@@ -1,20 +1,45 @@
 import { getWorkerApiBase } from "@/lib/r2";
 
 const apiBase = () => getWorkerApiBase();
+const VAPID_CACHE_KEY = "cic_vapid_pub_v1";
+const PUSH_SYNC_FINGERPRINT_KEY = "cic_push_sync_fp_v1";
+const PUSH_SYNC_TTL_MS = 24 * 60 * 60 * 1000; // Re-confirm with D1 at most once per 24h unless prefs change
+
+let memVapidKey: string | null = null;
+let inflightVapidPromise: Promise<string> | null = null;
 
 /**
- * Fetches the active VAPID public key from our Cloudflare Worker (/api/push/vapid-public-key).
+ * Fetches & caches the active VAPID public key from our Cloudflare Worker (/api/push/vapid-public-key).
+ * Deduplicates concurrent callers and caches in sessionStorage so it fires at most ONCE per session!
  */
 export async function getVapidPublicKey(): Promise<string> {
-  const res = await fetch(`${apiBase()}/api/push/vapid-public-key`, {
-    method: "GET",
-    cache: "no-store",
-  });
-  const data = await res.json().catch(() => null);
-  if (!res.ok || !data?.publicKey) {
-    throw new Error(data?.error || "Missing VAPID public key");
+  if (memVapidKey) return memVapidKey;
+  try {
+    const cached = sessionStorage.getItem(VAPID_CACHE_KEY);
+    if (cached && cached.length >= 60) {
+      memVapidKey = cached;
+      return cached;
+    }
+  } catch {}
+
+  if (!inflightVapidPromise) {
+    inflightVapidPromise = (async () => {
+      const res = await fetch(`${apiBase()}/api/push/vapid-public-key`, { method: "GET" });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.publicKey) {
+        throw new Error(data?.error || "Missing VAPID public key");
+      }
+      const key = String(data.publicKey);
+      memVapidKey = key;
+      try {
+        sessionStorage.setItem(VAPID_CACHE_KEY, key);
+      } catch {}
+      return key;
+    })().finally(() => {
+      inflightVapidPromise = null;
+    });
   }
-  return String(data.publicKey);
+  return inflightVapidPromise;
 }
 
 export function urlBase64ToUint8Array(base64String: string) {
@@ -48,15 +73,30 @@ export function getSavedYear(): string {
 
 /**
  * Saves or updates this device's Web Push subscription directly in Cloudflare D1 (/api/push/subscribe).
+ * Skips redundant network writes when endpoint + department + academicYear are unchanged within 24h.
  */
 export async function registerPushSubscription(
   subscription: PushSubscription,
   department?: string | null,
   academicYear?: string | null,
+  force = false
 ) {
   const json = subscription.toJSON();
   const finalDept = department || getSavedDepartment();
   const finalYear = academicYear ?? getSavedYear();
+  const fingerprint = `${subscription.endpoint}|${finalDept}|${finalYear}|${json.keys?.p256dh || ""}`;
+
+  if (!force) {
+    try {
+      const raw = localStorage.getItem(PUSH_SYNC_FINGERPRINT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { fp?: string; ts?: number };
+        if (parsed.fp === fingerprint && parsed.ts && Date.now() - parsed.ts < PUSH_SYNC_TTL_MS) {
+          return; // Already synced with identical preferences!
+        }
+      }
+    } catch {}
+  }
 
   const res = await fetch(`${apiBase()}/api/push/subscribe`, {
     method: "POST",
@@ -75,6 +115,10 @@ export async function registerPushSubscription(
     const err = await res.json().catch(() => null);
     throw new Error(err?.error || `Failed to save push subscription (${res.status})`);
   }
+
+  try {
+    localStorage.setItem(PUSH_SYNC_FINGERPRINT_KEY, JSON.stringify({ fp: fingerprint, ts: Date.now() }));
+  } catch {}
 }
 
 /**
@@ -91,7 +135,9 @@ export async function syncPushPreferences(department?: string | null, academicYe
     if (academicYear) {
       localStorage.setItem("cic_year", academicYear);
     }
-    if (!("serviceWorker" in navigator)) return;
+    if (!("serviceWorker" in navigator) || !("Notification" in window) || Notification.permission !== "granted") {
+      return;
+    }
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription();
     if (sub) {
@@ -102,9 +148,6 @@ export async function syncPushPreferences(department?: string | null, academicYe
   }
 }
 
-/**
- * Tag this device's push subscription with an audience (e.g. "bachelor" or "cs" or "ai_cyber").
- */
 export async function setPushAudience(department: string) {
   if (department === "all") {
     const existing = getSavedDepartment();
@@ -115,7 +158,6 @@ export async function setPushAudience(department: string) {
   await syncPushPreferences(department, null);
 }
 
-/** Re-tag this device with the visitor's academic year so it only gets that year's alerts. */
 export async function setPushYear(academicYear: string) {
   await syncPushPreferences(null, academicYear);
 }

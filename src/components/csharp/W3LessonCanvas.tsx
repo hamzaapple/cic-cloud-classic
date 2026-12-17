@@ -54,6 +54,16 @@ export function W3LessonCanvas({
     setRunnerResult(null);
   }, [lesson.slug]);
 
+  // Close Try-it-Yourself modal on Escape key
+  useEffect(() => {
+    if (!runnerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setRunnerOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [runnerOpen]);
+
   // First runnable example on this page (for embedded bottom quick playground)
   const primaryExample = useMemo(() => {
     for (const demoId of lesson.demoIds || []) {
@@ -440,8 +450,16 @@ export function W3LessonCanvas({
 
       {/* Live W3Schools-Style "Try it Yourself" Interactive Modal */}
       {runnerOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm">
-          <div className="w-full max-w-5xl rounded-2xl overflow-hidden bg-[#0d1117] border border-slate-700 shadow-2xl flex flex-col max-h-[92vh]">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={runnerTitle}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setRunnerOpen(false);
+          }}
+        >
+          <div className="w-full max-w-5xl rounded-2xl overflow-hidden bg-[#0d1117] border border-slate-700 shadow-2xl flex flex-col max-h-[92dvh]">
             {/* Top Bar */}
             <div className="bg-gradient-to-l from-[#04AA6D] to-[#059862] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">

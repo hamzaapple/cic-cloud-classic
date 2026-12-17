@@ -45,24 +45,17 @@ const YearDepartmentsPage = () => {
   const { data: allDepartments = [] } = useQuery({
     queryKey: ["departments"],
     queryFn: db.getDepartments,
-    initialData: fallbackDepartments,
-    initialDataUpdatedAt: 0,
+    placeholderData: fallbackDepartments,
   });
 
   const { data: allCourses = [] } = useQuery({
     queryKey: ["courses"],
     queryFn: db.getCourses,
-    initialData: fallbackCourses,
-    initialDataUpdatedAt: 0,
+    placeholderData: fallbackCourses,
   });
 
   const yearCourses = allCourses.filter(c => (c.academic_year || "1") === yearId);
-  
-  const { data: yearUrls = [] } = useQuery({
-    queryKey: ["year-urls", yearCourses.map(c => c.id)],
-    queryFn: () => db.getMaterialUrlsForCourses(yearCourses.map(c => c.id)),
-    enabled: yearCourses.length > 0
-  });
+  const loadYearUrls = () => db.getMaterialUrlsForCourses(yearCourses.map(c => c.id));
 
   // "Bachelor" is a hidden section (used outside the university) — listed only
   // inside the hidden "2b" year, never in the public departments grid.
@@ -108,7 +101,8 @@ const YearDepartmentsPage = () => {
           
           <div className="flex justify-center">
             <BulkOfflineDownloadButton 
-              urls={yearUrls}
+              loadUrls={loadYearUrls}
+              hasContent={yearCourses.length > 0}
               label={{ ar: "حفظ الصف كاملاً أوفلاين", en: "Save Entire Year Offline" }}
             />
           </div>
@@ -139,7 +133,7 @@ const YearDepartmentsPage = () => {
                   <motion.div
                     whileHover={{ y: -8, scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
-                    className="glass-card rounded-2xl py-8 px-6 h-full relative overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:border-white/20 flex flex-col items-center justify-center text-center group"
+                    className="glass-card rounded-2xl py-8 px-6 h-full relative overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:border-white/20 flex flex-col items-center justify-center text-center group"
                   >
                     <div
                       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full blur-2xl opacity-20 pointer-events-none group-hover:opacity-40 transition-opacity duration-500"

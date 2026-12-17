@@ -5,9 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { I18nProvider } from "@/lib/i18n";
 import { lazy, Suspense, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import Navbar from "./components/Navbar";
-import NotificationPrompt from "./components/NotificationPrompt";
 import InstallPrompt from "./components/InstallPrompt";
 import AnnouncementBanner from "./components/AnnouncementBanner";
 import DhikrBanner from "./components/DhikrBanner";
@@ -17,90 +15,73 @@ import OfflineIntroPrompt from "./components/OfflineIntroPrompt";
 import { DesignProvider } from "./hooks/use-design";
 import { DesignMagicOverlay } from "./components/DesignMagicOverlay";
 
+// Keep landing & core year-tree routes instant; lazy-load heavier pages for tiny initial bundle!
 import Index from "./pages/Index";
 import YearDepartmentsPage from "./pages/YearDepartmentsPage";
 import YearSemestersPage from "./pages/YearSemestersPage";
 import YearCoursesPage from "./pages/YearCoursesPage";
-import CoursePage from "./pages/CoursePage";
-import CalendarPage from "./pages/CalendarPage";
-import LinksPage from "./pages/LinksPage";
-import LoginPage from "./pages/LoginPage";
-import NotFound from "./pages/NotFound";
-import BachelorTechPage from "./pages/BachelorTechPage";
 
-// Lazy load heavy pages for faster initial load
+const CoursePage = lazy(() => import("./pages/CoursePage"));
+const CalendarPage = lazy(() => import("./pages/CalendarPage"));
+const LinksPage = lazy(() => import("./pages/LinksPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const BachelorTechPage = lazy(() => import("./pages/BachelorTechPage"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const SchedulePage = lazy(() => import("./pages/SchedulePage"));
 const LearnCSharpPage = lazy(() => import("./pages/LearnCSharpPage"));
 
-// Lazy load heavy visual components
-const ParticleBackground = lazy(() => import("./components/ParticleBackground"));
+const PageSkeleton = () => (
+  <div className="min-h-screen pt-24 pb-16 px-4">
+    <div className="container mx-auto max-w-4xl space-y-4 animate-pulse">
+      <div className="h-8 w-56 rounded-xl bg-secondary/70" />
+      <div className="h-4 w-80 max-w-full rounded-lg bg-secondary/50" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+        <div className="h-32 rounded-2xl bg-secondary/50" />
+        <div className="h-32 rounded-2xl bg-secondary/50" />
+      </div>
+    </div>
+  </div>
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      networkMode: 'offlineFirst',
-      staleTime: 2 * 60 * 1000,
-      gcTime: 15 * 60 * 1000,
+      networkMode: "offlineFirst",
+      staleTime: 5 * 60 * 1000,
+      gcTime: 20 * 60 * 1000,
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
       retry: 1,
     },
     mutations: {
-      networkMode: 'offlineFirst',
-    }
-  }
+      networkMode: "offlineFirst",
+    },
+  },
 });
 
-const AnimatedRoutes = () => {
-  const location = useLocation();
-  
-  // Create a stable key for page transitions to avoid full-page reloads on tab changes
-  let animationKey = location.pathname;
-  const parts = location.pathname.split('/').filter(Boolean);
-  
-  // Keep /learn/csharp/:lessonId stable without full-page remount when navigating between lessons
-  if (parts[0] === 'learn' && parts[1] === 'csharp') {
-    animationKey = '/learn/csharp';
-  }
-  // Handle /:yearId/:semesterId/:courseSlug/:categorySlug
-  else if (parts.length >= 3 && parts[0] !== 'year' && parts[0] !== 'course') {
-    animationKey = `/${parts[0]}/${parts[1]}/${parts[2]}`;
-  } 
-  // Handle /course/:id/:categorySlug (just in case)
-  else if (parts.length >= 2 && parts[0] === 'course') {
-    animationKey = `/${parts[0]}/${parts[1]}`;
-  }
-
+const AppRoutes = () => {
   return (
-    <AnimatePresence initial={false} mode="wait">
-      <motion.div
-        key={animationKey}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.15, ease: "easeOut" }}
-      >
-        <Routes location={location}>
-          <Route path="/" element={<Index />} />
-          <Route path="/year/:yearId/departments" element={<YearDepartmentsPage />} />
-          <Route path="/year/:yearId/semesters" element={<YearSemestersPage />} />
-          <Route path="/year/:yearId/courses" element={<YearCoursesPage />} />
-          <Route path="/learn/csharp" element={<Suspense fallback={<div className="min-h-screen" />}><LearnCSharpPage /></Suspense>} />
-          <Route path="/learn/csharp/:lessonId" element={<Suspense fallback={<div className="min-h-screen" />}><LearnCSharpPage /></Suspense>} />
-          <Route path="/course/:id" element={<CoursePage />} />
-          <Route path="/:yearId/:semesterId/:courseSlug" element={<CoursePage />} />
-          <Route path="/:yearId/:semesterId/:courseSlug/:categorySlug" element={<CoursePage />} />
-          <Route path="/calendar" element={<CalendarPage />} />
-          <Route path="/links" element={<LinksPage />} />
-          <Route path="/schedule" element={<Suspense fallback={<div className="min-h-screen" />}><SchedulePage /></Suspense>} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/admin" element={<Suspense fallback={<div className="min-h-screen" />}><AdminDashboard /></Suspense>} />
-          <Route path="/bachelor-tech" element={<BachelorTechPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </motion.div>
-    </AnimatePresence>
+    <Suspense fallback={<PageSkeleton />}>
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="/year/:yearId/departments" element={<YearDepartmentsPage />} />
+        <Route path="/year/:yearId/semesters" element={<YearSemestersPage />} />
+        <Route path="/year/:yearId/courses" element={<YearCoursesPage />} />
+        <Route path="/learn/csharp" element={<LearnCSharpPage />} />
+        <Route path="/learn/csharp/:lessonId" element={<LearnCSharpPage />} />
+        <Route path="/course/:id" element={<CoursePage />} />
+        <Route path="/:yearId/:semesterId/:courseSlug" element={<CoursePage />} />
+        <Route path="/:yearId/:semesterId/:courseSlug/:categorySlug" element={<CoursePage />} />
+        <Route path="/calendar" element={<CalendarPage />} />
+        <Route path="/links" element={<LinksPage />} />
+        <Route path="/schedule" element={<SchedulePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/bachelor-tech" element={<BachelorTechPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   );
 };
 
@@ -122,7 +103,7 @@ const AppContent = () => {
 
   return (
     <>
-      <Suspense fallback={null}><ParticleBackground /></Suspense>
+      <div className="fixed inset-0 pointer-events-none z-0 ambient-mesh" />
       <Navbar />
       <OfflineBanner />
       {!isAdminOrLogin && (
@@ -130,13 +111,12 @@ const AppContent = () => {
           <OfflineIntroPrompt />
           <AnnouncementBanner />
           <DhikrBanner />
-          <NotificationPrompt />
           <InstallPrompt />
           <YearPickerModal />
         </>
       )}
       <div className="relative z-10 min-h-screen">
-        <AnimatedRoutes />
+        <AppRoutes />
         {!isAdminOrLogin && <DesignMagicOverlay />}
       </div>
     </>

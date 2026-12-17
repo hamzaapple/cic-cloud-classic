@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect, lazy, Suspense } from "react";
+import React, { useState, useMemo, useCallback, useEffect, useDeferredValue, lazy, Suspense } from "react";
 import {
   Search,
   X,
@@ -202,7 +202,7 @@ function SortableCardWrapper({
 }
 
 // ─── Sortable Compact Row ───
-function CompactMaterialRow({
+const CompactMaterialRow = React.memo(function CompactMaterialRow({
   material,
   course,
   category,
@@ -509,7 +509,7 @@ function CompactMaterialRow({
       </div>
     </div>
   );
-}
+});
 
 // ─── Main Explorer Component ───
 const AdminMaterialsExplorer: React.FC<AdminMaterialsExplorerProps> = ({
@@ -537,6 +537,7 @@ const AdminMaterialsExplorer: React.FC<AdminMaterialsExplorerProps> = ({
   const [viewMode, setViewMode] = useState<ViewMode>("folders");
   const [innerViewMode, setInnerViewMode] = useState<"compact" | "cards">("compact");
   const [searchQuery, setSearchQuery] = useState("");
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [mediaFilter, setMediaFilter] = useState<MediaKindFilter>("all");
   const [sortMode, setSortMode] = useState<SortMode>("custom");
   const [showArchived, setShowArchived] = useState(false);
@@ -713,7 +714,7 @@ const AdminMaterialsExplorer: React.FC<AdminMaterialsExplorerProps> = ({
 
   // Filtered & sorted materials list
   const filteredMaterials = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
     const validCatIds = new Set(activeCourseCategories.map((c) => c.id));
 
     const list = scopedMaterials.filter((m) => {
@@ -787,7 +788,7 @@ const AdminMaterialsExplorer: React.FC<AdminMaterialsExplorerProps> = ({
     selectedCourseId,
     selectedCategoryTab,
     mediaFilter,
-    searchQuery,
+    deferredSearchQuery,
     sortMode,
     activeCourseCategories,
     courseMap,
@@ -1051,10 +1052,7 @@ const AdminMaterialsExplorer: React.FC<AdminMaterialsExplorerProps> = ({
       { id: toastId }
     );
     try {
-      for (const id of ids) {
-        if (showArchived) await db.unarchiveMaterial(id);
-        else await db.archiveMaterial(id);
-      }
+      await db.bulkUpdateMaterials(ids, { archived: !showArchived });
       setSelectedIds(new Set());
       await onUpdate();
       toast.success(
@@ -1092,9 +1090,7 @@ const AdminMaterialsExplorer: React.FC<AdminMaterialsExplorerProps> = ({
       if (bulkMoveCategoryId !== "__keep__") {
         updates.category_id = bulkMoveCategoryId === "__none__" ? null : bulkMoveCategoryId;
       }
-      for (const id of ids) {
-        await db.updateMaterial(id, updates);
-      }
+      await db.bulkUpdateMaterials(ids, updates);
       setSelectedIds(new Set());
       setBulkMoveOpen(false);
       setBulkMoveCourseId("__keep__");
@@ -1119,9 +1115,7 @@ const AdminMaterialsExplorer: React.FC<AdminMaterialsExplorerProps> = ({
       id: toastId,
     });
     try {
-      for (const id of ids) {
-        await db.deleteMaterial(id);
-      }
+      await db.bulkDeleteMaterials(ids);
       setSelectedIds(new Set());
       setBulkDeleteConfirmOpen(false);
       await onUpdate();

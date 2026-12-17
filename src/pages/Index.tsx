@@ -96,12 +96,7 @@ const YearCard = ({ year, idx }: { year: (typeof YEARS)[0]; idx: number }) => {
   });
 
   const yearCourses = allCourses.filter((c) => (c.academic_year || "1") === year.id);
-
-  const { data: yearUrls = [] } = useQuery({
-    queryKey: ["year-urls", yearCourses.map((c) => c.id)],
-    queryFn: () => db.getMaterialUrlsForCourses(yearCourses.map((c) => c.id)),
-    enabled: yearCourses.length > 0,
-  });
+  const loadYearUrls = () => db.getMaterialUrlsForCourses(yearCourses.map((c) => c.id));
 
   const handleNavigate = () => {
     playClickSfx();
@@ -164,7 +159,8 @@ const YearCard = ({ year, idx }: { year: (typeof YEARS)[0]; idx: number }) => {
             onMouseDown={(e) => e.stopPropagation()}
           >
             <BulkOfflineDownloadButton
-              urls={yearUrls}
+              loadUrls={loadYearUrls}
+              hasContent={yearCourses.length > 0}
               label={{ ar: "حفظ الصف أوفلاين", en: "Save Year Offline" }}
               className="rounded-full shadow-md border-border/50 bg-background/90 hover:bg-background text-xs font-semibold px-4 py-1.5"
             />
@@ -213,7 +209,8 @@ const YearCard = ({ year, idx }: { year: (typeof YEARS)[0]; idx: number }) => {
             }}
           >
             <BulkOfflineDownloadButton
-              urls={yearUrls}
+              loadUrls={loadYearUrls}
+              hasContent={yearCourses.length > 0}
               label={{ ar: "حفظ الصف أوفلاين", en: "Save Offline" }}
               className="rounded-full text-xs h-8 px-4 w-full sm:w-full"
             />

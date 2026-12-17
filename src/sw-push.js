@@ -73,17 +73,38 @@ try {
   );
 }
 
-// ─── 3.1) Cache-first for all same-origin static chunks (/assets/*.js, /assets/*.css)
+// ─── 3.1) Cache-first for all same-origin static chunks (/assets/*, /fonts/*, /pdfjs-viewer/*)
 registerRoute(
-  ({ url }) => url.origin === self.location.origin && url.pathname.startsWith('/assets/'),
+  ({ url }) =>
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith('/assets/') ||
+      url.pathname.startsWith('/fonts/') ||
+      url.pathname.startsWith('/pdfjs-viewer/')),
   new CacheFirst({
-    cacheName: 'cic-assets-v1',
+    cacheName: 'cic-assets-v2',
     plugins: [
       new CacheableResponsePlugin({
         statuses: [0, 200],
       }),
       new ExpirationPlugin({
-        maxEntries: 150,
+        maxEntries: 250,
+        maxAgeSeconds: 30 * 24 * 60 * 60,
+      }),
+    ],
+  })
+);
+
+// ─── 3.2) Stale-While-Revalidate for W3Schools C# JSON datasets (/data/*) — offline-ready on first visit
+registerRoute(
+  ({ url }) => url.origin === self.location.origin && url.pathname.startsWith('/data/'),
+  new StaleWhileRevalidate({
+    cacheName: 'cic-static-data-v1',
+    plugins: [
+      new CacheableResponsePlugin({
+        statuses: [0, 200],
+      }),
+      new ExpirationPlugin({
+        maxEntries: 20,
         maxAgeSeconds: 30 * 24 * 60 * 60,
       }),
     ],

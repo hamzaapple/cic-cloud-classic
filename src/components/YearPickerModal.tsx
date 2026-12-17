@@ -66,14 +66,14 @@ const YearPickerModal = ({ open, onClose }: Props) => {
   const { data: allDepartments = [] } = useQuery({
     queryKey: ["departments"],
     queryFn: db.getDepartments,
-    initialData: fallbackDepartments,
-    initialDataUpdatedAt: 0,
+    placeholderData: fallbackDepartments,
+    enabled: visible,
   });
   const { data: allCourses = [] } = useQuery({
     queryKey: ["courses"],
     queryFn: db.getCourses,
-    initialData: fallbackCourses,
-    initialDataUpdatedAt: 0,
+    placeholderData: fallbackCourses,
+    enabled: visible,
   });
 
   const availableDepts = allDepartments.filter(d => d.name_en !== "Bachelor");
@@ -142,12 +142,16 @@ const YearPickerModal = ({ open, onClose }: Props) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          role="dialog"
+          aria-modal="true"
+          onClick={() => { if (onClose || manualOpen) handleClose(); }}
           className="fixed inset-0 z-[70] flex items-center justify-center bg-background/80 backdrop-blur-sm px-4"
         >
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
+            onClick={(e) => e.stopPropagation()}
             className="glass-card rounded-2xl p-6 w-full max-w-sm text-center"
           >
             <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4">

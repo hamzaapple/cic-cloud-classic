@@ -17,7 +17,8 @@ import {
   Sparkles,
   AlertTriangle,
 } from "lucide-react";
-import { useOfflineStorage } from "@/hooks/use-offline-storage";
+import { useOfflineStorage, canonicalOfflineKey } from "@/hooks/use-offline-storage";
+import { extractR2Key } from "@/lib/r2";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { db, type Material, type Course } from "@/lib/store";
@@ -47,17 +48,19 @@ export const OfflineFilesModal = ({ open, onOpenChange }: OfflineFilesModalProps
   const [viewingPdf, setViewingPdf] = useState<{ url: string; title: string } | null>(null);
   const [viewingVideo, setViewingVideo] = useState<{ url: string; title: string } | null>(null);
 
-  // Fetch materials and courses to map URLs to real titles
+  // Fetch materials and courses ONLY when modal is open, reusing shared query keys!
   const { data: materials = [] } = useQuery<Material[]>({
-    queryKey: ["all-materials-offline-list"],
+    queryKey: ["materials"],
     queryFn: () => db.getMaterials(),
     staleTime: 5 * 60 * 1000,
+    enabled: open && cachedItems.length > 0,
   });
 
   const { data: courses = [] } = useQuery<Course[]>({
     queryKey: ["courses"],
     queryFn: () => db.getCourses(),
     staleTime: 5 * 60 * 1000,
+    enabled: open && cachedItems.length > 0,
   });
 
   const handleDeleteItem = async (e: React.MouseEvent, url: string, title: string) => {
@@ -143,23 +146,28 @@ export const OfflineFilesModal = ({ open, onOpenChange }: OfflineFilesModalProps
               </div>
             ) : (
               cachedItems.map((item, idx) => {
-                // Find matching material (both pdf_url and video_url!)
-                const cleanItemUrl = item.url.split("?")[0];
+                // Match material by canonical R2 key (works for both /api/r2/view?key=... and https://*.r2.dev/...)
+                const itemCanon = item.canonicalKey || canonicalOfflineKey(item.url);
                 const material = materials.find(
                   (m) =>
-                    (m.pdf_url && m.pdf_url.split("?")[0] === cleanItemUrl) ||
-                    (m.video_url && m.video_url.split("?")[0] === cleanItemUrl)
+                    (m.pdf_url && canonicalOfflineKey(m.pdf_url) === itemCanon) ||
+                    (m.video_url && canonicalOfflineKey(m.video_url) === itemCanon)
                 );
 
                 const course = material
                   ? courses.find((c) => c.id === material.course_id)
                   : null;
 
+                const r2Key = extractR2Key(item.url);
                 let decodedFallback = "";
                 try {
-                  decodedFallback = decodeURIComponent(cleanItemUrl.split("/").pop() || "");
+                  const rawTail = r2Key
+                    ? r2Key.split("/").pop() || r2Key
+                    : item.url.split("?")[0].split("/").pop() || "";
+                  // Strip leading timestamp prefix like 1776123456789-
+                  decodedFallback = decodeURIComponent(rawTail).replace(/^\d{10,14}-/, "");
                 } catch {
-                  decodedFallback = cleanItemUrl.split("/").pop() || "";
+                  decodedFallback = r2Key || item.url.split("?")[0].split("/").pop() || "";
                 }
 
                 const displayName =
@@ -168,7 +176,7 @@ export const OfflineFilesModal = ({ open, onOpenChange }: OfflineFilesModalProps
                   decodedFallback ||
                   (lang === "ar" ? `ملف #${idx + 1}` : `File #${idx + 1}`);
 
-                const isVideo = /\.(mp4|webm|ogg|mov|mkv|avi|mp3|wav|m4a|aac)(\?.*)?$/i.test(item.url);
+                const isVideo = /\.(mp4|webm|ogg|mov|mkv|avi|mp3|wav|m4a|aac)(\?.*)?$/i.test(r2Key || item.url);
 
                 return (
                   <div
@@ -199,9 +207,11 @@ export const OfflineFilesModal = ({ open, onOpenChange }: OfflineFilesModalProps
 
                         <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground">
                           {course?.academic_year && (
-                            <span>{yearLabel(course.academic_year, lang)}</span>
+                            <>
+                              <span>{yearLabel(course.academic_year, lang)}</span>
+                              <span>•</span>
+                            </>
                           )}
-                          <span>•</span>
                           <span className="font-mono text-emerald-600 dark:text-emerald-400 font-medium">
                             {formatSize(item.size)}
                           </span>
@@ -213,7 +223,7 @@ export const OfflineFilesModal = ({ open, onOpenChange }: OfflineFilesModalProps
                       <Button
                         size="sm"
                         variant="secondary"
-                        onClick={() => handleOpenFile(item.url, displayName)}
+                        onClick={() => handleOpenFile(item.url, displayName, material?.id, course)}
                         className="h-8 px-2.5 text-xs gap-1 hover:bg-primary hover:text-primary-foreground transition-colors"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />

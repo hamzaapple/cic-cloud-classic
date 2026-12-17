@@ -471,7 +471,7 @@ const SchedulePage = () => {
                   {displayEntry ? (
                     <div className="bg-primary/10 rounded-lg p-1.5 text-[11px] leading-tight relative">
                       {editMode && (
-                        <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
+                        <div className="absolute -top-1 -end-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
                           <Pencil className="w-2.5 h-2.5 text-primary-foreground" />
                         </div>
                       )}
@@ -630,7 +630,7 @@ const SchedulePage = () => {
           </motion.div>
         ) : (
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab} dir={lang === "ar" ? "rtl" : "ltr"} className="mb-8">
           <TabsList className="grid w-full grid-cols-2 mb-6">
             <TabsTrigger value="sections" className="gap-2">
               <CalendarDays className="w-4 h-4" />
@@ -707,6 +707,8 @@ const SchedulePage = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
+                  role="dialog"
+                  aria-modal="true"
                   className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
                   onClick={() => setEditingCell(null)}
                 >
@@ -989,7 +991,7 @@ const SchedulePage = () => {
                       disabled={selectedScheduleIndex <= 0}
                       onClick={() => setSelectedScheduleIndex(prev => prev - 1)}
                     >
-                      {lang === "ar" ? "← السابق" : "← Previous"}
+                      {lang === "ar" ? "السابق →" : "← Previous"}
                     </Button>
                     <span className="text-sm font-semibold text-foreground">
                       {lang === "ar" 
@@ -1003,7 +1005,7 @@ const SchedulePage = () => {
                       disabled={selectedScheduleIndex >= allOptimizedSchedules.length - 1}
                       onClick={() => setSelectedScheduleIndex(prev => prev + 1)}
                     >
-                      {lang === "ar" ? "التالي →" : "Next →"}
+                      {lang === "ar" ? "← التالي" : "Next →"}
                     </Button>
                   </div>
                 )}

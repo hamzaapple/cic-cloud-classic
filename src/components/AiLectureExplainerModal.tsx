@@ -330,35 +330,10 @@ export const AiLectureExplainerModal: React.FC<Props> = ({
       setSelectedProvider(currentConfig.preferredProvider as any);
     }
 
+    // Load cached content only on open; wait for user to choose their study mode & click Generate
+    // instead of auto-downloading the PDF & burning AI quota immediately on modal open!
     const hasCachedFull = hydrateFromCache(studyLang);
     setIsFromCache(hasCachedFull);
-
-    // Start real PDF.js extraction right away
-    let cancelled = false;
-    const init = async () => {
-      let extracted: ExtractedPdfDocument | null = null;
-      if (material.pdf_url) {
-        setIsExtractingPdf(true);
-        try {
-          extracted = await extractPdfFromUrl(material.pdf_url);
-          if (!cancelled) {
-            setPdfDoc(extracted);
-            if (extracted.pageCount > 0) setTotalPdfPages(extracted.pageCount);
-          }
-        } finally {
-          if (!cancelled) setIsExtractingPdf(false);
-        }
-      }
-
-      if (!cancelled && !hasCachedFull && hasGeminiApiKey() && activeTab === "full_explain") {
-        handleGenerate("full_explain", false, undefined, extracted, studyLang);
-      }
-    };
-    init();
-
-    return () => {
-      cancelled = true;
-    };
   }, [open, material.id, material.pdf_url]);
 
   // Auto-scroll chat

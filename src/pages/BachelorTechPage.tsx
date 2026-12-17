@@ -2,7 +2,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Info, ArrowDownToLine, ArrowRight, ArrowLeft, FolderDown, Share2 } from "lucide-react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { toR2ViewUrl } from "@/lib/r2";
 import { db, categoriesForDepartment } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
@@ -37,7 +38,7 @@ const BachelorTechPage = () => {
   };
   const highlightTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { data: courses = [] } = useQuery({ queryKey: ["courses"], queryFn: db.getCourses });
+  const { data: courses = [], isLoading: isLoadingCourses } = useQuery({ queryKey: ["courses"], queryFn: db.getCourses });
   
   // Find our special course
   const course = courses.find(c => c.code === "BACHELOR-PROG");
@@ -49,8 +50,11 @@ const BachelorTechPage = () => {
     queryFn: db.getCategories,
   });
 
-  // Categories scoped to this course's department and academic year (unified + specific)
-  const categories = categoriesForDepartment(allCategories, course?.department_id ?? null, course?.academic_year ?? null);
+  // Categories scoped to this course's department and academic year (memoized for stable effect deps!)
+  const categories = useMemo(
+    () => categoriesForDepartment(allCategories, course?.department_id ?? null, course?.academic_year ?? null),
+    [allCategories, course?.department_id, course?.academic_year]
+  );
 
   // Set default active category
   const activeCategory = activeCategoryId || categories[0]?.id || "";
@@ -81,7 +85,7 @@ const BachelorTechPage = () => {
       await Promise.all(
         pdfMaterials.map(async (m) => {
           try {
-            const res = await fetch(m.pdf_url!);
+            const res = await fetch(toR2ViewUrl(m.pdf_url!));
             if (!res.ok) return;
             const blob = await res.blob();
             
@@ -207,6 +211,13 @@ const BachelorTechPage = () => {
   };
 
   if (!course) {
+    if (isLoadingCourses) {
+      return (
+        <div className="min-h-screen pt-24 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        </div>
+      );
+    }
     return (
       <div className="min-h-screen pt-24 flex flex-col items-center justify-center px-4 text-center">
         <Info className="w-12 h-12 text-muted-foreground mb-4" />

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth, db, categoriesForDepartment, type Course, type Material, type ImportantLink, type Department, type MaterialCategory } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
@@ -11,18 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { LogOut, Plus, Bell, Link2, Upload, Trash2, BookPlus, Users, Layers, FolderUp, Sparkles, KeyRound, Cloud, Copy, Loader2, CheckCircle2, AlertCircle, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import ManageModerators from "@/components/admin/ManageModerators";
-import CourseManager from "@/components/admin/CourseManager";
-import NotificationManager from "@/components/admin/NotificationManager";
-import CategoryManager from "@/components/admin/CategoryManager";
-import AnnouncementManager from "@/components/admin/AnnouncementManager";
-import NotificationTemplateManager from "@/components/admin/NotificationTemplateManager";
-import { ScheduleManager } from "@/components/admin/ScheduleManager";
-import { AiProvidersManagerModal } from "@/components/admin/AiProvidersManagerModal";
-import { CloudinaryManagerModal } from "@/components/admin/CloudinaryManagerModal";
-import MoodleSyncManager from "@/components/admin/MoodleSyncManager";
 import AdminMaterialsExplorer from "@/components/admin/AdminMaterialsExplorer";
-import AuditLog from "./AuditLog";
 import { ShieldAlert, Megaphone, Calendar, RefreshCw } from "lucide-react";
 import { yearLabel } from "@/lib/year-context";
 import {
@@ -32,6 +21,24 @@ import {
   parseCloudinaryVideo,
   type CloudinaryConfigStatus,
 } from "@/lib/cloudinary";
+
+const ManageModerators = lazy(() => import("@/components/admin/ManageModerators"));
+const CourseManager = lazy(() => import("@/components/admin/CourseManager"));
+const NotificationManager = lazy(() => import("@/components/admin/NotificationManager"));
+const CategoryManager = lazy(() => import("@/components/admin/CategoryManager"));
+const AnnouncementManager = lazy(() => import("@/components/admin/AnnouncementManager"));
+const NotificationTemplateManager = lazy(() => import("@/components/admin/NotificationTemplateManager"));
+const ScheduleManager = lazy(() => import("@/components/admin/ScheduleManager").then((m) => ({ default: m.ScheduleManager })));
+const AiProvidersManagerModal = lazy(() => import("@/components/admin/AiProvidersManagerModal").then((m) => ({ default: m.AiProvidersManagerModal })));
+const CloudinaryManagerModal = lazy(() => import("@/components/admin/CloudinaryManagerModal").then((m) => ({ default: m.CloudinaryManagerModal })));
+const MoodleSyncManager = lazy(() => import("@/components/admin/MoodleSyncManager"));
+const AuditLog = lazy(() => import("./AuditLog"));
+
+const AdminSectionFallback = () => (
+  <div className="glass-card rounded-2xl p-10 flex items-center justify-center">
+    <Loader2 className="w-6 h-6 animate-spin text-primary" />
+  </div>
+);
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -86,44 +93,64 @@ const AdminDashboard = () => {
   const loadData = useCallback(async () => {
     const deptId = user.role === "moderator" ? user.departmentId : undefined;
     
-    // Owner sees everything; moderator sees their dept + shared courses
+    // Fetch shared reference datasets in parallel with courses/materials (eliminates 2nd waterfall)
     let coursesResult: Course[];
     let materialsResult: Material[];
+    let linksResult: ImportantLink[];
+    let departmentsResult: Department[];
+    let categoriesResult: MaterialCategory[];
     
     if (isOwner || !deptId) {
-      // Owner: get all
-      const [c, m] = await Promise.all([db.getCourses(), db.getMaterials()]);
+      // Owner: get all in one parallel round-trip
+      const [c, m, l, d, cats] = await Promise.all([
+        db.getCourses(),
+        db.getMaterials(),
+        db.getLinks(null),
+        db.getDepartments(),
+        db.getCategories(),
+      ]);
       coursesResult = c;
       materialsResult = m;
+      linksResult = l;
+      departmentsResult = d;
+      categoriesResult = cats;
     } else {
-      // Moderator: get dept courses + shared courses
-      const [deptCourses, deptMats, sharedAccess, allCourses] = await Promise.all([
+      // Moderator: get dept courses + shared courses + reference data in one parallel wave
+      const [deptCourses, deptMats, sharedAccess, allCourses, l, d, cats] = await Promise.all([
         db.getCoursesByDepartment(deptId),
         db.getMaterialsByDepartment(deptId),
         user.moderatorId ? db.getModeratorCourseAccess(user.moderatorId) : Promise.resolve([]),
         db.getCourses(),
+        db.getLinks(deptId),
+        db.getDepartments(),
+        db.getCategories(),
       ]);
-      const sharedCourseIds = sharedAccess.map(a => a.course_id);
-      const sharedCourses = allCourses.filter(c => sharedCourseIds.includes(c.id));
+      linksResult = l;
+      departmentsResult = d;
+      categoriesResult = cats;
+
+      const sharedCourseIdSet = new Set(sharedAccess.map(a => a.course_id));
+      const deptCourseIdSet = new Set(deptCourses.map(c => c.id));
+      const sharedCourses = allCourses.filter(c => sharedCourseIdSet.has(c.id) && !deptCourseIdSet.has(c.id));
       coursesResult = [...deptCourses, ...sharedCourses];
       
-      // Get materials for shared courses too
-      if (sharedCourseIds.length > 0) {
+      // Get materials for shared courses too (only if moderator actually has extra shared courses)
+      if (sharedCourses.length > 0) {
         const allMats = await db.getMaterials();
-        const sharedMats = allMats.filter(m => sharedCourseIds.includes(m.course_id));
+        const deptMatIdSet = new Set(deptMats.map(m => m.id));
+        const sharedMats = allMats.filter(m => sharedCourseIdSet.has(m.course_id) && !deptMatIdSet.has(m.id));
         materialsResult = [...deptMats, ...sharedMats];
       } else {
         materialsResult = deptMats;
       }
     }
     
-    const [l, d, cats] = await Promise.all([
-      db.getLinks(deptId || null),
-      db.getDepartments(),
-      db.getCategories()
-    ]);
-    setCourses(coursesResult); setMaterials(materialsResult); setLinks(l); setDepartments(d); setCategories(cats);
-  }, []);
+    setCourses(coursesResult);
+    setMaterials(materialsResult);
+    setLinks(linksResult);
+    setDepartments(departmentsResult);
+    setCategories(categoriesResult);
+  }, [isOwner, user.departmentId, user.moderatorId, user.role]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -258,18 +285,30 @@ const AdminDashboard = () => {
   const canAddExtLinks = isOwner || auth.hasPermission("add_external_resources");
 
   // Courses filtered by department & year (used for accurate semester tab counts in CourseManager)
-  const yearDeptCourses = courses.filter(c => {
-    const isSharedCourseForMod = user.role === "moderator" && (c.department_id !== user.departmentId || c.academic_year !== user.academicYear);
-    if (isSharedCourseForMod) return true;
-    return (deptFilter === "all" || c.department_id === deptFilter) &&
-           (yearFilter === "all" || (c.academic_year || "1") === yearFilter);
-  });
+  const yearDeptCourses = useMemo(
+    () =>
+      courses.filter(c => {
+        const isSharedCourseForMod =
+          user.role === "moderator" &&
+          (c.department_id !== user.departmentId || c.academic_year !== user.academicYear);
+        if (isSharedCourseForMod) return true;
+        return (
+          (deptFilter === "all" || c.department_id === deptFilter) &&
+          (yearFilter === "all" || (c.academic_year || "1") === yearFilter)
+        );
+      }),
+    [courses, deptFilter, yearFilter, user.role, user.departmentId, user.academicYear]
+  );
 
   // Filter courses by department, year, and semester
-  const filteredCourses = yearDeptCourses.filter(c => {
-    const courseSem = c.semester || "2";
-    return semesterFilter === "all" || courseSem === semesterFilter;
-  });
+  const filteredCourses = useMemo(
+    () =>
+      yearDeptCourses.filter(c => {
+        const courseSem = c.semester || "2";
+        return semesterFilter === "all" || courseSem === semesterFilter;
+      }),
+    [yearDeptCourses, semesterFilter]
+  );
 
   // Reset courseId if current filteredCourses no longer contains it
   useEffect(() => {
@@ -1253,18 +1292,20 @@ const AdminDashboard = () => {
         )}
 
         {activeSection === "courses" && (
-          <CourseManager 
-            courses={filteredCourses}
-            allFilteredYearDeptCourses={yearDeptCourses}
-            departments={departments} 
-            deptFilter={deptFilter} 
-            semesterFilter={semesterFilter}
-            onSemesterFilterChange={setSemesterFilter}
-            onUpdate={loadData}
-            canEdit={canEdit} 
-            canDelete={canDelete}
-            canCreate={isOwner || auth.hasPermission("add_courses")} 
-          />
+          <Suspense fallback={<AdminSectionFallback />}>
+            <CourseManager 
+              courses={filteredCourses}
+              allFilteredYearDeptCourses={yearDeptCourses}
+              departments={departments} 
+              deptFilter={deptFilter} 
+              semesterFilter={semesterFilter}
+              onSemesterFilterChange={setSemesterFilter}
+              onUpdate={loadData}
+              canEdit={canEdit} 
+              canDelete={canDelete}
+              canCreate={isOwner || auth.hasPermission("add_courses")} 
+            />
+          </Suspense>
         )}
 
         {activeSection === "links" && canAddExtLinks && (
@@ -1304,42 +1345,48 @@ const AdminDashboard = () => {
           </div>
         )}
 
-        {activeSection === "moodle_sync" && isOwner && <MoodleSyncManager courses={courses} onSynced={loadData} />}
-        {activeSection === "notifications" && <NotificationManager />}
-        {activeSection === "notification_templates" && isOwner && <NotificationTemplateManager />}
-        {activeSection === "announcements" && (isOwner || auth.hasPermission("announcements")) && <AnnouncementManager />}
-        {activeSection === "categories" && (isOwner || auth.hasPermission("manage_categories")) && <CategoryManager onUpdate={loadData} />}
-        {activeSection === "schedules" && isOwner && <ScheduleManager />}
-        {activeSection === "moderators" && isOwner && <ManageModerators departments={departments} />}
-        {activeSection === "audit_logs" && isOwner && <AuditLog courses={courses} categories={categories} onUpdate={loadData} />}
+        <Suspense fallback={<AdminSectionFallback />}>
+          {activeSection === "moodle_sync" && isOwner && <MoodleSyncManager courses={courses} onSynced={loadData} />}
+          {activeSection === "notifications" && <NotificationManager />}
+          {activeSection === "notification_templates" && isOwner && <NotificationTemplateManager />}
+          {activeSection === "announcements" && (isOwner || auth.hasPermission("announcements")) && <AnnouncementManager />}
+          {activeSection === "categories" && (isOwner || auth.hasPermission("manage_categories")) && <CategoryManager onUpdate={loadData} />}
+          {activeSection === "schedules" && isOwner && <ScheduleManager />}
+          {activeSection === "moderators" && isOwner && <ManageModerators departments={departments} />}
+          {activeSection === "audit_logs" && isOwner && <AuditLog courses={courses} categories={categories} onUpdate={loadData} />}
+        </Suspense>
       </div>
 
       {/* Global AI Multi-Provider & Fallback Manager Dialog for Owner */}
       {showAiKeyDialog && (
-        <AiProvidersManagerModal
-          open={showAiKeyDialog}
-          onOpenChange={setShowAiKeyDialog}
-        />
+        <Suspense fallback={null}>
+          <AiProvidersManagerModal
+            open={showAiKeyDialog}
+            onOpenChange={setShowAiKeyDialog}
+          />
+        </Suspense>
       )}
 
       {/* Cloudinary CDN Video Hosting Manager Dialog */}
       {showCloudinaryDialog && (
-        <CloudinaryManagerModal
-          open={showCloudinaryDialog}
-          onOpenChange={setShowCloudinaryDialog}
-          initialTab={cloudinaryDialogTab}
-          onSaved={(cfg) => setCloudinaryConfig(cfg)}
-          onUseVideoUrl={(url, suggestedTitle) => {
-            setActiveSection("materials");
-            setVideoUrl(url);
-            if (!title.trim() && suggestedTitle) setTitle(suggestedTitle);
-            toast.success(
-              lang === "ar"
-                ? "تم إدراج رابط Cloudinary CDN في نموذج المادة ✅"
-                : "Cloudinary CDN link inserted into form ✅"
-            );
-          }}
-        />
+        <Suspense fallback={null}>
+          <CloudinaryManagerModal
+            open={showCloudinaryDialog}
+            onOpenChange={setShowCloudinaryDialog}
+            initialTab={cloudinaryDialogTab}
+            onSaved={(cfg) => setCloudinaryConfig(cfg)}
+            onUseVideoUrl={(url, suggestedTitle) => {
+              setActiveSection("materials");
+              setVideoUrl(url);
+              if (!title.trim() && suggestedTitle) setTitle(suggestedTitle);
+              toast.success(
+                lang === "ar"
+                  ? "تم إدراج رابط Cloudinary CDN في نموذج المادة ✅"
+                  : "Cloudinary CDN link inserted into form ✅"
+              );
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Owner Password Change Dialog */}

@@ -180,10 +180,7 @@
 
 @layer utilities {
   .glass-card {
-    @apply bg-card/90 md:bg-card/80 backdrop-blur-sm md:backdrop-blur-md border border-border/60 dark:border-white/[0.08] shadow-sm transition-all duration-300;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-    transform: translateZ(0);
+    @apply bg-card/95 border border-border/60 dark:border-white/[0.08] shadow-sm transition-colors transition-shadow duration-200;
   }
 
   .glow-border {
@@ -244,5 +241,12 @@
 @keyframes theme-reveal {
   to {
     clip-path: circle(250vw at center);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transition-to-dark::view-transition-new(root),
+  .transition-to-light::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
   }
 }

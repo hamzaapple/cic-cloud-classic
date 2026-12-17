@@ -31,8 +31,7 @@ const YearCoursesPage = () => {
   const { data: departments = [] } = useQuery({
     queryKey: ["departments"],
     queryFn: db.getDepartments,
-    initialData: fallbackDepartments,
-    initialDataUpdatedAt: 0,
+    placeholderData: fallbackDepartments,
   });
 
   const targetDeptId = (() => {
@@ -47,10 +46,9 @@ const YearCoursesPage = () => {
   })();
 
   const { data: allCourses = [] } = useQuery({
-    queryKey: ["courses", "all"],
+    queryKey: ["courses"],
     queryFn: db.getCourses,
-    initialData: fallbackCourses,
-    initialDataUpdatedAt: 0,
+    placeholderData: fallbackCourses,
   });
 
   // Also include courses explicitly shared with this department via shared_department_courses!
@@ -112,11 +110,7 @@ const YearCoursesPage = () => {
     window.dispatchEvent(new CustomEvent("cic-dept-change", { detail: ctx }));
   }, [department, yearId]);
 
-  const { data: courseUrls = [] } = useQuery({
-    queryKey: ["course-urls", courses.map(c => c.id)],
-    queryFn: () => db.getMaterialUrlsForCourses(courses.map(c => c.id)),
-    enabled: courses.length > 0
-  });
+  const loadCourseUrls = () => db.getMaterialUrlsForCourses(courses.map(c => c.id));
 
   const Arrow = lang === "ar" ? ArrowLeft : ArrowRight;
   const BackArrow = lang === "ar" ? ArrowRight : ArrowLeft;
@@ -147,7 +141,8 @@ const YearCoursesPage = () => {
           
           <div className="flex justify-center">
             <BulkOfflineDownloadButton 
-              urls={courseUrls}
+              loadUrls={loadCourseUrls}
+              hasContent={courses.length > 0}
               label={{
                 ar: `تحميل الفصل الدراسي ${semesterId === "1" ? "الأول" : "الثاني"} أوفلاين (${courses.length} مقرر)`,
                 en: `Download Semester ${semesterId} Offline (${courses.length} courses)`,

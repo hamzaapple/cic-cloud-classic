@@ -314,8 +314,8 @@ const PdfViewerModal = ({
         className={cn(
           "flex flex-col gap-0 p-0 overflow-hidden transition-all duration-300 ease-in-out bg-background",
           isMaximized
-            ? "max-w-none w-[100vw] h-[100vh] sm:rounded-none border-0 m-0"
-            : "max-w-5xl w-[95vw] h-[90vh]"
+            ? "max-w-none w-[100vw] h-[100dvh] sm:rounded-none border-0 m-0"
+            : "max-w-5xl w-[95vw] h-[90dvh]"
         )}
       >
         <DialogHeader className="px-5 pt-4 pb-3 border-b border-border/50 shrink-0">
@@ -340,7 +340,7 @@ const PdfViewerModal = ({
                   className="gap-1.5 text-xs h-9 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 font-semibold"
                   title="شرح وتلخيص المحاضرة بالذكاء الاصطناعي"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-primary animate-pulse" />
+                  <Sparkles className="w-3.5 h-3.5 text-primary" />
                   {!isMobile && "شرح AI"}
                 </Button>
               )}
@@ -373,6 +373,8 @@ const PdfViewerModal = ({
                   size="sm"
                   variant="outline"
                   onClick={() => setIsMaximized(!isMaximized)}
+                  aria-label={isMaximized ? "تصغير النافذة" : "تكبير النافذة"}
+                  title={isMaximized ? "تصغير النافذة" : "تكبير النافذة"}
                   className="gap-1.5 text-xs h-9"
                 >
                   {isMaximized ? (
