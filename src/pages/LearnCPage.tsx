@@ -10,7 +10,6 @@ import {
   BookOpen,
   Trophy,
   Terminal,
-  Search,
   Sparkles,
   Menu,
   ArrowRight,
@@ -20,9 +19,10 @@ import {
   ListChecks,
   Loader2,
   PanelRightOpen,
+  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 import { playClickSfx } from "@/hooks/use-sfx";
 import { runCCode, suggestDefaultCStdin, type CRunResult } from "@/lib/c-runner";
 import {
@@ -48,6 +48,7 @@ import { W3LessonCanvas } from "@/components/csharp/W3LessonCanvas";
 import { W3ExerciseRunner } from "@/components/csharp/W3ExerciseRunner";
 import { ContentLangToggle } from "@/components/csharp/ContentLangToggle";
 import { SlideableRightSidebar } from "@/components/csharp/SlideableRightSidebar";
+import { LearnCurriculumSidebar } from "@/components/csharp/LearnCurriculumSidebar";
 import { CodeAiTutorPanel } from "@/components/csharp/CodeAiTutorPanel";
 
 const INTRO_CS_COURSE_ID = "b9ad6dd1-3971-4248-aef2-be9b29d911e8";
@@ -56,11 +57,11 @@ const SIDEBAR_COLLAPSED_KEY = "cic_c_sidebar_collapsed_v1";
 
 const GROUP_ACCENTS: Record<string, string> = {
   "C Basics (Sec 5)": "from-emerald-500 to-teal-500",
-  "Variables & Input (Sec 6)": "from-blue-500 to-cyan-500",
+  "Variables & Input (Sec 6)": "from-teal-500 to-cyan-500",
   "C Operators (Sec 7)": "from-violet-500 to-purple-500",
   "Control Statements (Sec 8)": "from-amber-500 to-orange-500",
   "C Loops (Sec 9)": "from-rose-500 to-pink-500",
-  "CS 101 Section Labs": "from-indigo-500 to-blue-600",
+  "CS 101 Section Labs": "from-emerald-600 to-teal-600",
 };
 
 const C_PLAYGROUND_TEMPLATES: Array<{ label: string; code: string; stdin?: string }> = [
@@ -197,7 +198,6 @@ export default function LearnCPage() {
   const [arExercises, setArExercises] = useState<ArabicExercisesMap | null>(null);
   const [arLoading, setArLoading] = useState(false);
 
-  const [searchQuery, setSearchQuery] = useState("");
   const [completedIds, setCompletedIds] = useState<string[]>(() => loadCCompletedIds());
   const [completedExKeys, setCompletedExKeys] = useState<string[]>(() => loadCCompletedExerciseKeys());
 
@@ -367,32 +367,45 @@ export default function LearnCPage() {
     }
   };
 
-  const groupedLessons = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    const groupOrder: string[] = [];
-    const byGroup: Record<string, { group: string; groupAr: string; items: W3Lesson[] }> = {};
-
-    for (const l of lessons) {
-      if (q) {
-        const hay = `${l.titleAr} ${l.titleEn} ${l.label} ${l.id} ${l.slug} ${l.group} ${l.groupAr}`.toLowerCase();
-        if (!hay.includes(q)) continue;
-      }
-      if (!byGroup[l.group]) {
-        groupOrder.push(l.group);
-        byGroup[l.group] = { group: l.group, groupAr: l.groupAr, items: [] };
-      }
-      byGroup[l.group].items.push(l);
-    }
-
-    return groupOrder.map((g) => byGroup[g]);
-  }, [lessons, searchQuery]);
-
   const completedIdSet = useMemo(() => new Set(completedIds), [completedIds]);
-  const completedValidCount = useMemo(
-    () => lessons.reduce((acc, l) => (completedIdSet.has(l.id) ? acc + 1 : acc), 0),
-    [lessons, completedIdSet]
-  );
-  const completionPct = lessons.length ? Math.round((completedValidCount / lessons.length) * 100) : 0;
+
+  // Keyboard shortcuts (Alt + Left = Next lesson, Alt + Right = Previous lesson in RTL)
+  useEffect(() => {
+    if (mode !== "learn") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.altKey) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowLeft" && nextLesson) {
+        e.preventDefault();
+        goToLesson(nextLesson.id);
+      } else if (e.key === "ArrowRight" && prevLesson) {
+        e.preventDefault();
+        goToLesson(prevLesson.id);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, prevLesson?.id, nextLesson?.id]);
+
+  const handleCompleteAndNext = () => {
+    if (!lesson) return;
+    playClickSfx();
+    const wasAlreadyDone = completedIdSet.has(lesson.id);
+    if (!wasAlreadyDone) {
+      markCompleted(lesson.id, true);
+      toast.success(
+        nextLesson ? "أحسنت! +20 XP — أكملت الدرس وانتقلت للتالي 🎉" : "بطل! +20 XP — وصلت لنهاية المسار 🏆"
+      );
+    }
+    if (nextLesson) {
+      goToLesson(nextLesson.id);
+    } else {
+      setMode("quiz");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   const quizScore = useMemo(() => {
     let correct = 0;
@@ -402,159 +415,33 @@ export default function LearnCPage() {
     return correct;
   }, [quizAnswers]);
 
-  const renderSidebarContent = () => (
-    <div className="flex flex-col h-full">
-      <div className="p-3 border-b border-border/60 space-y-2.5">
-        <div className="relative">
-          <Search className="w-3.5 h-3.5 text-muted-foreground absolute top-1/2 -translate-y-1/2 start-3" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ابحث في الدروس (scanf, switch, for)..."
-            className="ps-8 h-8 text-xs bg-secondary/50"
-          />
-        </div>
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-semibold">
-            <span className="text-muted-foreground">تقدّمك في مسار لغة C</span>
-            <span className="text-[#04AA6D] dark:text-emerald-400">
-              {completedValidCount} / {lessons.length} ({completionPct}%)
-            </span>
-          </div>
-          <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#04AA6D] to-teal-400 transition-all duration-500"
-              style={{ width: `${completionPct}%` }}
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-2.5 space-y-4">
-        {groupedLessons.map((grp) => {
-          const accent = GROUP_ACCENTS[grp.group] || "from-emerald-500 to-teal-500";
-          const grpDone = grp.items.reduce((acc, i) => (completedIdSet.has(i.id) ? acc + 1 : acc), 0);
-          return (
-            <div key={grp.group} className="space-y-1">
-              <div className="px-2 py-1 flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
-                  <span className={`w-2 h-2 rounded-full bg-gradient-to-r ${accent}`} />
-                  <span>{grp.groupAr}</span>
-                </span>
-                <span className="text-[10px] font-semibold text-muted-foreground shrink-0">
-                  {grpDone}/{grp.items.length}
-                </span>
-              </div>
-
-              <div className="space-y-0.5">
-                {grp.items.map((item) => {
-                  const isActive = mode === "learn" && item.id === lesson?.id;
-                  const isDone = completedIdSet.has(item.id);
-                  const qCount = item.exerciseTopic ? exerciseCountByTopic[item.exerciseTopic] : 0;
-
-                  return (
-                    <button
-                      key={item.slug}
-                      type="button"
-                      onClick={() => goToLesson(item.id)}
-                      className={`w-full text-start py-1.5 rounded-lg text-xs transition-all flex items-center justify-between gap-1.5 cursor-pointer ${
-                        item.isSub ? "ps-5 pe-2" : "px-2.5"
-                      } ${
-                        isActive
-                          ? "bg-[#04AA6D] text-white font-semibold shadow-sm"
-                          : "hover:bg-secondary/80 text-foreground/85"
-                      }`}
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate flex items-center gap-1">
-                          {item.isSub && (
-                            <span className={`text-[10px] ${isActive ? "text-emerald-100" : "text-muted-foreground"}`}>
-                              ↳
-                            </span>
-                          )}
-                          <span className="truncate">{item.titleAr}</span>
-                        </div>
-                        <div
-                          dir="ltr"
-                          className={`text-[10px] truncate font-mono ${
-                            isActive ? "text-emerald-100" : "text-muted-foreground"
-                          }`}
-                        >
-                          {item.label}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1 shrink-0">
-                        {qCount > 0 && (
-                          <span
-                            className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${
-                              isActive
-                                ? "bg-white/20 text-white"
-                                : "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
-                            }`}
-                          >
-                            {qCount}q
-                          </span>
-                        )}
-                        {isDone && (
-                          <CheckCircle2
-                            className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-white" : "text-[#04AA6D]"}`}
-                          />
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-
-        <div className="pt-2 border-t border-border/60 space-y-2">
-          <button
-            type="button"
-            onClick={() => openExerciseArena(lesson?.exerciseTopic || "syntax")}
-            className={`w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-all cursor-pointer ${
-              mode === "exercises"
-                ? "bg-[#04AA6D] text-white shadow-md"
-                : "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20"
-            }`}
-          >
-            <span className="flex items-center gap-2">
-              <ListChecks className="w-4 h-4" />
-              بنك التمارين التفاعلية ({totalExercisesCount} تمرين)
-            </span>
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              playClickSfx();
-              setMode("quiz");
-              setSidebarOpen(false);
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
-            className={`w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-all cursor-pointer ${
-              mode === "quiz"
-                ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md"
-                : "bg-amber-500/12 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20"
-            }`}
-          >
-            <span className="flex items-center gap-2">
-              <Trophy className="w-4 h-4" />
-              الاختبار الشامل (20 سؤال CS 101)
-            </span>
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
-    </div>
+  const sidebarNode = (
+    <LearnCurriculumSidebar
+      trackLabel="مسار لغة C"
+      searchPlaceholder="ابحث في الدروس (scanf, switch, for)..."
+      lessons={lessons}
+      activeLessonId={lesson?.id}
+      mode={mode}
+      completedIdSet={completedIdSet}
+      solvedExercisesCount={completedExKeys.length}
+      exerciseCountByTopic={exerciseCountByTopic}
+      totalExercisesCount={totalExercisesCount}
+      examLabel="20 سؤال CS 101"
+      groupAccents={GROUP_ACCENTS}
+      onSelectLesson={goToLesson}
+      onOpenExercises={() => openExerciseArena(lesson?.exerciseTopic || "syntax")}
+      onOpenQuiz={() => {
+        playClickSfx();
+        setMode("quiz");
+        setSidebarOpen(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }}
+    />
   );
 
   return (
     <div className="min-h-screen pb-20 pt-20 sm:pt-24 px-3 sm:px-6 max-w-[1440px] mx-auto" dir="rtl">
-      {/* Top Academy Hero Header */}
+      {/* Top Learning Path Hero Header */}
       <div className="glass-card rounded-2xl p-4 sm:p-5 mb-5 border border-[#04AA6D]/30 bg-gradient-to-l from-[#04AA6D]/[0.08] via-background to-primary/[0.05]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
@@ -569,19 +456,19 @@ export default function LearnCPage() {
               <span className="text-muted-foreground/50">•</span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400">
                 <Sparkles className="w-3 h-3" />
-                أكاديمية CIC التفاعلية للغة C — سنة أولى (سكشن 5 – 11)
+                مسار CIC التفاعلي للغة C — سنة أولى (سكشن 5 – 11)
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-display font-extrabold flex items-center gap-2.5 text-foreground">
-              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-[#04AA6D] text-white flex items-center justify-center shadow-md shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#04AA6D] to-teal-600 text-white flex items-center justify-center shadow-md shrink-0">
                 <Code2 className="w-5 h-5" />
               </span>
               تعلّم لغة C مع CIC!
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              {lessons.length || 55} درساً مطابقاً لسكاشن Intro to CS باللغتين الإنجليزية والعربية بالمعنى •{" "}
-              {Object.keys(demos).length || 185} مثال كود قابل للتشغيل المباشر •{" "}
-              {totalExercisesCount || 165} تمرين تفاعلي + مساعد AI مدمج
+              {lessons.length || 55} درساً تفاعلياً باللغتين الإنجليزية والعربية بالمعنى •{" "}
+              {Object.keys(demos).length || 185} مثال قابل للتشغيل المباشر •{" "}
+              {exercises.length || 38} موضوع تمارين ({totalExercisesCount || 165} تمرين عملي) + مساعد AI مدمج
             </p>
           </div>
 
@@ -655,7 +542,7 @@ export default function LearnCPage() {
                 }`}
               >
                 <Terminal className="w-3.5 h-3.5" />
-                مختبر C الحر
+                مختبر الكود
               </button>
               <button
                 type="button"
@@ -722,13 +609,13 @@ export default function LearnCPage() {
       {/* ==================== LESSONS / PLAYGROUND / QUIZ LAYOUT ==================== */}
       {bundle && mode !== "exercises" && (
         <SlideableRightSidebar
-          title={`فهرس دروس C (${lessons.length})`}
+          title={`فهرس الدروس (${lessons.length})`}
           icon={<Layers className="w-4 h-4 text-[#04AA6D] shrink-0" />}
           desktopCollapsed={desktopSidebarCollapsed}
           onDesktopCollapsedChange={handleDesktopSidebarCollapsedChange}
           mobileOpen={sidebarOpen}
           onMobileOpenChange={setSidebarOpen}
-          sidebarContent={renderSidebarContent()}
+          sidebarContent={sidebarNode}
         >
           {/* ==================== LEARN MODE ==================== */}
           {mode === "learn" && lesson && (
@@ -792,39 +679,47 @@ export default function LearnCPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-border/50">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={!prevLesson}
-                    onClick={() => prevLesson && goToLesson(prevLesson.id)}
-                    className="gap-1 text-xs"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                    الدرس السابق
-                  </Button>
-                  <span className="text-xs text-muted-foreground font-medium">
-                    درس {activeLessonIndex + 1} من {lessons.length}
-                  </span>
-                  {nextLesson ? (
+                <div className="space-y-2.5 pt-2 border-t border-border/50">
+                  <div className="flex items-center justify-between gap-2">
                     <Button
                       size="sm"
-                      onClick={() => goToLesson(nextLesson.id)}
-                      className="gap-1 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white"
+                      variant="outline"
+                      disabled={!prevLesson}
+                      onClick={() => prevLesson && goToLesson(prevLesson.id)}
+                      className="gap-1 text-xs"
                     >
-                      الدرس التالي
-                      <ChevronLeft className="w-4 h-4" />
+                      <ChevronRight className="w-4 h-4" />
+                      الدرس السابق
                     </Button>
-                  ) : (
-                    <Button
-                      size="sm"
-                      onClick={() => setMode("quiz")}
-                      className="gap-1 text-xs bg-amber-500 hover:bg-amber-600 text-white"
-                    >
-                      الاختبار الشامل
-                      <Trophy className="w-3.5 h-3.5" />
-                    </Button>
-                  )}
+                    <span className="text-xs text-muted-foreground font-medium">
+                      درس {activeLessonIndex + 1} من {lessons.length}
+                    </span>
+                    {nextLesson ? (
+                      <Button
+                        size="sm"
+                        onClick={() => goToLesson(nextLesson.id)}
+                        className="gap-1 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white"
+                      >
+                        الدرس التالي
+                        <ChevronLeft className="w-4 h-4" />
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        onClick={() => setMode("quiz")}
+                        className="gap-1 text-xs bg-amber-500 hover:bg-amber-600 text-white"
+                      >
+                        الاختبار الشامل
+                        <Trophy className="w-3.5 h-3.5" />
+                      </Button>
+                    )}
+                  </div>
+                  <div className="h-1 rounded-full bg-secondary overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#04AA6D] to-teal-400 transition-all duration-300"
+                      style={{ width: `${Math.round(((activeLessonIndex + 1) / Math.max(1, lessons.length)) * 100)}%` }}
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -856,12 +751,12 @@ export default function LearnCPage() {
                 />
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="glass-card rounded-2xl p-4 border border-border/60 flex flex-wrap items-center justify-between gap-3">
                 <Button
                   variant="outline"
                   disabled={!prevLesson}
                   onClick={() => prevLesson && goToLesson(prevLesson.id)}
-                  className="gap-1.5"
+                  className="gap-1.5 text-xs sm:text-sm"
                 >
                   <ChevronRight className="w-4 h-4" />
                   {prevLesson ? `السابق: ${prevLesson.titleAr}` : "بداية المنهج"}
@@ -869,16 +764,26 @@ export default function LearnCPage() {
 
                 {nextLesson ? (
                   <Button
-                    onClick={() => goToLesson(nextLesson.id)}
-                    className="gap-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white"
+                    onClick={handleCompleteAndNext}
+                    className="gap-2 bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white shadow-md shadow-emerald-600/20 text-xs sm:text-sm"
                   >
-                    {`التالي: ${nextLesson.titleAr}`}
+                    {!completedIdSet.has(lesson.id) && (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-mono" dir="ltr">
+                        <Zap className="w-2.5 h-2.5 fill-current" />
+                        +20 XP
+                      </span>
+                    )}
+                    <span>
+                      {completedIdSet.has(lesson.id)
+                        ? `التالي: ${nextLesson.titleAr}`
+                        : `أكمل وانتقل: ${nextLesson.titleAr}`}
+                    </span>
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
                 ) : (
                   <Button
-                    onClick={() => setMode("quiz")}
-                    className="gap-1.5 bg-amber-500 hover:bg-amber-600 text-white"
+                    onClick={handleCompleteAndNext}
+                    className="gap-1.5 bg-amber-500 hover:bg-amber-600 text-white shadow-md text-xs sm:text-sm"
                   >
                     <Trophy className="w-4 h-4" />
                     تقدّم للاختبار الشامل (20 سؤال)

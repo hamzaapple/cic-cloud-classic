@@ -16,7 +16,7 @@ export interface CBundle {
   demos: Record<string, string>;
 }
 
-const C_DATA_VERSION = "2";
+const C_DATA_VERSION = "3";
 
 let cachedCBundlePromise: Promise<CBundle> | null = null;
 let cachedCArabicLessonsPromise: Promise<ArabicLessonsMap> | null = null;

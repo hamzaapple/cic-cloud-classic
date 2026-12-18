@@ -8,12 +8,16 @@ import {
   Lightbulb,
   BookOpen,
   X,
+  Zap,
+  Clock,
+  Code2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { playClickSfx } from "@/hooks/use-sfx";
 import { runCSharpCode, type CSharpRunResult } from "@/lib/csharp-runner";
 import { runCCode, ensureRunnableC, suggestDefaultCStdin } from "@/lib/c-runner";
+import { HighlightedCodeBlock } from "@/lib/code-highlight";
 import {
   type W3Lesson,
   type W3LessonBlock,
@@ -58,6 +62,8 @@ export function W3LessonCanvas({
   const isAr = contentLang === "ar";
   const [copiedBlockKey, setCopiedBlockKey] = useState<string | null>(null);
   const [showArabicGuide, setShowArabicGuide] = useState(false);
+  // Inline Quick-Run results per example block key (run code in 1 click without opening modal!)
+  const [inlineRuns, setInlineRuns] = useState<Record<string, { result: CSharpRunResult; stdinUsed: string }>>({});
 
   // Interactive "Try it Yourself" Runner Modal State
   const [runnerOpen, setRunnerOpen] = useState(false);
@@ -77,7 +83,50 @@ export function W3LessonCanvas({
     setShowArabicGuide(false);
     setRunnerOpen(false);
     setRunnerResult(null);
+    setInlineRuns({});
   }, [lesson.slug]);
+
+  // Estimate quick read time & extract clickable section anchors for zero-boredom navigation
+  const { readMinutes, exampleCount, sectionHeadings } = useMemo(() => {
+    let words = 0;
+    let exCount = 0;
+    const headings: Array<{ idx: number; text: string }> = [];
+    for (let i = 0; i < lesson.blocks.length; i++) {
+      const b = lesson.blocks[i];
+      if (b.type === "h2") {
+        const arText = isAr ? arTranslation?.blocks?.[String(i)]?.text : undefined;
+        headings.push({ idx: i, text: arText || b.text });
+        words += b.text.split(/\s+/).length;
+      } else if (b.type === "p") {
+        words += b.html.replace(/<[^>]+>/g, " ").split(/\s+/).length;
+      } else if (b.type === "ul" || b.type === "ol") {
+        words += b.items.join(" ").replace(/<[^>]+>/g, " ").split(/\s+/).length;
+      } else if (b.type === "example") {
+        exCount++;
+        words += 20;
+      }
+    }
+    return {
+      readMinutes: Math.max(1, Math.min(12, Math.round(words / 145))),
+      exampleCount: exCount,
+      sectionHeadings: headings,
+    };
+  }, [lesson.blocks, isAr, arTranslation]);
+
+  const handleQuickRunInline = (key: string, codeOrDemoId: { demoId?: string | null; code?: string }) => {
+    playClickSfx();
+    const resolved =
+      (codeOrDemoId.demoId && demos[codeOrDemoId.demoId]) ||
+      ensureRunnable(codeOrDemoId.code || "");
+    if (!resolved) return;
+    const defaultStdin = isC
+      ? suggestDefaultCStdin(resolved)
+      : resolved.includes("Console.ReadLine")
+        ? "CIC Student\n20"
+        : "";
+    const result = executeCode(resolved, defaultStdin, resolved);
+    setInlineRuns((prev) => ({ ...prev, [key]: { result, stdinUsed: defaultStdin } }));
+  };
 
   // Close Try-it-Yourself modal on Escape key
   useEffect(() => {
@@ -162,8 +211,9 @@ export function W3LessonCanvas({
       return (
         <h2
           key={key}
+          id={`lesson-sec-${idx}`}
           dir={isAr && arBlk?.text ? "rtl" : "ltr"}
-          className="text-lg sm:text-xl font-bold text-foreground pt-4 first:pt-0 pb-1.5 border-b border-border/50 flex items-center gap-2"
+          className="scroll-mt-28 text-lg sm:text-xl font-bold text-foreground pt-4 first:pt-0 pb-1.5 border-b border-border/50 flex items-center gap-2"
         >
           <span className="w-1.5 h-5 rounded-full bg-[#04AA6D] shrink-0" />
           <span>{headingText}</span>
@@ -380,30 +430,32 @@ export function W3LessonCanvas({
 
     if (blk.type === "code") {
       return (
-        <pre
+        <HighlightedCodeBlock
           key={key}
-          dir="ltr"
-          className="rounded-xl bg-[#0d1117] text-emerald-300 p-3.5 text-xs sm:text-[13px] font-mono overflow-x-auto border border-slate-700/80 leading-relaxed"
-        >
-          {blk.code}
-        </pre>
+          code={blk.code}
+          className="border border-slate-700/80"
+        />
       );
     }
 
-    // "example" block (interactive C# example card with Try it Yourself button)
+    // "example" block (interactive example card with Syntax Highlighting + 1-click Quick Run + Try it Yourself modal)
     const fullCode = blk.demoId && demos[blk.demoId] ? demos[blk.demoId] : blk.code;
     const displayCode = blk.code || fullCode;
     const exampleTitle = isAr && arBlk?.title ? arBlk.title : blk.title || (isAr ? "مثال عملي" : "Example");
     const exampleDescHtml = isAr && arBlk?.descriptionHtml ? arBlk.descriptionHtml : blk.descriptionHtml;
+    const inlineRun = inlineRuns[key];
 
     return (
       <div
         key={key}
         dir={textDir}
-        className="rounded-xl bg-secondary/50 border border-border/70 p-4 space-y-3"
+        className="rounded-2xl bg-secondary/40 border border-border/70 p-4 space-y-3 hover:border-[#04AA6D]/40 transition-colors"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="font-bold text-sm text-foreground">{exampleTitle}</h4>
+          <h4 className="font-bold text-sm text-foreground flex items-center gap-1.5">
+            <Code2 className="w-4 h-4 text-[#04AA6D] shrink-0" />
+            <span>{exampleTitle}</span>
+          </h4>
           <div className="flex items-center gap-1.5" dir="ltr">
             {displayCode && (
               <button
@@ -437,16 +489,14 @@ export function W3LessonCanvas({
         )}
 
         {displayCode && (
-          <pre
-            dir="ltr"
-            className="rounded-lg bg-[#0d1117] text-[#e6edf3] p-3.5 text-xs sm:text-[13px] font-mono overflow-x-auto border-s-4 border-[#04AA6D] leading-relaxed"
-          >
-            {displayCode}
-          </pre>
+          <HighlightedCodeBlock
+            code={displayCode}
+            className="border border-slate-700/80 border-s-4 border-s-[#04AA6D]"
+          />
         )}
 
         {(blk.demoId || displayCode) && (
-          <div dir="ltr">
+          <div className="flex flex-wrap items-center gap-2" dir="ltr">
             <button
               type="button"
               onClick={() =>
@@ -456,11 +506,69 @@ export function W3LessonCanvas({
                   title: `${lesson.titleEn} — ${blk.title || "Example"}`,
                 })
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold shadow-sm transition-all hover:scale-[1.01] cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
-              {isAr ? "جرّب الكود بنفسك » (Try it)" : "Try it Yourself »"}
+              {isAr ? "جرّب وعدّل » (Try it)" : "Try it Yourself »"}
             </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                handleQuickRunInline(key, {
+                  demoId: blk.demoId,
+                  code: displayCode,
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-background hover:bg-emerald-500/10 text-foreground hover:text-[#04AA6D] border border-border/70 hover:border-[#04AA6D]/50 text-xs font-bold transition-all cursor-pointer"
+            >
+              <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500/30" />
+              {isAr ? "تشغيل سريع هنا" : "Quick Run"}
+            </button>
+          </div>
+        )}
+
+        {/* Instant Inline Output Strip */}
+        {inlineRun && (
+          <div
+            dir="ltr"
+            className="rounded-xl overflow-hidden border border-slate-700/80 bg-[#0d1117] shadow-inner"
+          >
+            <div className="px-3 py-1.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between gap-2 text-[11px]">
+              <span className="flex items-center gap-1.5 font-semibold text-slate-300">
+                <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Output</span>
+                <span className="text-slate-500 font-mono">({inlineRun.result.durationMs}ms)</span>
+                {inlineRun.stdinUsed && (
+                  <span className="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono text-[10px]">
+                    stdin: {inlineRun.stdinUsed.replace(/\n/g, " ")}
+                  </span>
+                )}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setInlineRuns((prev) => {
+                    const next = { ...prev };
+                    delete next[key];
+                    return next;
+                  })
+                }
+                aria-label="إغلاق الناتج"
+                className="text-slate-400 hover:text-white p-0.5 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="p-3 font-mono text-xs sm:text-[13px] whitespace-pre-wrap leading-relaxed">
+              {inlineRun.result.ok ? (
+                <span className="text-emerald-300">
+                  {inlineRun.result.output || "(لا يوجد مخرجات نصية — تم التنفيذ بنجاح)"}
+                </span>
+              ) : (
+                <span className="text-rose-400">{inlineRun.result.error}</span>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -526,12 +634,19 @@ export function W3LessonCanvas({
 
       {/* Main Bilingual Lesson Card (English Default + Meaning-Based Arabic Toggle) */}
       <div className="glass-card rounded-2xl p-5 sm:p-7 border border-border/60 space-y-4">
-        {/* Inline Language Switcher Bar */}
+        {/* Inline Language Switcher + Micro Read-Time & Examples Meta Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border/50">
-          <div className="text-xs text-muted-foreground">
-            {isAr
-              ? "شرح وترجمة بالمعنى بالعربية مع الحفاظ على الكود والمصطلحات البرمجية بالإنجليزية"
-              : "Original English technical lesson — switch to Arabic anytime for a meaning-based explanation"}
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary/80 text-foreground/80 font-medium">
+              <Clock className="w-3 h-3 text-[#04AA6D]" />
+              {isAr ? `~${readMinutes} دقيقة قراءة` : `~${readMinutes} min read`}
+            </span>
+            {exampleCount > 0 && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium">
+                <Zap className="w-3 h-3" />
+                {isAr ? `${exampleCount} أمثلة تفاعلية` : `${exampleCount} live examples`}
+              </span>
+            )}
           </div>
           <ContentLangToggle
             value={contentLang}
@@ -539,6 +654,34 @@ export function W3LessonCanvas({
             loading={arLoading}
           />
         </div>
+
+        {/* Quick Section Jump Pills (when lesson has 3+ headings — lets students scan & jump effortlessly!) */}
+        {sectionHeadings.length >= 3 && (
+          <div
+            dir={isAr ? "rtl" : "ltr"}
+            className="flex items-center gap-1.5 flex-wrap pb-1"
+          >
+            <span className="text-[11px] font-semibold text-muted-foreground me-1">
+              {isAr ? "عناصر الدرس:" : "Jump to:"}
+            </span>
+            {sectionHeadings.slice(0, 7).map((sh) => (
+              <button
+                key={sh.idx}
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  document.getElementById(`lesson-sec-${sh.idx}`)?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+                }}
+                className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-secondary/60 hover:bg-[#04AA6D]/15 hover:text-[#04AA6D] text-foreground/80 border border-border/50 transition-colors cursor-pointer max-w-[200px] truncate"
+              >
+                {sh.text}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Conceptual Meaning Overview Banner in Arabic mode */}
         {isAr && arTranslation?.summaryAr && (
