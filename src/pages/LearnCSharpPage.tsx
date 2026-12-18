@@ -50,6 +50,7 @@ import { W3LessonCanvas } from "@/components/csharp/W3LessonCanvas";
 import { W3ExerciseRunner } from "@/components/csharp/W3ExerciseRunner";
 import { ContentLangToggle } from "@/components/csharp/ContentLangToggle";
 import { SlideableRightSidebar } from "@/components/csharp/SlideableRightSidebar";
+import { CodeAiTutorPanel } from "@/components/csharp/CodeAiTutorPanel";
 
 const OOP_COURSE_ID = "b7afc4d8-2a2e-4f10-ba94-2a51a2930526";
 const SIDEBAR_COLLAPSED_KEY = "cic_csharp_sidebar_collapsed_v1";
@@ -1156,6 +1157,15 @@ export default function LearnCSharpPage() {
               )}
         </SlideableRightSidebar>
       )}
+
+      {/* Embedded AI Programming Tutor linked directly to /api/gemini */}
+      <CodeAiTutorPanel
+        language="csharp"
+        lesson={lesson}
+        lessonSummaryAr={lesson ? arLessons?.[lesson.id]?.summaryAr : undefined}
+        currentCode={mode === "playground" ? freeCode : undefined}
+        lastOutput={mode === "playground" ? (freeResult?.ok ? freeResult.output : freeResult?.error) : undefined}
+      />
     </div>
   );
 }

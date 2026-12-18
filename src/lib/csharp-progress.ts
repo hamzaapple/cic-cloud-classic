@@ -22,3 +22,17 @@ export function saveCSharpCompletedIds(ids: string[]): void {
     localStorage.setItem(CSHARP_PROGRESS_STORAGE_KEY, JSON.stringify(Array.from(new Set(ids))));
   } catch {}
 }
+
+export const C_PROGRESS_STORAGE_KEY = "cic_c_completed_lessons_v1";
+export const C_LESSONS_TOTAL = 55;
+
+export function loadCCompletedIds(): string[] {
+  try {
+    const raw = localStorage.getItem(C_PROGRESS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}

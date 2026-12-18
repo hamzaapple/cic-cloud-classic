@@ -362,7 +362,7 @@ export const testAiProvider = async (
     const testPrompt = "أجب بكلمة 'شغال' فقط لتأكيد الاتصال.";
 
     if (providerType === "gemini") {
-      const targetModel = model || "gemini-3.8-flash";
+      const targetModel = model || "gemini-3.5-flash-lite";
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:generateContent?key=${cleanKey}`;
       const res = await fetch(url, {
         method: "POST",
@@ -385,7 +385,7 @@ export const testAiProvider = async (
     }
 
     if (providerType === "groq") {
-      const targetModel = model || "openai/gpt-oss-120b";
+      const targetModel = model || "llama-3.3-70b-versatile";
       const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {
@@ -564,10 +564,10 @@ export const callGeminiApiWithMeta = async ({
     }
   }
 
-  // 3. Build Direct Client-Side Fallback Chain (ALL existing providers & models preserved!)
+  // 3. Build Direct Client-Side Fallback Chain (live-verified fast models prioritized!)
   const groqCandidates: ProviderCandidate[] = [];
   if (config.groqKey) {
-    ["openai/gpt-oss-120b", "allam-2-7b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"].forEach((model) => {
+    ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "qwen/qwen3-32b", "allam-2-7b", "openai/gpt-oss-20b"].forEach((model) => {
       groqCandidates.push({
         name: `Groq_${model}`,
         type: "openai_compatible",
@@ -580,7 +580,7 @@ export const callGeminiApiWithMeta = async ({
 
   const cerebrasCandidates: ProviderCandidate[] = [];
   if (config.cerebrasKey) {
-    ["gpt-oss-120b", "qwen-3.8-27b"].forEach((model) => {
+    ["gpt-oss-120b", "llama-3.3-70b", "qwen-3-32b"].forEach((model) => {
       cerebrasCandidates.push({
         name: `Cerebras_${model}`,
         type: "openai_compatible",
@@ -592,7 +592,7 @@ export const callGeminiApiWithMeta = async ({
   }
 
   const geminiCandidates: ProviderCandidate[] = [];
-  const geminiModels = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-latest"];
+  const geminiModels = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-3.8-flash"];
   geminiModels.forEach((model) => {
     config.geminiKeys.forEach((key, keyIdx) => {
       geminiCandidates.push({
@@ -610,8 +610,8 @@ export const callGeminiApiWithMeta = async ({
     [
       "nvidia/nemotron-3.5-lightning:free",
       "nvidia/nemotron-3.5-super-vl:free",
-      "liquid/lfm-2.5-2.6b:free",
-      "thinkingmachines/inkling:free",
+      "google/gemma-4-26b-a4b-it:free",
+      "z-ai/glm-5.3:free",
     ].forEach((model) => {
       openRouterCandidates.push({
         name: `OpenRouter_${model}`,
@@ -620,7 +620,7 @@ export const callGeminiApiWithMeta = async ({
         apiKey: config.openRouterKey,
         model,
         extraHeaders: {
-          "HTTP-Referer": "https://cic-cloud.vercel.app",
+          "HTTP-Referer": "https://cic-cloud.com",
           "X-Title": "CIC Cloud AI Tutor",
         },
       });

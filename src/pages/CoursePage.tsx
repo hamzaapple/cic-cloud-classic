@@ -10,7 +10,12 @@ import MaterialCard from "@/components/MaterialCard";
 import { BulkOfflineDownloadButton } from "@/components/BulkOfflineDownloadButton";
 import { DhikrTopPill } from "@/components/DhikrBanner";
 import { ArrowRight, ArrowLeft, ChevronLeft, ChevronRight, FolderDown, Share2, Code2, Sparkles, Terminal, Trophy } from "lucide-react";
-import { loadCSharpCompletedIds, CSHARP_W3_LESSONS_TOTAL } from "@/lib/csharp-progress";
+import {
+  loadCSharpCompletedIds,
+  CSHARP_W3_LESSONS_TOTAL,
+  loadCCompletedIds,
+  C_LESSONS_TOTAL,
+} from "@/lib/csharp-progress";
 import { toast } from "sonner";
 import { playBackSfx, playClickSfx } from "@/hooks/use-sfx";
 import { slugify, findCourseBySlug } from "@/lib/utils";
@@ -370,6 +375,81 @@ const CoursePage = () => {
             />
           </div>
         </motion.div>
+
+        {/* Interactive "Learn C with CIC!" Academy Card inside Year 1 Intro to Computer Science (CS 101 — both CS & AI/Cyber) */}
+        {(course.id === "b9ad6dd1-3971-4248-aef2-be9b29d911e8" ||
+          course.id === "d15f3518-4283-405f-8291-b50839e513b4" ||
+          /intro\s+to\s+computer|cs\s*101|مقدمة\s+في\s+(علوم\s+)?الحاسب/i.test(`${course.name} ${course.code}`)) && (() => {
+          const doneCount = loadCCompletedIds().length;
+          const totalCount = C_LESSONS_TOTAL;
+          const pct = Math.min(100, Math.round((doneCount / totalCount) * 100));
+          return (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-8 rounded-2xl p-5 sm:p-6 border border-blue-500/30 bg-gradient-to-l from-blue-500/12 via-emerald-500/[0.06] to-primary/[0.08] shadow-md backdrop-blur-sm relative overflow-hidden"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600 text-white">
+                      <Sparkles className="w-3 h-3" />
+                      {lang === "ar" ? "أكاديمية لغة C التفاعلية — سنة أولى" : "Interactive C Academy — Year 1"}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <Terminal className="w-3 h-3" />
+                      {lang === "ar" ? `${totalCount} درس + محرر C مباشر + AI` : `${totalCount} Lessons + Live C Editor + AI`}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                      <Trophy className="w-3 h-3" />
+                      {lang === "ar" ? "165 تمرين + اختبار 20 سؤال" : "165 Exercises + 20-Q Exam"}
+                    </span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-display font-extrabold text-foreground flex items-center gap-2.5">
+                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 text-white flex items-center justify-center shadow shrink-0">
+                      <Code2 className="w-5 h-5" />
+                    </span>
+                    {lang === "ar" ? "تعلّم لغة C مع CIC!" : "Learn C Programming with CIC!"}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
+                    {lang === "ar"
+                      ? "منهج لغة C الكامل المطابق لسكاشن Intro to Computer Science (من سكشن 5 لحد 11): 55 درساً باللغتين الإنجليزية والعربية بالمعنى، محرر C مباشر يدعم printf و scanf، تطبيقات سكشن 10 و 11 العملية، ومساعد AI مدمج لأي سؤال."
+                      : "Complete interactive C curriculum aligned with Intro to CS Labs (Sections 5–11): 55 bilingual lessons (English default + conceptual Arabic), live in-browser C playground with scanf/printf, 165 exercises, and an embedded AI tutor."}
+                  </p>
+                  {doneCount > 0 && (
+                    <div className="pt-1 max-w-xs space-y-1">
+                      <div className="flex justify-between text-[11px] font-semibold text-blue-700 dark:text-blue-400">
+                        <span>{lang === "ar" ? "تقدمك الحالي" : "Your Progress"}</span>
+                        <span>{doneCount} / {totalCount} ({pct}%)</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-background/80 overflow-hidden">
+                        <div className="h-full bg-blue-600 rounded-full" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClickSfx();
+                      navigate("/learn/c");
+                    }}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 text-white font-bold text-sm shadow-lg shadow-blue-600/20 transition-all hover:scale-[1.02] cursor-pointer"
+                  >
+                    <Code2 className="w-4 h-4" />
+                    <span>
+                      {doneCount > 0
+                        ? (lang === "ar" ? "أكمل تعلّم C الآن" : "Continue Learning C")
+                        : (lang === "ar" ? "ابدأ تعلّم لغة C الآن" : "Start Learning C")}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          );
+        })()}
 
         {/* Interactive "Learn C# with CIC!" Academy Card inside Object-Oriented Programming (CS 210) */}
         {(course.id === "b7afc4d8-2a2e-4f10-ba94-2a51a2930526" ||

@@ -30,6 +30,7 @@ const BachelorTechPage = lazy(() => import("./pages/BachelorTechPage"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const SchedulePage = lazy(() => import("./pages/SchedulePage"));
 const LearnCSharpPage = lazy(() => import("./pages/LearnCSharpPage"));
+const LearnCPage = lazy(() => import("./pages/LearnCPage"));
 
 const PageSkeleton = () => (
   <div className="min-h-screen pt-24 pb-16 px-4">
@@ -70,6 +71,8 @@ const AppRoutes = () => {
         <Route path="/year/:yearId/courses" element={<YearCoursesPage />} />
         <Route path="/learn/csharp" element={<LearnCSharpPage />} />
         <Route path="/learn/csharp/:lessonId" element={<LearnCSharpPage />} />
+        <Route path="/learn/c" element={<LearnCPage />} />
+        <Route path="/learn/c/:lessonId" element={<LearnCPage />} />
         <Route path="/course/:id" element={<CoursePage />} />
         <Route path="/:yearId/:semesterId/:courseSlug" element={<CoursePage />} />
         <Route path="/:yearId/:semesterId/:courseSlug/:categorySlug" element={<CoursePage />} />

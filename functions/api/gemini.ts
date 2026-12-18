@@ -217,10 +217,10 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     // 3. Build Candidates Chain (ALL existing providers & models preserved!)
     const candidates: ProviderCandidate[] = [];
 
-    // A. Groq Candidates (Flagship 120B model prioritized)
+    // A. Groq Candidates (Verified active models prioritized)
     const groqCandidates: ProviderCandidate[] = [];
     if (groqKey) {
-      ['openai/gpt-oss-120b', 'allam-2-7b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'].forEach((model) => {
+      ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'qwen/qwen3-32b', 'allam-2-7b', 'openai/gpt-oss-20b'].forEach((model) => {
         groqCandidates.push({
           name: `Groq_${model}`,
           type: 'openai_compatible',
@@ -231,10 +231,10 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       });
     }
 
-    // B. Cerebras Candidates (Ultra-fast 120B & 27B models prioritized)
+    // B. Cerebras Candidates
     const cerebrasCandidates: ProviderCandidate[] = [];
     if (cerebrasKey) {
-      ['gpt-oss-120b', 'qwen-3.8-27b'].forEach((model) => {
+      ['gpt-oss-120b', 'llama-3.3-70b', 'qwen-3-32b'].forEach((model) => {
         cerebrasCandidates.push({
           name: `Cerebras_${model}`,
           type: 'openai_compatible',
@@ -245,9 +245,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       });
     }
 
-    // C. Gemini Key Rotation (interleaved by model across all healthy projects!)
+    // C. Gemini Key Rotation (live-verified healthy fast models FIRST — eliminates 429 & 10s+ hangs!)
     const geminiCandidates: ProviderCandidate[] = [];
-    const geminiModels = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
+    const geminiModels = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-3.8-flash'];
     geminiModels.forEach((model) => {
       allGeminiKeys.forEach((key, keyIdx) => {
         geminiCandidates.push({
@@ -260,14 +260,14 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       });
     });
 
-    // D. OpenRouter Free Models
+    // D. OpenRouter Free Models (verified against live OpenRouter /models catalog)
     const openRouterCandidates: ProviderCandidate[] = [];
     if (openRouterKey) {
       [
         'nvidia/nemotron-3.5-lightning:free',
         'nvidia/nemotron-3.5-super-vl:free',
-        'liquid/lfm-2.5-2.6b:free',
-        'thinkingmachines/inkling:free',
+        'google/gemma-4-26b-a4b-it:free',
+        'z-ai/glm-5.3:free',
       ].forEach((model) => {
         openRouterCandidates.push({
           name: `OpenRouter_${model}`,
@@ -276,7 +276,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           apiKey: openRouterKey,
           model,
           extraHeaders: {
-            'HTTP-Referer': 'https://cic-cloud.pages.dev',
+            'HTTP-Referer': 'https://cic-cloud.com',
             'X-Title': 'CIC Cloud AI',
           },
         });
@@ -382,10 +382,21 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     openAiContextParts.push(prompt);
     openAiMessages.push({ role: 'user', content: openAiContextParts.join('\n\n---\n\n') });
 
-    // 5. Fallback Loop (fast-skips dead 401/402 keys immediately!)
+    // 5. Fallback Loop (fast-skips dead 401/402 keys and enforces per-candidate timeout so stalled models fail over fast!)
     let lastError = '';
     let exhaustedCount = 0;
     const deadKeys = new Set<string>();
+    const perCandidateTimeoutMs = pdfInlineData ? 45000 : 18000;
+
+    const fetchWithTimeout = async (url: string, init: RequestInit): Promise<Response> => {
+      const controller = new AbortController();
+      const tid = setTimeout(() => controller.abort(), perCandidateTimeoutMs);
+      try {
+        return await fetch(url, { ...init, signal: controller.signal });
+      } finally {
+        clearTimeout(tid);
+      }
+    };
 
     for (const candidate of candidates) {
       if (deadKeys.has(candidate.apiKey)) continue;
@@ -409,14 +420,14 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
             };
           };
 
-          let response = await fetch(candidate.url, {
+          let response = await fetchWithTimeout(candidate.url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(buildGeminiBody(true)),
           });
 
           if (response.status === 400 && jsonMode && responseSchema) {
-            response = await fetch(candidate.url, {
+            response = await fetchWithTimeout(candidate.url, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(buildGeminiBody(false)),
@@ -469,14 +480,14 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
             return payload;
           };
 
-          let response = await fetch(candidate.url, {
+          let response = await fetchWithTimeout(candidate.url, {
             method: 'POST',
             headers,
             body: JSON.stringify(buildOpenAiBody(Boolean(jsonMode))),
           });
 
           if (response.status === 400 && jsonMode) {
-            response = await fetch(candidate.url, {
+            response = await fetchWithTimeout(candidate.url, {
               method: 'POST',
               headers,
               body: JSON.stringify(buildOpenAiBody(false)),

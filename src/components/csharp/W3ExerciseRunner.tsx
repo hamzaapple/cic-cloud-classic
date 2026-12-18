@@ -54,9 +54,11 @@ interface W3ExerciseRunnerProps {
   /** Pre-generated meaning-based Arabic translations for exercises */
   arExercises?: ArabicExercisesMap | null;
   arLoading?: boolean;
-  /** Desktop right-sidebar collapsed state (shared with LearnCSharpPage) */
+  /** Desktop right-sidebar collapsed state (shared with Learn page) */
   sidebarCollapsed?: boolean;
   onSidebarCollapsedChange?: (collapsed: boolean) => void;
+  /** Display label for the language ("C#" default, "C" for CS 101) */
+  languageLabel?: string;
 }
 
 const HAS_INLINE_HTML_RE = /<\/?(?:code|strong|em|b|i|br|span)\b/i;
@@ -76,6 +78,7 @@ export function W3ExerciseRunner({
   arLoading = false,
   sidebarCollapsed = false,
   onSidebarCollapsedChange,
+  languageLabel = "C#",
 }: W3ExerciseRunnerProps) {
   const isAr = contentLang === "ar";
   const [localCollapsed, setLocalCollapsed] = useState(false);
@@ -439,7 +442,7 @@ export function W3ExerciseRunner({
           })}
         </div>
         <p className="text-[11px] text-muted-foreground">
-          💡 اكتب الجزء الناقص بدقة (لغة C# حساسة لحالة الأحرف Capital / Small) ثم اضغط Enter أو «تحقق من الإجابة».
+          💡 اكتب الجزء الناقص بدقة (لغة {languageLabel} حساسة لحالة الأحرف Capital / Small) ثم اضغط Enter أو «تحقق من الإجابة».
         </p>
       </div>
     );
@@ -527,7 +530,7 @@ export function W3ExerciseRunner({
         <div className="flex items-center justify-between">
           <span className="font-bold text-xs flex items-center gap-1.5 text-foreground">
             <ListChecks className="w-4 h-4 text-emerald-500" />
-            بنك تمارين C# ({allTopics.length} موضوع)
+            بنك تمارين {languageLabel} ({allTopics.length} موضوع)
           </span>
           <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
             {completedKeys.length} / {totalExercisesCount}
@@ -624,7 +627,7 @@ export function W3ExerciseRunner({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-bold text-sm sm:text-base">
-                  Exercise: C# {topic.titleEn}
+                  Exercise: {languageLabel} {topic.titleEn}
                 </h3>
                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/20 font-medium">
                   {topic.titleAr}
@@ -877,7 +880,7 @@ export function W3ExerciseRunner({
   // Full Arena Mode with slideable right 85-topic sidebar
   return (
     <SlideableRightSidebar
-      title={`تمارين C# (${allTopics.length})`}
+      title={`تمارين ${languageLabel} (${allTopics.length})`}
       icon={<ListChecks className="w-4 h-4 text-[#04AA6D] shrink-0" />}
       desktopCollapsed={desktopCollapsed}
       onDesktopCollapsedChange={setDesktopCollapsed}
