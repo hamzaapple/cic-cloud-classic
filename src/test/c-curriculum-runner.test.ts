@@ -46,10 +46,14 @@ describe("Year 1 CS 101 C Curriculum Datasets & In-Browser C Runner", () => {
     expect(totalArQ).toBe(165);
   });
 
-  it("contains zero visible W3Schools / W3 branding across all 5 C JSON files", () => {
+  it("contains zero visible W3Schools / W3 branding or leaked HTML comments across all 5 C JSON files", () => {
     for (const f of ["c-lessons.json", "c-exercises.json", "c-demos.json", "c-lessons-ar.json", "c-exercises-ar.json"]) {
-      const visible = fs.readFileSync(path.join(cDir, f), "utf8").replace(/<[^>]+>/g, " ");
+      const raw = fs.readFileSync(path.join(cDir, f), "utf8");
+      const visible = raw.replace(/<[^>]+>/g, " ");
       expect(visible, `Found W3 branding in ${f}`).not.toMatch(/w3schools|\bw3\b/i);
+      expect(raw, `Found leaked HTML comment artifact in ${f}`).not.toMatch(
+        /Share Link Copied|cert-section|SSI directive|ASP 0238|tool-hero-share/i
+      );
     }
   });
 
