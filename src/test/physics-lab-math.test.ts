@@ -12,7 +12,13 @@ import {
   analyzeMeterBridgeExperiment,
   analyzeGalvanometerExperiment,
   analyzeOhmsLawExperiment,
+  type PhysicsExperimentId,
 } from "../data/physics-lab-data";
+import {
+  CIRCUIT_PALETTE,
+  validateExperimentCircuit,
+  getModelCircuitPreset,
+} from "../lib/physics-circuit-validator";
 
 describe("Year 1 Physics Practical (BS 121) Data & Bilingual Integrity", () => {
   it("contains all 4 official experiments with complete bilingual content and PhET URLs", () => {
@@ -119,5 +125,95 @@ describe("BS 121 Analytical Physics Math & Regression Engine", () => {
     const sample = analyzeOhmsLawExperiment(SAMPLE_OHMS_LAW_ROWS);
     expect(sample.resistanceOhm).toBeGreaterThan(53);
     expect(sample.resistanceOhm).toBeLessThan(58);
+  });
+});
+
+describe("BS 121 Interactive Circuit Netlist Validator & Model Presets", () => {
+  const allExpIds: PhysicsExperimentId[] = [
+    "voltmeter-rv",
+    "meter-bridge",
+    "galvanometer-sensitivity",
+    "ohms-law",
+  ];
+
+  it("validates all 4 canonical model circuit presets to 100% valid", () => {
+    for (const id of allExpIds) {
+      const preset = getModelCircuitPreset(id);
+      const res = validateExperimentCircuit(id, preset.components, preset.wires);
+      expect(res.valid, `Preset for ${id} should be valid: ${res.hintEn}`).toBe(true);
+      expect(res.score).toBe(100);
+      expect(res.checks.every((c) => c.ok)).toBe(true);
+    }
+  });
+
+  it("rejects empty workbenches with valid=false and score=0", () => {
+    for (const id of allExpIds) {
+      const res = validateExperimentCircuit(id, [], []);
+      expect(res.valid).toBe(false);
+      expect(res.score).toBe(0);
+    }
+  });
+
+  it("detects Ohm's Law Ammeter-in-parallel short circuit mistake with explicit Arabic warning", () => {
+    const res = validateExperimentCircuit(
+      "ohms-law",
+      [
+        { id: "e", type: "dc_source", x: 200, y: 60 },
+        { id: "r", type: "resistor", x: 160, y: 200 },
+        { id: "rh", type: "rheostat", x: 340, y: 200 },
+        { id: "a", type: "ammeter", x: 160, y: 300 },
+        { id: "v", type: "voltmeter", x: 160, y: 350 },
+      ],
+      [
+        { id: "w1", fromCompId: "e", fromPin: "L", toCompId: "r", toPin: "L" },
+        { id: "w2", fromCompId: "r", fromPin: "R", toCompId: "rh", toPin: "L" },
+        { id: "w3", fromCompId: "rh", fromPin: "R", toCompId: "e", toPin: "R" },
+        // Ammeter wrongly wired in parallel across R!
+        { id: "w4", fromCompId: "a", fromPin: "L", toCompId: "r", toPin: "L" },
+        { id: "w5", fromCompId: "a", fromPin: "R", toCompId: "r", toPin: "R" },
+        // Voltmeter properly in parallel across R
+        { id: "w6", fromCompId: "v", fromPin: "L", toCompId: "r", toPin: "L" },
+        { id: "w7", fromCompId: "v", fromPin: "R", toCompId: "r", toPin: "R" },
+      ]
+    );
+    expect(res.valid).toBe(false);
+    expect(res.hintAr).toContain("التوازي");
+  });
+
+  it("accepts Ohm's Law Rheostat wired via wiper (L-W or R-W) in series", () => {
+    const preset = getModelCircuitPreset("ohms-law");
+    // Swap w3 from rheo:R -> rheo:W (student wired L and W)
+    const lwWires = preset.wires.map((w) =>
+      w.id === "w3" ? { ...w, toPin: "W" as const } : w
+    );
+    expect(validateExperimentCircuit("ohms-law", preset.components, lwWires).valid).toBe(true);
+
+    // Swap w4 from rheo:L -> rheo:W (student wired R and W)
+    const rwWires = preset.wires.map((w) =>
+      w.id === "w4" ? { ...w, fromPin: "W" as const } : w
+    );
+    expect(validateExperimentCircuit("ohms-law", preset.components, rwWires).valid).toBe(true);
+  });
+
+  it("fails Meter Bridge when Galvanometer-to-Jockey wire is missing", () => {
+    const preset = getModelCircuitPreset("meter-bridge");
+    const broken = preset.wires.filter((w) => w.id !== "w5");
+    const res = validateExperimentCircuit("meter-bridge", preset.components, broken);
+    expect(res.valid).toBe(false);
+    expect(res.score).toBeLessThan(100);
+  });
+
+  it("contains zero forbidden branding or 'شفوي' strings in palette and validation outputs", () => {
+    const allResults = allExpIds.flatMap((id) => {
+      const p = getModelCircuitPreset(id);
+      return [
+        validateExperimentCircuit(id, p.components, p.wires),
+        validateExperimentCircuit(id, [], []),
+      ];
+    });
+    const raw = JSON.stringify({ CIRCUIT_PALETTE, allResults });
+    expect(raw).not.toContain("أكاديمية");
+    expect(raw).not.toContain("شفوي");
+    expect(raw).not.toMatch(/w3schools/i);
   });
 });

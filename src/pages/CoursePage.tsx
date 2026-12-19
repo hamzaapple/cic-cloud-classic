@@ -642,8 +642,8 @@ const CoursePage = () => {
                   </h2>
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
                     {lang === "ar"
-                      ? "كل تجارب عملي الفيزياء الأربع (المقاومة الداخلية للفولتميتر، القنطرة المترية، حساسية الجلفانوميتر، وقانون أوم) مع محاكيات تفاعلية حية بالجدول والرسم البياني، محاكي ورقة الامتحان (أكمل الرسمة + الجدول + النواتج)، ورقة ليلة الامتحان، حاسبة قراءاتك، وأسئلة على التجارب + مساعد AI."
-                      : "All 4 Physics practical experiments (Voltmeter Rv, Meter Bridge, Galvanometer Sensitivity, Ohm's Law) with interactive bench simulators, Practical Exam Sheet trainer (complete the circuit, table & results), exam cheat sheet, graph calculator, 20 experiment questions, and AI tutor."}
+                      ? "كل تجارب عملي الفيزياء الأربع (المقاومة الداخلية للفولتميتر، القنطرة المترية، حساسية الجلفانوميتر، وقانون أوم) مع محاكيات تفاعلية حية بالجدول والرسم البياني، ورشة تركيب ورسم الدوائر بنفسك بالأسلاك والقلم، محاكي ورقة الامتحان (أكمل الرسمة + الجدول + النواتج)، ورقة ليلة الامتحان، حاسبة قراءاتك، وأسئلة على التجارب + مساعد AI."
+                      : "All 4 Physics practical experiments (Voltmeter Rv, Meter Bridge, Galvanometer Sensitivity, Ohm's Law) with interactive bench simulators, Hands-On Circuit Builder & Exam Sketch Pad, Practical Exam Sheet trainer (complete the circuit, table & results), exam cheat sheet, graph calculator, 20 experiment questions, and AI tutor."}
                   </p>
                   {doneCount > 0 && (
                     <div className="pt-1 max-w-xs space-y-1">

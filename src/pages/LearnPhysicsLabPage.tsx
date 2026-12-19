@@ -27,6 +27,7 @@ import {
   Wrench,
   LineChart,
   Sigma,
+  Cable,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -35,6 +36,7 @@ import {
   PHYSICS_EXPERIMENTS,
   PHYSICS_LAB_QUIZ,
   type PhysicsExperiment,
+  type PhysicsExperimentId,
 } from "@/data/physics-lab-data";
 import {
   loadCSharpContentLang,
@@ -52,11 +54,12 @@ import { PhysicsVirtualLab } from "@/components/physics/PhysicsVirtualLab";
 import { PhysicsCircuitDiagram } from "@/components/physics/PhysicsCircuitDiagram";
 import { PhysicsCustomCalculator } from "@/components/physics/PhysicsCustomCalculator";
 import { PhysicsExamPaperTrainer } from "@/components/physics/PhysicsExamPaperTrainer";
+import { PhysicsCircuitBuilder } from "@/components/physics/PhysicsCircuitBuilder";
 
 const PHYSICS_COURSE_ID = "44fef7f7-f0a1-49af-b861-2407d3c9a6bd";
 const SIDEBAR_COLLAPSED_KEY = "cic_physics_lab_sidebar_collapsed_v1";
 
-type PageMode = "experiment" | "exampaper" | "cheatsheet" | "calculator" | "quiz";
+type PageMode = "experiment" | "builder" | "exampaper" | "cheatsheet" | "calculator" | "quiz";
 
 function buildExperimentAiContext(exp: PhysicsExperiment): string {
   const eqs = exp.keyEquations.map((e) => `- ${e.labelEn}: ${e.formula} [${e.unit}]`).join("\n");
@@ -92,6 +95,7 @@ export default function LearnPhysicsLabPage() {
 
   const [completedIds, setCompletedIds] = useState<string[]>(() => loadPhysicsLabCompletedIds());
   const [openVivaIdx, setOpenVivaIdx] = useState<number | null>(0);
+  const [builderExpId, setBuilderExpId] = useState<PhysicsExperimentId>("voltmeter-rv");
 
   // Quiz state
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
@@ -145,6 +149,14 @@ export default function LearnPhysicsLabPage() {
     setMode("experiment");
     setSidebarOpen(false);
     navigate(`/learn/physics-lab/${id}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const openBuilderFor = (id: PhysicsExperimentId) => {
+    playClickSfx();
+    setBuilderExpId(id);
+    setMode("builder");
+    setSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -258,6 +270,18 @@ export default function LearnPhysicsLabPage() {
           </div>
           <button
             type="button"
+            onClick={() => openBuilderFor(experiment.id)}
+            className={`w-full text-start px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+              mode === "builder"
+                ? "bg-[#04AA6D] text-white"
+                : "bg-cyan-500/12 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300"
+            }`}
+          >
+            <Cable className="w-4 h-4 shrink-0" />
+            <span>ارسم وركّب الدائرة بنفسك</span>
+          </button>
+          <button
+            type="button"
             onClick={() => {
               playClickSfx();
               setMode("exampaper");
@@ -356,7 +380,7 @@ export default function LearnPhysicsLabPage() {
               معمل عملي الفيزياء مع CIC! (BS 121)
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              التجارب الأربع كاملة مع محاكيات تفاعلية حية بالجدول والرسم البياني + محاكي ورقة امتحان العملي (أكمل الرسمة والجدول والنواتج) + ملخص ليلة الامتحان + حاسبة قراءاتك + 20 سؤال على التجارب ومساعد AI
+              التجارب الأربع كاملة مع محاكيات تفاعلية حية بالجدول والرسم البياني + ورشة تركيب ورسم الدوائر بنفسك بالأسلاك والقلم + محاكي ورقة امتحان العملي (أكمل الرسمة والجدول والنواتج) + ملخص ليلة الامتحان + حاسبة قراءاتك + 20 سؤال على التجارب ومساعد AI
             </p>
           </div>
 
@@ -401,6 +425,18 @@ export default function LearnPhysicsLabPage() {
               >
                 <BookOpen className="w-3.5 h-3.5" />
                 التجارب والمحاكي (4)
+              </button>
+              <button
+                type="button"
+                onClick={() => openBuilderFor(experiment.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  mode === "builder"
+                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Cable className="w-3.5 h-3.5" />
+                ارسم وركّب الدائرة
               </button>
               <button
                 type="button"
@@ -597,13 +633,24 @@ export default function LearnPhysicsLabPage() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-6 space-y-2">
+                <div className="lg:col-span-6 space-y-2.5">
                   <div className="text-xs font-bold text-muted-foreground">
                     {isAr
                       ? "رسم الدائرة المطلوب في ورقة الامتحان — الشكل (1):"
                       : "Official Exam Circuit Diagram — Figure (1):"}
                   </div>
                   <PhysicsCircuitDiagram experimentId={experiment.id} isAr={isAr} />
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => openBuilderFor(experiment.id)}
+                    className="w-full gap-2 bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white text-xs font-bold shadow-sm"
+                  >
+                    <Cable className="w-4 h-4" />
+                    {isAr
+                      ? "جرّب تركّب أو ترسم الدائرة دي بنفسك الآن (بالأسلاك والقلم)"
+                      : "Try Wiring or Sketching This Circuit Yourself Now"}
+                  </Button>
                 </div>
               </div>
 
@@ -846,6 +893,11 @@ export default function LearnPhysicsLabPage() {
           </div>
         )}
 
+        {/* ==================== BUILD & SKETCH CIRCUIT YOURSELF MODE ==================== */}
+        {mode === "builder" && (
+          <PhysicsCircuitBuilder isAr={isAr} initialExpId={builderExpId} />
+        )}
+
         {/* ==================== INTERACTIVE EXAM PAPER SIMULATOR MODE ==================== */}
         {mode === "exampaper" && <PhysicsExamPaperTrainer isAr={isAr} />}
 
@@ -941,13 +993,22 @@ export default function LearnPhysicsLabPage() {
                       <span className="text-xs font-bold text-foreground">
                         {exp.number}. {exp.shortTitleAr}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => goToExperiment(exp.id)}
-                        className="text-[11px] font-bold text-[#04AA6D] hover:underline cursor-pointer"
-                      >
-                        افتح المحاكي ←
-                      </button>
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => openBuilderFor(exp.id)}
+                          className="text-[11px] font-bold text-cyan-600 dark:text-cyan-400 hover:underline cursor-pointer"
+                        >
+                          ركّبها بنفسك
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => goToExperiment(exp.id)}
+                          className="text-[11px] font-bold text-[#04AA6D] hover:underline cursor-pointer"
+                        >
+                          افتح المحاكي ←
+                        </button>
+                      </div>
                     </div>
                     <PhysicsCircuitDiagram experimentId={exp.id} isAr={isAr} />
                   </div>
