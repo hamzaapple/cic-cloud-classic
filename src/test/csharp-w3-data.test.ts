@@ -4,6 +4,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { runCSharpCode } from "../lib/csharp-runner";
 import {
+  CS210_SYLLABUS_MAP,
+  CS210_SYLLABUS_LESSON_IDS,
+  isLessonInCs210Syllabus,
+  getCs210LessonMeta,
+} from "../data/csharp-cs210-syllabus";
+import {
   loadCSharpContentLang,
   type W3Lesson,
   type W3ExerciseTopic,
@@ -108,5 +114,30 @@ describe("CIC Cloud Interactive C# & OOP Curriculum Datasets", () => {
     expect(r2.output.trim()).toBe("True");
     expect(r3.ok).toBe(true);
     expect(r3.output.trim()).toBe("False");
+  });
+
+  it("maps CS 2103 syllabus lessons and intra-lesson extraFromBlockIndex boundaries accurately", () => {
+    const lessonById = new Map(lessons.map((l) => [l.id, l]));
+    expect(CS210_SYLLABUS_LESSON_IDS.length).toBe(65);
+
+    for (const id of CS210_SYLLABUS_LESSON_IDS) {
+      const l = lessonById.get(id);
+      expect(l, `CS 210 syllabus lesson ID '${id}' not found in w3-lessons.json`).toBeDefined();
+      const meta = CS210_SYLLABUS_MAP[id];
+      if (meta.extraFromBlockIndex !== undefined) {
+        expect(meta.extraFromBlockIndex, `extraFromBlockIndex for ${id}`).toBeGreaterThan(0);
+        expect(meta.extraFromBlockIndex, `extraFromBlockIndex for ${id}`).toBeLessThan(l!.blocks.length);
+      }
+    }
+
+    for (const id of ["oop", "classes", "constructors", "access-modifiers", "properties", "inheritance", "polymorphism", "abstract", "interface", "interface-multi", "exceptions", "files"]) {
+      expect(isLessonInCs210Syllabus(id), `${id} must be in CS 210 syllabus`).toBe(true);
+    }
+
+    for (const id of ["var", "stringbuilder", "enums", "structs", "list", "dictionary", "generics", "lambda", "linq", "howtos"]) {
+      const l = lessonById.get(id)!;
+      expect(isLessonInCs210Syllabus(id), `${id} must be outside CS 210 syllabus`).toBe(false);
+      expect(getCs210LessonMeta(l).extraReasonAr).toBeTruthy();
+    }
   });
 });
