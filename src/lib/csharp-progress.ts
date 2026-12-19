@@ -36,3 +36,17 @@ export function loadCCompletedIds(): string[] {
     return [];
   }
 }
+
+export const ASM_PROGRESS_STORAGE_KEY = "cic_asm_completed_lessons_v1";
+export const ASM_LESSONS_TOTAL = 24;
+
+export function loadAsmCompletedIds(): string[] {
+  try {
+    const raw = localStorage.getItem(ASM_PROGRESS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}

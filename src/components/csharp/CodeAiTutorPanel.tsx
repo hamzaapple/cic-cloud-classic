@@ -12,8 +12,8 @@ interface ChatMsg {
 }
 
 interface CodeAiTutorPanelProps {
-  /** Programming language context ("c" for Year 1 CS 101, "csharp" for Year 2 CS 210) */
-  language: "c" | "csharp";
+  /** Programming language context ("c" for Year 1 CS 101, "csharp" for Year 2 CS 210, "assembly" for Year 2 CS 220) */
+  language: "c" | "csharp" | "assembly";
   /** Current active lesson (gives the AI exact context!) */
   lesson?: W3Lesson | null;
   /** Optional Arabic conceptual summary for richer context */
@@ -106,7 +106,7 @@ function renderTutorText(text: string) {
 }
 
 /**
- * Embedded AI Programming Tutor Drawer for C (Year 1 CS 101) & C# (Year 2 CS 210).
+ * Embedded AI Programming Tutor Drawer for C (Year 1 CS 101), C# (Year 2 CS 210), & 8086 Assembly (Year 2 CS 220).
  * Uses the platform's multi-provider /api/gemini backend with full lesson & code awareness.
  */
 export function CodeAiTutorPanel({
@@ -122,7 +122,12 @@ export function CodeAiTutorPanel({
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  const langLabel = language === "c" ? "لغة C (CS 101)" : "لغة C# و OOP (CS 210)";
+  const langLabel =
+    language === "assembly"
+      ? "تنظيم الحاسب ولغة التجميع 8086 (CS 220)"
+      : language === "c"
+        ? "لغة C (CS 101)"
+        : "لغة C# و OOP (CS 210)";
 
   // Reset conversation subtly only when user clicks clear; keep scroll pinned to latest message
   useEffect(() => {
@@ -142,18 +147,25 @@ export function CodeAiTutorPanel({
   }, [open]);
 
   const quickPrompts =
-    language === "c"
+    language === "assembly"
       ? [
-          "اشرحلي الدرس ده بأسلوب مبسّط وأمثلة سهلة",
-          "إيه أكتر أخطاء بيغلط فيها الطلبة في الدرس ده في الامتحان؟",
-          "اديني سؤال تدريب عملي على الدرس ده مع الحل خطوة بخطوة",
-          "ايه الفرق بين المفاهيم اللي في الدرس ده بمثال C واضح؟",
+          "اشرحلي الدرس ده والـ Registers / Flags ببساطة",
+          "تتبّع قيم AX و BX و CX والأعلام خطوة بخطوة في أمثلة الدرس",
+          "اديني سؤال امتحان على نفس مستوى سكاشن CS 220 مع الحل",
+          "إيه أشهر الأخطاء اللي الطلبة بيقعوا فيها في الموضوع ده؟",
         ]
-      : [
-          "اشرحلي الدرس ده بأمثلة أبسط",
-          "إيه أشهر أسئلة امتحان CS 210 على الموضوع ده؟",
-          "اديني تحدي كود C# صغير على الدرس ده",
-        ];
+      : language === "c"
+        ? [
+            "اشرحلي الدرس ده بأسلوب مبسّط وأمثلة سهلة",
+            "إيه أكتر أخطاء بيغلط فيها الطلبة في الدرس ده في الامتحان؟",
+            "اديني سؤال تدريب عملي على الدرس ده مع الحل خطوة بخطوة",
+            "ايه الفرق بين المفاهيم اللي في الدرس ده بمثال C واضح؟",
+          ]
+        : [
+            "اشرحلي الدرس ده بأمثلة أبسط",
+            "إيه أشهر أسئلة امتحان CS 210 على الموضوع ده؟",
+            "اديني تحدي كود C# صغير على الدرس ده",
+          ];
 
   const handleSend = async (customPrompt?: string) => {
     const q = (customPrompt ?? input).trim();

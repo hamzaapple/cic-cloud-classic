@@ -1,0 +1,2246 @@
+[
+  {
+    "id": "coa-intro",
+    "slug": "asm_coa_intro",
+    "label": "Architecture vs Organization",
+    "titleEn": "Computer Architecture vs Organization",
+    "titleAr": "معمارية الحاسب وتنظيمه (Sec 1)",
+    "group": "COA Basics (Sec 1–2)",
+    "groupAr": "تنظيم الحاسب والمعالج (سكشن 1–2)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "coa_basics",
+    "demoIds": [],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Computer Architecture vs Computer Organization"
+      },
+      {
+        "type": "p",
+        "html": "<strong>Computer Architecture</strong> refers to those attributes of a system visible to a programmer that have a direct impact on the logical execution of a program (such as the <code>Instruction Set</code>, I/O mechanisms, memory addressing techniques, and number of bits per data type)."
+      },
+      {
+        "type": "p",
+        "html": "<strong>Computer Organization</strong> refers to the operational units and their interconnections that realize the architectural specifications — not directly visible to the programmer (such as control signals <code>+,-,/,*</code>, hardware interfaces with peripherals, and memory technology)."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Aspect",
+          "Computer Architecture",
+          "Computer Organization"
+        ],
+        "rows": [
+          [
+            {
+              "text": "Core Question",
+              "html": "Core Question"
+            },
+            {
+              "text": "What the program should do",
+              "html": "What the program should do"
+            },
+            {
+              "text": "How the program will be implemented",
+              "html": "How the program will be implemented"
+            }
+          ],
+          [
+            {
+              "text": "Role",
+              "html": "Role"
+            },
+            {
+              "text": "Interface between Hardware & Software",
+              "html": "Interface between Hardware & Software"
+            },
+            {
+              "text": "Hardware Components & Connections",
+              "html": "Hardware Components & Connections"
+            }
+          ],
+          [
+            {
+              "text": "Design Order",
+              "html": "Design Order"
+            },
+            {
+              "text": "Considered FIRST when designing a system",
+              "html": "Considered FIRST when designing a system"
+            },
+            {
+              "text": "Built on the basis of Architecture",
+              "html": "Built on the basis of Architecture"
+            }
+          ],
+          [
+            {
+              "text": "Example",
+              "html": "Example"
+            },
+            {
+              "text": "Does the CPU have a multiply instruction?",
+              "html": "Does the CPU have a multiply instruction?"
+            },
+            {
+              "text": "How is multiply implemented in hardware?",
+              "html": "How is multiply implemented in hardware?"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "CPU, Microprocessor & Functional Units"
+      },
+      {
+        "type": "p",
+        "html": "A <strong>Microprocessor</strong> is a single Integrated Circuit (IC) containing the complete CPU (the brain of the computer, e.g. Intel Core i7/i9, AMD Ryzen, Apple M1/M2, ARM)."
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong>ALU (Arithmetic Logic Unit):</strong> Performs arithmetic (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>) and logical (<code>AND</code>, <code>OR</code>, <code>NOT</code>) operations.",
+          "<strong>Control Unit (CU):</strong> Coordinates CPU operations and tells Memory, ALU, and I/O devices how to respond to instructions.",
+          "<strong>Registers:</strong> Ultra-fast tiny storage inside the CPU holding active operands and results.",
+          "<strong>Cache:</strong> High-speed memory between CPU and RAM to reduce access delay."
+        ]
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>Structure vs Function (Sec 1):</strong> The 4 main <em>Structure</em> components are <code>CPU</code>, <code>Main Memory</code>, <code>I/O</code>, and <code>System Interconnection</code>. The 4 main <em>Functions</em> are <code>Data Processing</code>, <code>Data Storage</code>, <code>Data Movement</code>, and <code>Control</code>."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "memory-hierarchy",
+    "slug": "asm_memory_hierarchy",
+    "label": "Memory & Storage Hierarchy",
+    "titleEn": "Storage Hierarchy: Registers, Cache, RAM, ROM, SSD & HDD",
+    "titleAr": "هرم الذاكرة: Registers, Cache, RAM, ROM, SSD, HDD",
+    "group": "COA Basics (Sec 1–2)",
+    "groupAr": "تنظيم الحاسب والمعالج (سكشن 1–2)",
+    "isSub": true,
+    "parentSlug": null,
+    "exerciseTopic": "coa_basics",
+    "demoIds": [],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Storage-Device Hierarchy (Fastest to Largest)"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Level",
+          "Location",
+          "Speed & Volatility",
+          "Capacity & Role"
+        ],
+        "rows": [
+          [
+            {
+              "text": "Registers",
+              "html": "Registers"
+            },
+            {
+              "text": "Inside CPU",
+              "html": "Inside CPU"
+            },
+            {
+              "text": "Fastest • Volatile",
+              "html": "Fastest • Volatile"
+            },
+            {
+              "text": "Bytes–KB • Active operands & results",
+              "html": "Bytes–KB • Active operands & results"
+            }
+          ],
+          [
+            {
+              "text": "Cache (L1 / L2 / L3)",
+              "html": "Cache (L1 / L2 / L3)"
+            },
+            {
+              "text": "On CPU chip (between CPU & RAM)",
+              "html": "On CPU chip (between CPU & RAM)"
+            },
+            {
+              "text": "Very Fast • Volatile",
+              "html": "Very Fast • Volatile"
+            },
+            {
+              "text": "KBs–MBs • L1 fastest/smallest, L3 largest/shared",
+              "html": "KBs–MBs • L1 fastest/smallest, L3 largest/shared"
+            }
+          ],
+          [
+            {
+              "text": "Main Memory (RAM)",
+              "html": "Main Memory (RAM)"
+            },
+            {
+              "text": "External to CPU (Memory Bus)",
+              "html": "External to CPU (Memory Bus)"
+            },
+            {
+              "text": "Fast • Volatile (SRAM / DRAM)",
+              "html": "Fast • Volatile (SRAM / DRAM)"
+            },
+            {
+              "text": "GBs • Holds running programs & active data",
+              "html": "GBs • Holds running programs & active data"
+            }
+          ],
+          [
+            {
+              "text": "SSD (Solid State Drive)",
+              "html": "SSD (Solid State Drive)"
+            },
+            {
+              "text": "Secondary Storage (Flash Chips)",
+              "html": "Secondary Storage (Flash Chips)"
+            },
+            {
+              "text": "Fast • Non-Volatile (no moving parts)",
+              "html": "Fast • Non-Volatile (no moving parts)"
+            },
+            {
+              "text": "GBs–TBs • Shock-resistant, low power, costlier/GB",
+              "html": "GBs–TBs • Shock-resistant, low power, costlier/GB"
+            }
+          ],
+          [
+            {
+              "text": "HDD (Hard Disk Drive)",
+              "html": "HDD (Hard Disk Drive)"
+            },
+            {
+              "text": "Secondary Storage (Spinning Platters)",
+              "html": "Secondary Storage (Spinning Platters)"
+            },
+            {
+              "text": "Slowest • Non-Volatile (mechanical head)",
+              "html": "Slowest • Non-Volatile (mechanical head)"
+            },
+            {
+              "text": "GBs–Multi-TB • Large cheap storage, shock-sensitive",
+              "html": "GBs–Multi-TB • Large cheap storage, shock-sensitive"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "RAM vs ROM"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong>RAM (Random Access Memory):</strong> Volatile memory (loses data on power off). Two main types: <code>SRAM</code> (Static RAM — faster, used in Cache) and <code>DRAM</code> (Dynamic RAM — main system RAM).",
+          "<strong>ROM (Read-Only Memory):</strong> Non-volatile memory written permanently during manufacturing; stores startup firmware instructions (like BIOS) needed to boot the computer."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bios-pipelining",
+    "slug": "asm_bios_pipelining",
+    "label": "BIOS, Pipelining & Parallel",
+    "titleEn": "BIOS Startup, Pipelining, Parallel & Distributed Computing",
+    "titleAr": "الـ BIOS و الـ Pipelining والحوسبة المتوازية (Sec 2)",
+    "group": "COA Basics (Sec 1–2)",
+    "groupAr": "تنظيم الحاسب والمعالج (سكشن 1–2)",
+    "isSub": true,
+    "parentSlug": null,
+    "exerciseTopic": "coa_basics",
+    "demoIds": [],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "BIOS (Basic Input/Output System)"
+      },
+      {
+        "type": "p",
+        "html": "<strong>BIOS</strong> is firmware stored on a motherboard chip that runs automatically on power-on and acts as the <em>starter program</em> before the Operating System loads."
+      },
+      {
+        "type": "ol",
+        "items": [
+          "<strong>Power On:</strong> BIOS starts automatically.",
+          "<strong>POST (Power-On Self-Test):</strong> Checks CPU, RAM, keyboard, display, and storage; reports hardware faults with beep codes.",
+          "<strong>Hardware Initialization:</strong> Prepares CPU, memory, and I/O devices with basic drivers.",
+          "<strong>Bootstrap Loader:</strong> Finds and loads the bootloader from storage into RAM.",
+          "<strong>Launch OS:</strong> Hands control to the bootloader to start the Operating System."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Pipelining & Its 5 Stages"
+      },
+      {
+        "type": "p",
+        "html": "<strong>Pipelining</strong> breaks instruction execution into sequential hardware stages so multiple instructions overlap simultaneously — aiming to complete <strong>1 instruction per clock cycle</strong> once the pipeline is full."
+      },
+      {
+        "type": "ol",
+        "items": [
+          "<strong>Fetch:</strong> Read the next instruction from memory.",
+          "<strong>Decode:</strong> Identify the instruction type and operands.",
+          "<strong>Execute:</strong> Perform arithmetic/logical operations in the ALU.",
+          "<strong>Memory Access:</strong> Read or write memory if the instruction requires it.",
+          "<strong>Write Back:</strong> Store the final result back into CPU registers."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Parallel Processing vs Distributed Computing"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong>Parallel Processing:</strong> Executes multiple instructions concurrently inside a multi-core/parallel computer architecture by splitting one job into concurrent tasks.",
+          "<strong>Distributed Computing:</strong> Distributes processing and storage across multiple independent networked devices with no single central hub (example: <strong>Cloud Computing</strong>)."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "registers-flags",
+    "slug": "asm_registers_flags",
+    "label": "8086 Registers & Flags",
+    "titleEn": "8086 CPU Registers (14) & Flag Register (9 Flags)",
+    "titleAr": "مسجّلات المعالج (14) وسجل الأعلام Flags (Sec 2)",
+    "group": "COA Basics (Sec 1–2)",
+    "groupAr": "تنظيم الحاسب والمعالج (سكشن 1–2)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "registers_flags",
+    "demoIds": [],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "The 14 Registers of the 8086 / x86 Architecture"
+      },
+      {
+        "type": "p",
+        "html": "A <strong>Register</strong> is an ultra-fast internal storage component inside the CPU. Each 16-bit data register (<code>AX</code>, <code>BX</code>, <code>CX</code>, <code>DX</code>) is split into two 8-bit halves: High (<code>AH..DH</code>) and Low (<code>AL..DL</code>)."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Category",
+          "Register",
+          "Full Name & Primary Role"
+        ],
+        "rows": [
+          [
+            {
+              "text": "Data (4 × 16-bit)",
+              "html": "Data (4 × 16-bit)"
+            },
+            {
+              "text": "AX (AH + AL)",
+              "html": "AX (AH + AL)"
+            },
+            {
+              "text": "Accumulator — arithmetic, logic, MUL/DIV, shift/rotate",
+              "html": "Accumulator — arithmetic, logic, MUL/DIV, shift/rotate"
+            }
+          ],
+          [
+            {
+              "text": "Data",
+              "html": "Data"
+            },
+            {
+              "text": "BX (BH + BL)",
+              "html": "BX (BH + BL)"
+            },
+            {
+              "text": "Base Register — array base address / offset indexing",
+              "html": "Base Register — array base address / offset indexing"
+            }
+          ],
+          [
+            {
+              "text": "Data",
+              "html": "Data"
+            },
+            {
+              "text": "CX (CH + CL)",
+              "html": "CX (CH + CL)"
+            },
+            {
+              "text": "Counter Register — automatic LOOP counter & shift count (CL)",
+              "html": "Counter Register — automatic LOOP counter & shift count (CL)"
+            }
+          ],
+          [
+            {
+              "text": "Data",
+              "html": "Data"
+            },
+            {
+              "text": "DX (DH + DL)",
+              "html": "DX (DH + DL)"
+            },
+            {
+              "text": "Data Register — 16-bit MUL/DIV high word & remainder, I/O",
+              "html": "Data Register — 16-bit MUL/DIV high word & remainder, I/O"
+            }
+          ],
+          [
+            {
+              "text": "Segment (4 × 16-bit)",
+              "html": "Segment (4 × 16-bit)"
+            },
+            {
+              "text": "CS, DS, SS, ES",
+              "html": "CS, DS, SS, ES"
+            },
+            {
+              "text": "Code Segment, Data Segment, Stack Segment, Extra Segment",
+              "html": "Code Segment, Data Segment, Stack Segment, Extra Segment"
+            }
+          ],
+          [
+            {
+              "text": "Pointer (2 × 16-bit)",
+              "html": "Pointer (2 × 16-bit)"
+            },
+            {
+              "text": "BP, SP",
+              "html": "BP, SP"
+            },
+            {
+              "text": "Base Pointer & Stack Pointer (top of stack memory)",
+              "html": "Base Pointer & Stack Pointer (top of stack memory)"
+            }
+          ],
+          [
+            {
+              "text": "Index (2 × 16-bit)",
+              "html": "Index (2 × 16-bit)"
+            },
+            {
+              "text": "SI, DI",
+              "html": "SI, DI"
+            },
+            {
+              "text": "Source Index & Destination Index (array/string indexing)",
+              "html": "Source Index & Destination Index (array/string indexing)"
+            }
+          ],
+          [
+            {
+              "text": "Instruction Pointer",
+              "html": "Instruction Pointer"
+            },
+            {
+              "text": "IP",
+              "html": "IP"
+            },
+            {
+              "text": "Points to the memory offset of the next executable instruction",
+              "html": "Points to the memory offset of the next executable instruction"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Flag Register (16-bit — 9 Active Flags)"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong>6 ALU Status Flags:</strong> <code>CF</code> (Carry), <code>AF</code> (Auxiliary Carry), <code>OF</code> (Overflow), <code>ZF</code> (Zero — 1 when result is 0), <code>PF</code> (Parity — 1 when low byte has even 1-bits), <code>SF</code> (Sign — 1 when result is negative).",
+          "<strong>3 Non-ALU Control Flags:</strong> <code>TF</code> (Trap — single-step debug), <code>DF</code> (Direction — string processing direction), <code>IF</code> (Interrupt — enable/disable hardware interrupts)."
+        ]
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>Levels of Programming (Sec 2):</strong> <code>Machine Language (0, 1)</code> → <code>Low-Level Language (Assembly)</code> → <code>High-Level Language (C, C++, C#, Java)</code>."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "asm-structure",
+    "slug": "asm_asm_structure",
+    "label": "8086 Program Structure",
+    "titleEn": "8086 Assembly Program Structure & Data Directives",
+    "titleAr": "بنية برنامج 8086 وتعريف المتغيرات (Sec 3)",
+    "group": "8086 Basics & Bitwise (Sec 3)",
+    "groupAr": "بنية 8086 والعمليات المنطقية (سكشن 3)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "asm_structure",
+    "demoIds": [
+      "asm_hello_skeleton"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Standard 8086 Program Skeleton"
+      },
+      {
+        "type": "p",
+        "html": "Every CS 220 8086 program follows a clean template with three directives (<code>.model small</code>, <code>.data</code>, <code>.code</code>), Data Segment initialization (<code>mov ax, @data</code> → <code>mov ds, ax</code>), and DOS exit (<code>mov ah, 4ch</code> → <code>int 21h</code>)."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Directive / Line",
+          "Size / Meaning"
+        ],
+        "rows": [
+          [
+            {
+              "text": "db (Define Byte)",
+              "html": "db (Define Byte)"
+            },
+            {
+              "text": "8 bits (1 byte) — e.g. a db 5h",
+              "html": "8 bits (1 byte) — e.g. a db 5h"
+            }
+          ],
+          [
+            {
+              "text": "dw (Define Word)",
+              "html": "dw (Define Word)"
+            },
+            {
+              "text": "16 bits (2 bytes) — e.g. a dw 223h",
+              "html": "16 bits (2 bytes) — e.g. a dw 223h"
+            }
+          ],
+          [
+            {
+              "text": "dd (Define Doubleword)",
+              "html": "dd (Define Doubleword)"
+            },
+            {
+              "text": "32 bits (4 bytes)",
+              "html": "32 bits (4 bytes)"
+            }
+          ],
+          [
+            {
+              "text": "mov ax, @data / mov ds, ax",
+              "html": "mov ax, @data / mov ds, ax"
+            },
+            {
+              "text": "Loads Data Segment address into DS via AX (cannot load DS directly!)",
+              "html": "Loads Data Segment address into DS via AX (cannot load DS directly!)"
+            }
+          ],
+          [
+            {
+              "text": "mov ah, 4ch / int 21h",
+              "html": "mov ah, 4ch / int 21h"
+            },
+            {
+              "text": "DOS interrupt service 4Ch: cleanly terminate program",
+              "html": "DOS interrupt service 4Ch: cleanly terminate program"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Your First Runnable 8086 Program",
+        "descriptionHtml": "Click <strong>Quick Run</strong> or <strong>Try it Yourself</strong> to execute this 8086 program and inspect the live CPU registers and variables!",
+        "code": ".model small\n.data\n  num1 dw 10h\n  num2 dw 25h\n  res  dw ?\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, num1\n  add ax, num2\n  mov res, ax      ; res = 35h (53 decimal)\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_hello_skeleton"
+      }
+    ]
+  },
+  {
+    "id": "mov-xchg",
+    "slug": "asm_mov_xchg",
+    "label": "MOV, XCHG & ADD/SUB",
+    "titleEn": "Data Transfer (MOV, XCHG) & Basic Arithmetic (ADD, SUB, INC, DEC)",
+    "titleAr": "نقل وتبديل البيانات (MOV, XCHG) والجمع والطرح",
+    "group": "8086 Basics & Bitwise (Sec 3)",
+    "groupAr": "بنية 8086 والعمليات المنطقية (سكشن 3)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "asm_structure",
+    "demoIds": [
+      "asm_sec3_xchg"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "MOV & XCHG Instructions"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<code>MOV dest, src</code> — copies <code>src</code> into <code>dest</code>. Both operands must be the same size (8-bit or 16-bit), and memory-to-memory is NOT allowed.",
+          "<code>XCHG op1, op2</code> — swaps the values of two registers (or register and memory) in a single instruction.",
+          "<code>ADD dest, src</code> / <code>SUB dest, src</code> / <code>INC op</code> / <code>DEC op</code> — perform fast integer arithmetic and update ALU flags."
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Section 3 Example 1: Exchange a = 223h and b = 253h",
+        "descriptionHtml": "Loads <code>a</code> into <code>AX</code> and <code>b</code> into <code>BX</code>, then swaps them with <code>xchg ax, bx</code>.",
+        "code": ".model small\n.data\n  a dw 223h\n  b dw 253h\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; ax = 0223h\n  mov bx, b        ; bx = 0253h\n  xchg ax, bx      ; ax = 0253h, bx = 0223h\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec3_xchg"
+      }
+    ]
+  },
+  {
+    "id": "logic-gates-ops",
+    "slug": "asm_logic_gates_ops",
+    "label": "AND, OR, XOR, NOT",
+    "titleEn": "Bitwise Logic Instructions (AND, OR, XOR, NOT) & Truth Tables",
+    "titleAr": "العمليات المنطقية على البتّات (AND, OR, XOR, NOT)",
+    "group": "8086 Basics & Bitwise (Sec 3)",
+    "groupAr": "بنية 8086 والعمليات المنطقية (سكشن 3)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "bitwise_shift",
+    "demoIds": [
+      "asm_sec3_logic_bin",
+      "asm_sec3_logic_hex"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Logic Gates Truth Table (Section 3)"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "A",
+          "B",
+          "AND",
+          "OR",
+          "XOR",
+          "NAND",
+          "NOR",
+          "NOT A"
+        ],
+        "rows": [
+          [
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            }
+          ],
+          [
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            }
+          ],
+          [
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            }
+          ],
+          [
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "1",
+              "html": "1"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            },
+            {
+              "text": "0",
+              "html": "0"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Section 3 Example 2: AND, OR, XOR in Binary",
+        "descriptionHtml": "Given <code>a = 00000001b</code> and <code>b = 00000101b</code>, notice how each instruction updates <code>AX</code> sequentially.",
+        "code": ".model small\n.data\n  a dw 00000001b\n  b dw 00000101b\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; ax = 00000001b (0001h)\n  mov bx, b        ; bx = 00000101b (0005h)\n  and ax, bx       ; ax = 00000001b (0001h)\n  or  ax, bx       ; ax = 00000101b (0005h)\n  xor ax, bx       ; ax = 00000000b (0000h)\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec3_logic_bin"
+      },
+      {
+        "type": "example",
+        "title": "Section 3 Assignment: AND, OR, XOR, NOT on 24C5h & 3455h",
+        "descriptionHtml": "After <code>or ax, bx</code> makes <code>AX = BX</code>, <code>xor ax, bx</code> clears <code>AX</code> to <code>0000h</code>, and <code>not ax</code> flips all 16 bits to <code>FFFFh</code>!",
+        "code": ".model small\n.data\n  a dw 24c5h\n  b dw 3455h\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; ax = 24C5h\n  mov bx, b        ; bx = 3455h\n  and ax, bx       ; ax = 2445h\n  or  ax, bx       ; ax = 3455h\n  xor ax, bx       ; ax = 0000h\n  not ax           ; ax = FFFFh (1111 1111 1111 1111)\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec3_logic_hex"
+      }
+    ]
+  },
+  {
+    "id": "shift-rotate",
+    "slug": "asm_shift_rotate",
+    "label": "SHL, SHR, ROL, ROR",
+    "titleEn": "Shift (SHL, SHR) & Rotate (ROL, ROR) Instructions",
+    "titleAr": "أوامر الإزاحة والتدوير (SHL, SHR, ROL, ROR)",
+    "group": "8086 Basics & Bitwise (Sec 3)",
+    "groupAr": "بنية 8086 والعمليات المنطقية (سكشن 3)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "bitwise_shift",
+    "demoIds": [
+      "asm_sec3_shift_23c5",
+      "asm_sec3_shift_25c5"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Shift vs Rotate in 8086"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<code>SHL reg, cl</code> (Shift Left): Shifts bits left by <code>CL</code> positions; fills vacated right bits with <code>0</code> (fast multiply by 2).",
+          "<code>SHR reg, cl</code> (Shift Right): Shifts bits right by <code>CL</code> positions; fills vacated left bits with <code>0</code> (fast unsigned divide by 2).",
+          "<code>ROL reg, cl</code> (Rotate Left): MSB wraps around into LSB (no bit is lost).",
+          "<code>ROR reg, cl</code> (Rotate Right): LSB wraps around into MSB (no bit is lost)."
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Section 3 Example: SHL, SHR, ROR, ROL on 23C5h",
+        "descriptionHtml": "Trace every single bit of <code>23C5h = 0010 0011 1100 0101</code> across all 4 operations with <code>CL = 1</code>.",
+        "code": ".model small\n.data\n  a dw 23c5h\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; 0010 0011 1100 0101 (23C5h)\n  mov cl, 1h\n  shl ax, cl       ; 0100 0111 1000 1010 (478Ah)\n  shr ax, cl       ; 0010 0011 1100 0101 (23C5h)\n  ror ax, cl       ; 1001 0001 1110 0010 (91E2h)\n  rol ax, cl       ; 0010 0011 1100 0101 (23C5h)\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec3_shift_23c5"
+      },
+      {
+        "type": "example",
+        "title": "Section 3 Assignment: Shift & Rotate on 25C5h",
+        "descriptionHtml": "Same sequence applied to <code>25C5h</code> — try changing <code>cl</code> to <code>2h</code> and re-running!",
+        "code": ".model small\n.data\n  a dw 25c5h\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; 0010 0101 1100 0101 (25C5h)\n  mov cl, 1h\n  shl ax, cl       ; 4B8Ah\n  shr ax, cl       ; 25C5h\n  ror ax, cl       ; 92E2h\n  rol ax, cl       ; 25C5h\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec3_shift_25c5"
+      }
+    ]
+  },
+  {
+    "id": "sec3-debug-lab",
+    "slug": "asm_sec3_debug_lab",
+    "label": "Sec 3 Lab: Fix Errors",
+    "titleEn": "Section 3 Lab: Spotting & Fixing Common 8086 Errors",
+    "titleAr": "تطبيق سكشن 3: اكتشاف وتصحيح أخطاء 8086 الشائعة",
+    "group": "8086 Basics & Bitwise (Sec 3)",
+    "groupAr": "بنية 8086 والعمليات المنطقية (سكشن 3)",
+    "isSub": true,
+    "parentSlug": null,
+    "exerciseTopic": "asm_structure",
+    "demoIds": [
+      "asm_sec3_debug_fixed"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "The 8 Classic 8086 Errors from Section 3 Assignment"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Buggy Line (Wrong)",
+          "Corrected Line (Right)",
+          "Why It Was Wrong"
+        ],
+        "rows": [
+          [
+            {
+              "text": "model tiny",
+              "html": "model tiny"
+            },
+            {
+              "text": ".model small",
+              "html": ".model small"
+            },
+            {
+              "text": "Missing leading dot (.) & small model",
+              "html": "Missing leading dot (.) & small model"
+            }
+          ],
+          [
+            {
+              "text": "start",
+              "html": "start"
+            },
+            {
+              "text": "start:",
+              "html": "start:"
+            },
+            {
+              "text": "Code labels MUST end with a colon (:)",
+              "html": "Code labels MUST end with a colon (:)"
+            }
+          ],
+          [
+            {
+              "text": "mov bx, data",
+              "html": "mov bx, data"
+            },
+            {
+              "text": "mov ax, @data",
+              "html": "mov ax, @data"
+            },
+            {
+              "text": "Missing @ before data symbol",
+              "html": "Missing @ before data symbol"
+            }
+          ],
+          [
+            {
+              "text": "move ss, bx",
+              "html": "move ss, bx"
+            },
+            {
+              "text": "mov ds, ax",
+              "html": "mov ds, ax"
+            },
+            {
+              "text": "Typo 'move' instead of 'mov', and DS not SS",
+              "html": "Typo 'move' instead of 'mov', and DS not SS"
+            }
+          ],
+          [
+            {
+              "text": "xchage ax, bx",
+              "html": "xchage ax, bx"
+            },
+            {
+              "text": "xchg ax, bx",
+              "html": "xchg ax, bx"
+            },
+            {
+              "text": "Typo — exchange instruction is XCHG",
+              "html": "Typo — exchange instruction is XCHG"
+            }
+          ],
+          [
+            {
+              "text": "mov al, 4ch",
+              "html": "mov al, 4ch"
+            },
+            {
+              "text": "mov ah, 4ch",
+              "html": "mov ah, 4ch"
+            },
+            {
+              "text": "DOS function number goes in AH, not AL!",
+              "html": "DOS function number goes in AH, not AL!"
+            }
+          ],
+          [
+            {
+              "text": "int 25h",
+              "html": "int 25h"
+            },
+            {
+              "text": "int 21h",
+              "html": "int 21h"
+            },
+            {
+              "text": "DOS interrupt vector is 21h, not 25h",
+              "html": "DOS interrupt vector is 21h, not 25h"
+            }
+          ],
+          [
+            {
+              "text": "end",
+              "html": "end"
+            },
+            {
+              "text": "end start",
+              "html": "end start"
+            },
+            {
+              "text": "Must specify entry label after end",
+              "html": "Must specify entry label after end"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Corrected Section 3 Program (Runnable)",
+        "descriptionHtml": "Run the corrected program and confirm <code>AX = 1234h</code> and <code>BX = 0000h</code> after <code>xchg</code>.",
+        "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, 0000h\n  mov bx, 1234h\n  xchg ax, bx      ; AX = 1234h, BX = 0000h\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec3_debug_fixed"
+      }
+    ]
+  },
+  {
+    "id": "mul-instruction",
+    "slug": "asm_mul_instruction",
+    "label": "MUL Instruction",
+    "titleEn": "Unsigned Multiplication (MUL) in 8086",
+    "titleAr": "أمر الضرب غير الموقّع (MUL) — سكشن 4",
+    "group": "MUL & DIV (Sec 4)",
+    "groupAr": "الضرب والقسمة (سكشن 4)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "mul_div",
+    "demoIds": [
+      "asm_sec4_mul_byte",
+      "asm_sec4_mul_word"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "MUL Source Rules (Section 4 Table)"
+      },
+      {
+        "type": "p",
+        "html": "Syntax: <code>mul source</code> — where <code>source</code> can be a <strong>Register</strong> or <strong>Memory Variable</strong> (never an immediate constant like <code>mul 5</code>!)."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Operation",
+          "1st Operand (Implicit)",
+          "2nd Operand (Source)",
+          "Result Location"
+        ],
+        "rows": [
+          [
+            {
+              "text": "byte × byte (8-bit)",
+              "html": "byte × byte (8-bit)"
+            },
+            {
+              "text": "AL",
+              "html": "AL"
+            },
+            {
+              "text": "8-bit reg/var (e.g. BL)",
+              "html": "8-bit reg/var (e.g. BL)"
+            },
+            {
+              "text": "AX (16-bit)",
+              "html": "AX (16-bit)"
+            }
+          ],
+          [
+            {
+              "text": "word × word (16-bit)",
+              "html": "word × word (16-bit)"
+            },
+            {
+              "text": "AX",
+              "html": "AX"
+            },
+            {
+              "text": "16-bit reg/var (e.g. BX)",
+              "html": "16-bit reg/var (e.g. BX)"
+            },
+            {
+              "text": "DX:AX (High in DX, Low in AX)",
+              "html": "DX:AX (High in DX, Low in AX)"
+            }
+          ],
+          [
+            {
+              "text": "byte × word",
+              "html": "byte × word"
+            },
+            {
+              "text": "AL (with AH = 0)",
+              "html": "AL (with AH = 0)"
+            },
+            {
+              "text": "16-bit reg/var (e.g. BX)",
+              "html": "16-bit reg/var (e.g. BX)"
+            },
+            {
+              "text": "DX:AX",
+              "html": "DX:AX"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Section 4 Example 1: Multiply Byte a = 5h and b = 10h",
+        "descriptionHtml": "8-bit multiplication: <code>AL (5h) × BL (10h) → AX = 0050h</code> (80 decimal).",
+        "code": ".model small\n.data\n  a db 5h\n  b db 10h\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov al, a        ; al = 05h\n  mov bl, b        ; bl = 10h\n  mul bl           ; ax = 0050h (80 decimal)\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec4_mul_byte"
+      },
+      {
+        "type": "example",
+        "title": "Section 4 Example 2: Multiply Word a = 500h and b = 100h",
+        "descriptionHtml": "16-bit multiplication overflows 16 bits: <code>500h × 100h = 50000h</code> → <code>DX = 0005h</code>, <code>AX = 0000h</code>!",
+        "code": ".model small\n.data\n  a dw 500h\n  b dw 100h\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; ax = 0500h\n  mov bx, b        ; bx = 0100h\n  mul bx           ; dx = 0005h, ax = 0000h\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec4_mul_word"
+      }
+    ]
+  },
+  {
+    "id": "div-instruction",
+    "slug": "asm_div_instruction",
+    "label": "DIV Instruction",
+    "titleEn": "Unsigned Division (DIV) in 8086",
+    "titleAr": "أمر القسمة غير الموقّعة (DIV) — سكشن 4",
+    "group": "MUL & DIV (Sec 4)",
+    "groupAr": "الضرب والقسمة (سكشن 4)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "mul_div",
+    "demoIds": [
+      "asm_sec4_div_byte",
+      "asm_sec4_div_word"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "DIV Source Rules (Section 4 Table)"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Operation",
+          "Dividend (Implicit)",
+          "Divisor (Source)",
+          "Quotient",
+          "Remainder"
+        ],
+        "rows": [
+          [
+            {
+              "text": "8-bit divisor",
+              "html": "8-bit divisor"
+            },
+            {
+              "text": "AX (16-bit)",
+              "html": "AX (16-bit)"
+            },
+            {
+              "text": "8-bit reg/var (e.g. BL)",
+              "html": "8-bit reg/var (e.g. BL)"
+            },
+            {
+              "text": "AL",
+              "html": "AL"
+            },
+            {
+              "text": "AH",
+              "html": "AH"
+            }
+          ],
+          [
+            {
+              "text": "16-bit divisor",
+              "html": "16-bit divisor"
+            },
+            {
+              "text": "DX:AX (32-bit, set DX=0)",
+              "html": "DX:AX (32-bit, set DX=0)"
+            },
+            {
+              "text": "16-bit reg/var (e.g. BX)",
+              "html": "16-bit reg/var (e.g. BX)"
+            },
+            {
+              "text": "AX",
+              "html": "AX"
+            },
+            {
+              "text": "DX",
+              "html": "DX"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>Exam Tip:</strong> Before 16-bit <code>div bx</code>, always clear <code>DX</code> (<code>mov dx, 0</code> or <code>xor dx, dx</code>) so leftover values in <code>DX</code> don't corrupt the dividend or cause a divide overflow!"
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Section 4 Example 3: Divide 0080h by 2 (8-bit Divisor BL)",
+        "descriptionHtml": "<code>AX = 0080h</code> divided by <code>BL = 2</code> gives Quotient <code>AL = 40h</code> and Remainder <code>AH = 00h</code>.",
+        "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, 0080h    ; dividend\n  mov bl, 2        ; 8-bit divisor\n  div bl           ; AL = 40h (64), AH = 00h\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec4_div_byte"
+      },
+      {
+        "type": "example",
+        "title": "Section 4 Example 4: Divide 0080h by 2 (16-bit Divisor BX)",
+        "descriptionHtml": "<code>DX:AX = 0000:0080h</code> divided by <code>BX = 2</code> gives Quotient <code>AX = 0040h</code> and Remainder <code>DX = 0000h</code>.",
+        "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov dx, 0        ; clear high word of dividend\n  mov ax, 0080h    ; dividend\n  mov bx, 2        ; 16-bit divisor\n  div bx           ; AX = 0040h (64), DX = 0000h\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec4_div_word"
+      }
+    ]
+  },
+  {
+    "id": "sec4-arithmetic-lab",
+    "slug": "asm_sec4_arithmetic_lab",
+    "label": "Sec 4 Lab: Remainder & Expression",
+    "titleEn": "Section 4 Lab: Evaluating (A × B) / C with Remainder",
+    "titleAr": "تطبيق سكشن 4: حساب معادلة ضرب وقسمة مع الباقي",
+    "group": "MUL & DIV (Sec 4)",
+    "groupAr": "الضرب والقسمة (سكشن 4)",
+    "isSub": true,
+    "parentSlug": null,
+    "exerciseTopic": "mul_div",
+    "demoIds": [
+      "asm_sec4_expr_lab"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Evaluating (A × B) / C in 8086"
+      },
+      {
+        "type": "p",
+        "html": "Because 16-bit <code>MUL</code> stores its 32-bit product directly in <code>DX:AX</code>, you can immediately follow it with 16-bit <code>DIV</code>!"
+      },
+      {
+        "type": "example",
+        "title": "Compute (25 × 5) / 4 → Quotient & Remainder",
+        "descriptionHtml": "<code>25 × 5 = 125</code>, then <code>125 / 4</code> → <code>quot = 31 (001Fh)</code>, <code>rem = 1 (0001h)</code>.",
+        "code": ".model small\n.data\n  a    dw 25\n  b    dw 5\n  c    dw 4\n  quot dw ?\n  rem  dw ?\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; AX = 25\n  mul b            ; DX:AX = 125 (007Dh)\n  div c            ; AX = 31 (001Fh), DX = 1\n  mov quot, ax\n  mov rem, dx\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec4_expr_lab"
+      }
+    ]
+  },
+  {
+    "id": "cmp-flags",
+    "slug": "asm_cmp_flags",
+    "label": "CMP & Status Flags",
+    "titleEn": "Compare Instruction (CMP) — Unsigned vs Signed Flags",
+    "titleAr": "أمر المقارنة (CMP) وتأثيره على الأعلام (Sec 5)",
+    "group": "CMP & Jumps (Sec 5)",
+    "groupAr": "المقارنة والقفزات (سكشن 5)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "cmp_jumps",
+    "demoIds": [
+      "asm_sec5_cmp_demo"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "How CMP Works"
+      },
+      {
+        "type": "p",
+        "html": "<code>CMP Destination, Source</code> performs an internal subtraction (<code>Destination - Source</code>) that <strong>updates the flags</strong> (<code>CF, AF, SF, PF, ZF, OF</code>) <strong>without modifying</strong> either operand."
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>Allowed forms:</strong> Reg/Reg, Reg/Mem, Mem/Reg, Reg/Imm, Mem/Imm. <strong>NOT allowed:</strong> Memory-to-Memory or Segment Register comparisons!"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Unsigned vs Signed Comparison Flag Rules"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Comparison Result",
+          "Unsigned Flags (CF, ZF)",
+          "Signed Flags (SF, OF, ZF)"
+        ],
+        "rows": [
+          [
+            {
+              "text": "Destination > Source",
+              "html": "Destination > Source"
+            },
+            {
+              "text": "CF = 0 and ZF = 0",
+              "html": "CF = 0 and ZF = 0"
+            },
+            {
+              "text": "SF = OF and ZF = 0",
+              "html": "SF = OF and ZF = 0"
+            }
+          ],
+          [
+            {
+              "text": "Destination < Source",
+              "html": "Destination < Source"
+            },
+            {
+              "text": "CF = 1",
+              "html": "CF = 1"
+            },
+            {
+              "text": "SF != OF",
+              "html": "SF != OF"
+            }
+          ],
+          [
+            {
+              "text": "Destination = Source",
+              "html": "Destination = Source"
+            },
+            {
+              "text": "ZF = 1",
+              "html": "ZF = 1"
+            },
+            {
+              "text": "ZF = 1",
+              "html": "ZF = 1"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Section 5 Example: Testing CMP Flags Live",
+        "descriptionHtml": "Runs <code>CMP AX, 15</code> when <code>AX = 10</code>: notice <code>AX</code> stays <code>10 (000Ah)</code> while <code>CF = 1</code>, <code>SF = 1</code>, <code>ZF = 0</code>!",
+        "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, 10\n  cmp ax, 15       ; 10 - 15 = -5 -> CF=1, SF=1, ZF=0 (AX stays 10!)\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec5_cmp_demo"
+      }
+    ]
+  },
+  {
+    "id": "conditional-jumps",
+    "slug": "asm_conditional_jumps",
+    "label": "Conditional Jumps (JA/JG)",
+    "titleEn": "Conditional Jump Instructions (Unsigned vs Signed)",
+    "titleAr": "أوامر القفز الشرطي للموقّع وغير الموقّع (Sec 5)",
+    "group": "CMP & Jumps (Sec 5)",
+    "groupAr": "المقارنة والقفزات (سكشن 5)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "cmp_jumps",
+    "demoIds": [],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Unsigned Conditional Jumps (Above / Below)"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Instruction",
+          "Meaning",
+          "Flag Condition"
+        ],
+        "rows": [
+          [
+            {
+              "text": "JE / JZ",
+              "html": "JE / JZ"
+            },
+            {
+              "text": "Jump if Equal (Zero)",
+              "html": "Jump if Equal (Zero)"
+            },
+            {
+              "text": "ZF = 1",
+              "html": "ZF = 1"
+            }
+          ],
+          [
+            {
+              "text": "JNE / JNZ",
+              "html": "JNE / JNZ"
+            },
+            {
+              "text": "Jump if Not Equal",
+              "html": "Jump if Not Equal"
+            },
+            {
+              "text": "ZF = 0",
+              "html": "ZF = 0"
+            }
+          ],
+          [
+            {
+              "text": "JA / JNBE",
+              "html": "JA / JNBE"
+            },
+            {
+              "text": "Jump if Above (>)",
+              "html": "Jump if Above (>)"
+            },
+            {
+              "text": "CF = 0 and ZF = 0",
+              "html": "CF = 0 and ZF = 0"
+            }
+          ],
+          [
+            {
+              "text": "JAE / JNB / JNC",
+              "html": "JAE / JNB / JNC"
+            },
+            {
+              "text": "Jump if Above or Equal (>=)",
+              "html": "Jump if Above or Equal (>=)"
+            },
+            {
+              "text": "CF = 0",
+              "html": "CF = 0"
+            }
+          ],
+          [
+            {
+              "text": "JB / JNAE / JC",
+              "html": "JB / JNAE / JC"
+            },
+            {
+              "text": "Jump if Below (<)",
+              "html": "Jump if Below (<)"
+            },
+            {
+              "text": "CF = 1",
+              "html": "CF = 1"
+            }
+          ],
+          [
+            {
+              "text": "JBE / JNA",
+              "html": "JBE / JNA"
+            },
+            {
+              "text": "Jump if Below or Equal (<=)",
+              "html": "Jump if Below or Equal (<=)"
+            },
+            {
+              "text": "CF = 1 or ZF = 1",
+              "html": "CF = 1 or ZF = 1"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Signed Conditional Jumps (Greater / Less)"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Instruction",
+          "Meaning",
+          "Flag Condition"
+        ],
+        "rows": [
+          [
+            {
+              "text": "JG / JNLE",
+              "html": "JG / JNLE"
+            },
+            {
+              "text": "Jump if Greater (>)",
+              "html": "Jump if Greater (>)"
+            },
+            {
+              "text": "SF = OF and ZF = 0",
+              "html": "SF = OF and ZF = 0"
+            }
+          ],
+          [
+            {
+              "text": "JGE / JNL",
+              "html": "JGE / JNL"
+            },
+            {
+              "text": "Jump if Greater or Equal (>=)",
+              "html": "Jump if Greater or Equal (>=)"
+            },
+            {
+              "text": "SF = OF",
+              "html": "SF = OF"
+            }
+          ],
+          [
+            {
+              "text": "JL / JNGE",
+              "html": "JL / JNGE"
+            },
+            {
+              "text": "Jump if Less (<)",
+              "html": "Jump if Less (<)"
+            },
+            {
+              "text": "SF != OF",
+              "html": "SF != OF"
+            }
+          ],
+          [
+            {
+              "text": "JLE / JNG",
+              "html": "JLE / JNG"
+            },
+            {
+              "text": "Jump if Less or Equal (<=)",
+              "html": "Jump if Less or Equal (<=)"
+            },
+            {
+              "text": "SF != OF or ZF = 1",
+              "html": "SF != OF or ZF = 1"
+            }
+          ],
+          [
+            {
+              "text": "JO / JNO",
+              "html": "JO / JNO"
+            },
+            {
+              "text": "Jump if Overflow / No Overflow",
+              "html": "Jump if Overflow / No Overflow"
+            },
+            {
+              "text": "OF = 1 / OF = 0",
+              "html": "OF = 1 / OF = 0"
+            }
+          ],
+          [
+            {
+              "text": "JS / JNS",
+              "html": "JS / JNS"
+            },
+            {
+              "text": "Jump if Sign (Negative) / Not Sign",
+              "html": "Jump if Sign (Negative) / Not Sign"
+            },
+            {
+              "text": "SF = 1 / SF = 0",
+              "html": "SF = 1 / SF = 0"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>Golden Exam Trap (<code>7Fh</code> vs <code>80h</code>):</strong> As <strong>Unsigned</strong> bytes, <code>7Fh = +127</code> &lt; <code>80h = +128</code> (so <code>80h</code> is larger with <code>JA</code>). As <strong>Signed</strong> bytes, <code>7Fh = +127</code> &gt; <code>80h = -128</code> (so <code>7Fh</code> is larger with <code>JG</code>)!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unconditional-jmp",
+    "slug": "asm_unconditional_jmp",
+    "label": "Unconditional JMP Trace",
+    "titleEn": "Unconditional Jump (JMP) & Execution Tracing",
+    "titleAr": "القفز غير المشروط (JMP) وتتبع التنفيذ (Sec 5)",
+    "group": "CMP & Jumps (Sec 5)",
+    "groupAr": "المقارنة والقفزات (سكشن 5)",
+    "isSub": true,
+    "parentSlug": null,
+    "exerciseTopic": "cmp_jumps",
+    "demoIds": [
+      "asm_sec5_jmp_trace"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Unconditional Jump (JMP)"
+      },
+      {
+        "type": "p",
+        "html": "<code>JMP label</code> transfers control unconditionally to the target code label within the code segment."
+      },
+      {
+        "type": "example",
+        "title": "Section 5 Trace Example: Final Values of AX and BX",
+        "descriptionHtml": "Trace the jumps: <code>AX=5, BX=2</code> → <code>JMP S1</code> → <code>SUB AX, BX (AX=3)</code> → <code>JMP Back</code> → <code>INC AX (AX=4)</code> → <code>JMP S2</code> → <code>DEC BX (BX=1)</code>!",
+        "code": ".model small\n.data\n.code\nstart:\n  mov ax, 5\n  mov bx, 2\n  jmp s1\nback:\n  inc ax           ; AX = 3 + 1 = 0004h\n  jmp s2\ns1:\n  sub ax, bx       ; AX = 5 - 2 = 0003h\n  jmp back\ns2:\n  dec bx           ; BX = 2 - 1 = 0001h\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec5_jmp_trace"
+      }
+    ]
+  },
+  {
+    "id": "sec5-jump-labs",
+    "slug": "asm_sec5_jump_labs",
+    "label": "Sec 5 Labs: Min & 7Fh/80h",
+    "titleEn": "Section 5 Labs: Minimum of 2 Numbers & Unsigned vs Signed Compare",
+    "titleAr": "تطبيقات سكشن 5: الأصغر بين رقمين ومقارنة 7Fh مع 80h",
+    "group": "CMP & Jumps (Sec 5)",
+    "groupAr": "المقارنة والقفزات (سكشن 5)",
+    "isSub": true,
+    "parentSlug": null,
+    "exerciseTopic": "cmp_jumps",
+    "demoIds": [
+      "asm_sec5_min2",
+      "asm_sec5_unsigned_7f80",
+      "asm_sec5_signed_7f80"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Lab 1: Minimum Between Two Numbers (6h and 4h)"
+      },
+      {
+        "type": "example",
+        "title": "Find Minimum of a = 06h and b = 04h",
+        "descriptionHtml": "Compares <code>AX</code> and <code>BX</code> using <code>JL</code> and stores the smaller value in <code>min</code> (<code>0004h</code>).",
+        "code": ".model small\n.data\n  a   dw 06h\n  b   dw 04h\n  min dw ?\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a\n  mov bx, b\n  cmp ax, bx\n  jl  less\n  mov min, bx      ; b is smaller -> min = 0004h\n  jmp finish\nless:\n  mov min, ax\nfinish:\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec5_min2"
+      },
+      {
+        "type": "h2",
+        "text": "Lab 2 vs Lab 3: Unsigned (JA) vs Signed (JG) on 7Fh and 80h"
+      },
+      {
+        "type": "example",
+        "title": "Unsigned Compare (JA): 7Fh (127) vs 80h (128)",
+        "descriptionHtml": "With <code>JA</code>, <code>80h</code> (128) is higher than <code>7Fh</code> (127) → <code>high = 80h</code>, <code>low = 7Fh</code>!",
+        "code": ".model small\n.data\n  var1 db 7fh\n  var2 db 80h\n  low  db ?\n  high db ?\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov al, var1\n  mov bl, var2\n  cmp al, bl\n  ja  larger       ; unsigned: 127 > 128 is FALSE!\n  mov low, al      ; low = 7Fh\n  mov high, bl     ; high = 80h\n  jmp stop\nlarger:\n  mov high, al\n  mov low, bl\nstop:\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec5_unsigned_7f80"
+      },
+      {
+        "type": "example",
+        "title": "Signed Compare (JG): 7Fh (+127) vs 80h (-128)",
+        "descriptionHtml": "Change ONLY <code>JA</code> to <code>JG</code> — now <code>7Fh</code> (+127) is greater than <code>80h</code> (-128) → <code>high = 7Fh</code>, <code>low = 80h</code>!",
+        "code": ".model small\n.data\n  var1 db 7fh\n  var2 db 80h\n  low  db ?\n  high db ?\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov al, var1\n  mov bl, var2\n  cmp al, bl\n  jg  larger       ; signed: +127 > -128 is TRUE!\n  mov low, al\n  mov high, bl\n  jmp stop\nlarger:\n  mov high, al     ; high = 7Fh\n  mov low, bl      ; low = 80h\nstop:\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec5_signed_7f80"
+      }
+    ]
+  },
+  {
+    "id": "loop-instruction",
+    "slug": "asm_loop_instruction",
+    "label": "LOOP Instruction (CX)",
+    "titleEn": "The LOOP Instruction vs Jump Counter (Section 6)",
+    "titleAr": "أمر التكرار (LOOP) واستخدام العداد CX (Sec 6)",
+    "group": "Loops & Arrays (Sec 6–7)",
+    "groupAr": "الحلقات والمصفوفات (سكشن 6–7)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "loops_arrays",
+    "demoIds": [
+      "asm_sec6_trace"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "How LOOP Works Automatically with CX"
+      },
+      {
+        "type": "p",
+        "html": "<code>LOOP label</code> repeats a block of instructions <code>CX</code> times in two built-in steps:"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Subtract <code>1</code> from <code>CX</code> (<code>CX = CX - 1</code>).",
+          "Compare <code>CX</code> to <code>0</code>: if <code>CX ≠ 0</code> jump to <code>label</code>; if <code>CX = 0</code> stop looping."
+        ]
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Using Manual Jump (3 lines)",
+          "Using LOOP Instruction (1 line)"
+        ],
+        "rows": [
+          [
+            {
+              "text": "mov cx, 200 / next: ... / dec cx / cmp cx, 0 / jne next",
+              "html": "mov cx, 200 / next: ... / dec cx / cmp cx, 0 / jne next"
+            },
+            {
+              "text": "mov cx, 200 / next: ... / loop next",
+              "html": "mov cx, 200 / next: ... / loop next"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Section 6 Trace Example: Final Values of AL and BL",
+        "descriptionHtml": "<code>AL = 4h</code>, <code>BL = 8h</code>, <code>CX = 3</code>. Each iteration adds <code>2h</code> to <code>AL</code> and increments <code>BL</code> → after 3 loops: <code>AL = 0Ah</code>, <code>BL = 0Bh</code>!",
+        "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov al, 4h\n  mov bl, 8h\n  mov cx, 3\nL1:\n  add al, 2h       ; 4h -> 6h -> 8h -> 0Ah\n  inc bl           ; 8h -> 9h -> 0Ah -> 0Bh\n  loop L1\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec6_trace"
+      }
+    ]
+  },
+  {
+    "id": "sec6-loop-labs",
+    "slug": "asm_sec6_loop_labs",
+    "label": "Sec 6 Labs: 5!, 3^4, Sum",
+    "titleEn": "Section 6 Labs: Factorial 5!, Power 3^4 & Sum 1..10",
+    "titleAr": "تطبيقات سكشن 6: المضروب 5! والقوى 3^4 ومجموع 1..10",
+    "group": "Loops & Arrays (Sec 6–7)",
+    "groupAr": "الحلقات والمصفوفات (سكشن 6–7)",
+    "isSub": true,
+    "parentSlug": null,
+    "exerciseTopic": "loops_arrays",
+    "demoIds": [
+      "asm_sec6_fact5",
+      "asm_sec6_pow34",
+      "asm_sec6_sum10"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Lab 1: Factorial of 5 (5! = 5×4×3×2×1 = 120 = 0078h)"
+      },
+      {
+        "type": "example",
+        "title": "Section 6 Example 1: Factorial 5!",
+        "descriptionHtml": "Starts with <code>AX = 1</code> and <code>CX = 5</code>; each iteration runs <code>mul cx</code> while <code>LOOP</code> decrements <code>CX</code> (5→4→3→2→1) → <code>AX = 0078h (120)</code>!",
+        "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, 1\n  mov cx, 5\nfact:\n  mul cx           ; 1*5 -> 5*4 -> 20*3 -> 60*2 -> 120*1 = 0078h\n  loop fact\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec6_fact5"
+      },
+      {
+        "type": "h2",
+        "text": "Lab 2: Power 3^4 = 81 (0051h)"
+      },
+      {
+        "type": "example",
+        "title": "Section 6 Example 2: Power 3^4",
+        "descriptionHtml": "Initialize <code>AX = 3</code>, <code>BX = 3</code>, and <code>CX = 3</code> (3 multiplications: <code>3×3×3×3 = 81 = 0051h</code>).",
+        "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov cx, 3        ; power - 1 (3 multiplications)\n  mov ax, 3        ; initial value\n  mov bx, 3        ; base\npow:\n  mul bx           ; 9 -> 27 -> 81 (0051h)\n  loop pow\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec6_pow34"
+      },
+      {
+        "type": "h2",
+        "text": "Lab 3: Sum of Numbers from 1 to 10 (= 55 = 0037h)"
+      },
+      {
+        "type": "example",
+        "title": "Section 6 Example 3: Sum 1 to 10",
+        "descriptionHtml": "Accumulates <code>1 + 2 + ... + 10</code> into <code>AX</code> → <code>0037h (55 decimal)</code>.",
+        "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, 0\n  mov bx, 1\n  mov cx, 10\nsumloop:\n  add ax, bx       ; AX += 1..10 -> 0037h (55)\n  inc bx\n  loop sumloop\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec6_sum10"
+      }
+    ]
+  },
+  {
+    "id": "arrays-dup-lea",
+    "slug": "asm_arrays_dup_lea",
+    "label": "Arrays, DUP & LEA",
+    "titleEn": "Defining Arrays (DB/DW, DUP) & LEA Instruction (Section 7)",
+    "titleAr": "تعريف المصفوفات (DB/DW و DUP) وأمر LEA (Sec 7)",
+    "group": "Loops & Arrays (Sec 6–7)",
+    "groupAr": "الحلقات والمصفوفات (سكشن 6–7)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "loops_arrays",
+    "demoIds": [
+      "asm_sec7_dup_demo"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Two Ways to Define Arrays in 8086"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong>Explicit elements:</strong> <code>arr db 1, 2, 3, 4</code> (each element = 1 byte) or <code>arr dw 10, 20, 30</code> (each element = 2 bytes).",
+          "<strong>Using <code>DUP</code> (Duplicate):</strong> <code>arr db 3 dup(7)</code> creates <code>[7, 7, 7]</code>, and <code>arr db 5 dup(1, 2)</code> repeats <code>1, 2</code> five times (10 elements).",
+          "<strong><code>LEA reg, array_name</code> (Load Effective Address):</strong> Loads the starting memory offset of the array into a base register such as <code>BX</code> (e.g. <code>lea bx, arr</code>)."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Memory Address Step: DB (+1) vs DW (+2)"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Element #",
+          "Address for DB (+1 byte)",
+          "Address for DW (+2 bytes)"
+        ],
+        "rows": [
+          [
+            {
+              "text": "1st element",
+              "html": "1st element"
+            },
+            {
+              "text": "200",
+              "html": "200"
+            },
+            {
+              "text": "200",
+              "html": "200"
+            }
+          ],
+          [
+            {
+              "text": "2nd element",
+              "html": "2nd element"
+            },
+            {
+              "text": "201",
+              "html": "201"
+            },
+            {
+              "text": "202",
+              "html": "202"
+            }
+          ],
+          [
+            {
+              "text": "3rd element",
+              "html": "3rd element"
+            },
+            {
+              "text": "202",
+              "html": "202"
+            },
+            {
+              "text": "204",
+              "html": "204"
+            }
+          ],
+          [
+            {
+              "text": "4th element",
+              "html": "4th element"
+            },
+            {
+              "text": "203",
+              "html": "203"
+            },
+            {
+              "text": "206",
+              "html": "206"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Testing DUP Array & LEA Indexing",
+        "descriptionHtml": "Creates <code>arr db 3 dup(7)</code> and sums its 3 bytes into <code>AX</code> (<code>21 = 0015h</code>).",
+        "code": ".model small\n.data\n  arr db 3 dup(7)  ; [7, 7, 7]\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  lea bx, arr\n  mov ax, 0\n  mov si, 0\n  mov cx, 3\nL1:\n  add al, [bx][si] ; 7 + 7 + 7 = 21 (15h)\n  inc si           ; +1 byte for DB\n  loop L1\n\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec7_dup_demo"
+      }
+    ]
+  },
+  {
+    "id": "sec7-array-labs",
+    "slug": "asm_sec7_array_labs",
+    "label": "Sec 7 Labs: Sum & Search",
+    "titleEn": "Section 7 Labs: Array Sum & Linear Search",
+    "titleAr": "تطبيقات سكشن 7: جمع عناصر مصفوفة والبحث عن قيمة",
+    "group": "Loops & Arrays (Sec 6–7)",
+    "groupAr": "الحلقات والمصفوفات (سكشن 6–7)",
+    "isSub": true,
+    "parentSlug": null,
+    "exerciseTopic": "loops_arrays",
+    "demoIds": [
+      "asm_sec7_sum_arr",
+      "asm_sec7_search_arr"
+    ],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Lab 1: Sum of Array Elements (2, 3, 4, 1)"
+      },
+      {
+        "type": "example",
+        "title": "Section 7 Example 1: Sum of DB Array [2, 3, 4, 1]",
+        "descriptionHtml": "Since <code>arr</code> is <code>db</code> (1 byte each), we load each element into <code>AL</code> (with <code>AH=0</code>), add to <code>CX</code>, and increment <code>SI</code> by 1 → <code>sum = 000Ah (10)</code>.",
+        "code": ".model small\n.data\n  arr db 2, 3, 4, 1\n  sum dw 0\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  lea bx, arr\n  mov cx, 0\n  mov si, 0\nloop1:\n  mov ah, 0\n  mov al, [bx][si] ; read 1 byte (DB)\n  add cx, ax\n  inc si           ; +1 byte for DB\n  cmp si, 4\n  jl  loop1\n\n  mov sum, cx      ; sum = 000Ah (10)\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec7_sum_arr"
+      },
+      {
+        "type": "h2",
+        "text": "Lab 2: Search for Key = 5 in DW Array (Return 1-Based Index)"
+      },
+      {
+        "type": "example",
+        "title": "Section 7 Example 2: Linear Search on DW Array",
+        "descriptionHtml": "Because <code>arr</code> is <code>dw</code> (7 elements × 2 bytes = 14 bytes), we step <code>add si, 2</code> and stop at <code>cmp si, 14</code>. Key <code>5</code> is the 4th element → <code>count = 0004h</code>! Try changing <code>key</code> to <code>99</code> to see <code>count = 0</code>.",
+        "code": ".model small\n.data\n  arr   dw 2, 4, 3, 5, 1, 6, 7\n  key   dw 5\n  count dw ?\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  lea bx, arr\n  mov cx, 1        ; 1-based position counter\n  mov si, 0\n  mov dx, key\nloop1:\n  cmp [bx][si], dx\n  je  found\n  add si, 2        ; +2 bytes for DW\n  inc cx\n  cmp si, 14       ; 7 elements * 2 bytes = 14\n  jl  loop1\n\nnotfound:\n  mov count, 0\n  jmp finish\nfound:\n  mov count, cx    ; count = 0004h (4th element)\nfinish:\n  mov ah, 4ch\n  int 21h\nend start",
+        "demoId": "asm_sec7_search_arr"
+      }
+    ]
+  },
+  {
+    "id": "cache-direct-mapping",
+    "slug": "asm_cache_direct_mapping",
+    "label": "Direct Cache Mapping",
+    "titleEn": "Cache Memory & Direct Mapping (Section 8)",
+    "titleAr": "ذاكرة الكاش والـ Direct Mapping (Sec 8)",
+    "group": "Cache & Performance (Sec 8–10)",
+    "groupAr": "الكاش وتقييم الأداء (سكشن 8–10)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "cache_mapping",
+    "demoIds": [],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "How Cache Memory Works"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "RAM is much slower than the CPU, so <strong>Cache Memory</strong> sits between CPU and Main Memory to reduce average access time.",
+          "Data transfers between <strong>Main Memory ↔ Cache</strong> in <strong>Blocks</strong> (a group of words), and between <strong>Cache ↔ CPU</strong> in <strong>Words</strong>.",
+          "The 3 Cache Mapping Functions are: <strong>Direct Mapping</strong>, <strong>Associative Mapping</strong>, and <strong>Set-Associative Mapping</strong>."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Direct Mapping Formula & Address Format"
+      },
+      {
+        "type": "p",
+        "html": "Each memory block <code>j</code> maps to exactly ONE cache line <code>i = j mod m</code> (where <code>m = 2<sup>r</sup></code> is the number of cache lines). The memory address of length <code>(s + w)</code> bits splits into:"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Field",
+          "Bit Width",
+          "Role"
+        ],
+        "rows": [
+          [
+            {
+              "text": "Tag",
+              "html": "Tag"
+            },
+            {
+              "text": "s - r bits",
+              "html": "s - r bits"
+            },
+            {
+              "text": "Identifies WHICH memory block is currently in that line",
+              "html": "Identifies WHICH memory block is currently in that line"
+            }
+          ],
+          [
+            {
+              "text": "Line (Index)",
+              "html": "Line (Index)"
+            },
+            {
+              "text": "r bits (Lines = 2^r)",
+              "html": "r bits (Lines = 2^r)"
+            },
+            {
+              "text": "Selects the exact cache line (0 to 2^r - 1)",
+              "html": "Selects the exact cache line (0 to 2^r - 1)"
+            }
+          ],
+          [
+            {
+              "text": "Word (Offset)",
+              "html": "Word (Offset)"
+            },
+            {
+              "text": "w bits (Block size = 2^w)",
+              "html": "w bits (Block size = 2^w)"
+            },
+            {
+              "text": "Selects the specific word/byte inside the block",
+              "html": "Selects the specific word/byte inside the block"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Worked Example (Section 8): Hex Address 111111"
+      },
+      {
+        "type": "p",
+        "html": "Given 24-bit address, <code>2<sup>14</sup></code> cache lines (<code>r = 14</code>), block size = 4 bytes (<code>w = 2</code>) → <code>Tag = 24 - 14 - 2 = 8 bits</code>. Convert <code>111111<sub>16</sub></code> to 24-bit binary: <code>0001 0001 0001 0001 0001 0001</code>:"
+      },
+      {
+        "type": "output",
+        "title": "Direct Mapping Split for 111111h (8 | 14 | 2)",
+        "code": "Binary (24 bits): 00010001 | 00010001000100 | 01\nTag  (8 bits):  0001 0001          -> 11h\nLine (14 bits): 00 0100 0100 0100  -> 444h\nWord (2 bits):  01                 -> 1h"
+      }
+    ]
+  },
+  {
+    "id": "cache-assoc-set",
+    "slug": "asm_cache_assoc_set",
+    "label": "Associative & Set-Associative",
+    "titleEn": "Associative & Set-Associative Cache Mapping (Section 8)",
+    "titleAr": "الـ Associative والـ Set-Associative Mapping (Sec 8)",
+    "group": "Cache & Performance (Sec 8–10)",
+    "groupAr": "الكاش وتقييم الأداء (سكشن 8–10)",
+    "isSub": true,
+    "parentSlug": null,
+    "exerciseTopic": "cache_mapping",
+    "demoIds": [],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Associative Mapping (Tag | Word)"
+      },
+      {
+        "type": "p",
+        "html": "A main memory block can load into <strong>ANY</strong> line of the cache. Therefore there is NO line field — the entire <code>s</code> bits become the <strong>Tag</strong> (e.g., 22 bits Tag + 2 bits Word for a 24-bit address)."
+      },
+      {
+        "type": "output",
+        "title": "Section 8 Associative Example: 666666h (22 | 2)",
+        "code": "Binary: 0110 0110 0110 0110 0110 01 | 10\nTag  (22 bits): 01 1001 1001 1001 1001 1001 -> 199999h\nWord (2 bits):  10                           -> 2h"
+      },
+      {
+        "type": "h2",
+        "text": "k-Way Set-Associative Mapping (Tag | Set | Word)"
+      },
+      {
+        "type": "p",
+        "html": "The cache is divided into <code>v = 2<sup>d</sup></code> <strong>sets</strong>, each containing <code>k</code> lines (<code>m = v × k</code>). A block maps to a specific set <code>i = j mod v</code>, and can occupy any of the <code>k</code> lines inside that set."
+      },
+      {
+        "type": "output",
+        "title": "Section 8 Two-Way Set-Associative Example: BBBBBBh (9 | 13 | 2)",
+        "code": "Binary: 101110111 | 0111011101110 | 11\nTag  (9 bits):  1 0111 0111       -> 177h\nSet  (13 bits): 0 1110 1110 1110  -> EEEh\nWord (2 bits):  11                -> 3h"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Technique",
+          "Address Split",
+          "Where Can a Block Go?"
+        ],
+        "rows": [
+          [
+            {
+              "text": "Direct Mapping",
+              "html": "Direct Mapping"
+            },
+            {
+              "text": "Tag (s-r) | Line (r) | Word (w)",
+              "html": "Tag (s-r) | Line (r) | Word (w)"
+            },
+            {
+              "text": "1 fixed line: j mod m",
+              "html": "1 fixed line: j mod m"
+            }
+          ],
+          [
+            {
+              "text": "Associative Mapping",
+              "html": "Associative Mapping"
+            },
+            {
+              "text": "Tag (s) | Word (w)",
+              "html": "Tag (s) | Word (w)"
+            },
+            {
+              "text": "Any line in the cache",
+              "html": "Any line in the cache"
+            }
+          ],
+          [
+            {
+              "text": "k-Way Set-Associative",
+              "html": "k-Way Set-Associative"
+            },
+            {
+              "text": "Tag (s-d) | Set (d) | Word (w)",
+              "html": "Tag (s-d) | Set (d) | Word (w)"
+            },
+            {
+              "text": "Any of the k lines in set (j mod v)",
+              "html": "Any of the k lines in set (j mod v)"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sec9-cache-problems",
+    "slug": "asm_sec9_cache_problems",
+    "label": "Sec 9 Solved Cache Exam Qs",
+    "titleEn": "Section 9 Solved Cache Exam Problems (Q1 – Q5)",
+    "titleAr": "مسائل الكاش المحلولة للامتحان (سكشن 9 — Q1 إلى Q5)",
+    "group": "Cache & Performance (Sec 8–10)",
+    "groupAr": "الكاش وتقييم الأداء (سكشن 8–10)",
+    "isSub": true,
+    "parentSlug": null,
+    "exerciseTopic": "cache_mapping",
+    "demoIds": [],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Q2: 16-bit Address, 8-Byte Block, 32-Line Direct-Mapped Cache"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong>(a) Split:</strong> Block size = <code>8 = 2<sup>3</sup></code> → <code>w = 3 bits</code>. Lines = <code>32 = 2<sup>5</sup></code> → <code>r = 5 bits</code>. Tag = <code>16 - 3 - 5 = 8 bits</code>.",
+          "<strong>(b) Target Lines:</strong> Take the middle 5 bits (<code>Line</code>): <code>0001 0001 0001 1011</code> → <code>00011 = Line 3</code>; <code>1100 0011 0011 0100</code> → <code>00110 = Line 6</code>; <code>1101 0000 0001 1101</code> → <code>00011 = Line 3</code>; <code>1010 1010 1010 1010</code> → <code>10101 = Line 21</code>.",
+          "<strong>(c) Sibling bytes in same block as <code>0001 1010 0001 1010</code>:</strong> Keep Tag (<code>00011010</code>) & Line (<code>00011</code>) fixed, and vary the 3-bit Word from <code>000</code> to <code>111</code> (8 bytes total).",
+          "<strong>(d) Total Cache Capacity:</strong> <code>32 lines × 8 bytes = 256 bytes</code> (<code>2<sup>5+3</sup> = 2<sup>8</sup></code>).",
+          "<strong>(e) Why store the Tag?</strong> Because multiple memory blocks map to the same cache line; the Tag distinguishes which block is currently loaded."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Q3, Q4 & Q5 Quick Reference Summary"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Problem",
+          "Given Specs",
+          "Exact Solution (Tag | Index/Set | Word)"
+        ],
+        "rows": [
+          [
+            {
+              "text": "Q3 (4-Way Set-Assoc)",
+              "html": "Q3 (4-Way Set-Assoc)"
+            },
+            {
+              "text": "64 lines (4/set → 16 sets), 4K blocks, 128 words/block",
+              "html": "64 lines (4/set → 16 sets), 4K blocks, 128 words/block"
+            },
+            {
+              "text": "Tag = 8 | Set = 4 | Word = 7 (Total 19 bits)",
+              "html": "Tag = 8 | Set = 4 | Word = 7 (Total 19 bits)"
+            }
+          ],
+          [
+            {
+              "text": "Q4 (2-Way Set-Assoc)",
+              "html": "Q4 (2-Way Set-Assoc)"
+            },
+            {
+              "text": "8 KB cache, 16-byte lines (512 lines → 256 sets), 64 MB RAM (2^26)",
+              "html": "8 KB cache, 16-byte lines (512 lines → 256 sets), 64 MB RAM (2^26)"
+            },
+            {
+              "text": "Tag = 14 | Set = 8 | Word = 4 (Total 26 bits)",
+              "html": "Tag = 14 | Set = 8 | Word = 4 (Total 26 bits)"
+            }
+          ],
+          [
+            {
+              "text": "Q5 (Direct Mapped)",
+              "html": "Q5 (Direct Mapped)"
+            },
+            {
+              "text": "64 KB cache (2^16), 32-byte blocks (2^5), 32-bit address",
+              "html": "64 KB cache (2^16), 32-byte blocks (2^5), 32-bit address"
+            },
+            {
+              "text": "Tag = 16 | Line = 11 | Offset = 5 (Total 32 bits)",
+              "html": "Tag = 16 | Line = 11 | Offset = 5 (Total 32 bits)"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sec10-performance",
+    "slug": "asm_sec10_performance",
+    "label": "CPU Performance (CPI/MIPS)",
+    "titleEn": "CPU Performance Assessment: CPI, MIPS & Execution Time (Sec 10)",
+    "titleAr": "تقييم أداء المعالج: CPI و MIPS وزمن التنفيذ (Sec 10)",
+    "group": "Cache & Performance (Sec 8–10)",
+    "groupAr": "الكاش وتقييم الأداء (سكشن 8–10)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "performance_cpi",
+    "demoIds": [],
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "The 3 Core Performance Formulas (Section 10)"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong>Clock Rate (f):</strong> Pulses per second (<code>1 GHz = 10<sup>9</sup> Hz</code>, <code>1 MHz = 10<sup>6</sup> Hz</code>).",
+          "<strong>Effective CPI (Cycles Per Instruction):</strong> <code>CPI = Σ(CPI<sub>i</sub> × I<sub>i</sub>) / I<sub>c</sub></code> (weighted average cycles per instruction).",
+          "<strong>MIPS (Million Instructions Per Second):</strong> <code>MIPS = Clock Rate / (CPI × 10<sup>6</sup>) = I<sub>c</sub> / (T × 10<sup>6</sup>)</code>.",
+          "<strong>Execution Time (T):</strong> <code>T = (I<sub>c</sub> × CPI) / Clock Rate = I<sub>c</sub> / (MIPS × 10<sup>6</sup>)</code>."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "All 4 Solved Examples from Section 10"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Example",
+          "Key Inputs",
+          "Step-by-Step Result"
+        ],
+        "rows": [
+          [
+            {
+              "text": "Ex 1: Multi-Cycle MIPS",
+              "html": "Ex 1: Multi-Cycle MIPS"
+            },
+            {
+              "text": "Load 10% (5), Store 20% (4), R-type 50% (4), Branch 18% (3), Jump 2% (3)",
+              "html": "Load 10% (5), Store 20% (4), R-type 50% (4), Branch 18% (3), Jump 2% (3)"
+            },
+            {
+              "text": "CPI = (50 + 80 + 200 + 54 + 6) / 100 = 3.90",
+              "html": "CPI = (50 + 80 + 200 + 54 + 6) / 100 = 3.90"
+            }
+          ],
+          [
+            {
+              "text": "Ex 2: 40 MHz Benchmark",
+              "html": "Ex 2: 40 MHz Benchmark"
+            },
+            {
+              "text": "IC = 100,000: Int 45k(1), Data 32k(2), FP 15k(2), Ctrl 8k(2)",
+              "html": "IC = 100,000: Int 45k(1), Data 32k(2), FP 15k(2), Ctrl 8k(2)"
+            },
+            {
+              "text": "CPI = 1.55 | MIPS = 40 / 1.55 = 25.8 | T = 3.87 ms",
+              "html": "CPI = 1.55 | MIPS = 40 / 1.55 = 25.8 | T = 3.87 ms"
+            }
+          ],
+          [
+            {
+              "text": "Ex 3: Machine A vs B (200 MHz)",
+              "html": "Ex 3: Machine A vs B (200 MHz)"
+            },
+            {
+              "text": "A: IC = 18M (CPI=2.22) | B: IC = 24M (CPI=1.92)",
+              "html": "A: IC = 18M (CPI=2.22) | B: IC = 24M (CPI=1.92)"
+            },
+            {
+              "text": "A: 90 MIPS, T = 0.20s (FASTER!) | B: 104 MIPS, T = 0.23s",
+              "html": "A: 90 MIPS, T = 0.20s (FASTER!) | B: 104 MIPS, T = 0.23s"
+            }
+          ],
+          [
+            {
+              "text": "Ex 4: 3-Computer Benchmark",
+              "html": "Ex 4: 3-Computer Benchmark"
+            },
+            {
+              "text": "IC = 100,000,000 (100M) per program, given T in seconds",
+              "html": "IC = 100,000,000 (100M) per program, given T in seconds"
+            },
+            {
+              "text": "MIPS = 100 / T (e.g. T=1s → 100 MIPS, T=20s → 5 MIPS)",
+              "html": "MIPS = 100 / T (e.g. T=1s → 100 MIPS, T=20s → 5 MIPS)"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>Key Insight from Example 3:</strong> Machine B has a higher MIPS rating (104 vs 90), yet <strong>Machine A finishes faster (0.20s vs 0.23s)</strong> because Machine A executes fewer total instructions (18M vs 24M)! Always judge true performance by <strong>Execution Time</strong>."
+        ]
+      }
+    ]
+  }
+]

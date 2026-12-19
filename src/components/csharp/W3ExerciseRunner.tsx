@@ -200,10 +200,13 @@ export function W3ExerciseRunner({
         toast.info("اكتب الإجابة في كل خانات الكود أولاً");
         return;
       }
+      const isCaseInsensitive = /assembly|8086/i.test(languageLabel);
       isRight = question.answers.every((expected, idx) => {
         const typed = (fillValues[idx] || "").trim();
         const exp = expected.trim();
-        return typed === exp;
+        return isCaseInsensitive
+          ? typed.toLowerCase() === exp.toLowerCase()
+          : typed === exp;
       });
     }
 
@@ -389,10 +392,16 @@ export function W3ExerciseRunner({
             const hasBlank = idx < question.lengths.length;
             const expectedLen = question.lengths[idx] || 4;
             const val = fillValues[idx] ?? "";
+            const isCaseInsensitive = /assembly|8086/i.test(languageLabel);
+            const expectedVal = (question.answers[idx] || "").trim();
+            const typedVal = val.trim();
             const isFieldRight =
               status === "correct" ||
               showAnswer ||
-              (status === "wrong" && val.trim() === (question.answers[idx] || "").trim());
+              (status === "wrong" &&
+                (isCaseInsensitive
+                  ? typedVal.toLowerCase() === expectedVal.toLowerCase()
+                  : typedVal === expectedVal));
             const isFieldWrong = status === "wrong" && !isFieldRight;
 
             return (
@@ -442,7 +451,9 @@ export function W3ExerciseRunner({
           })}
         </div>
         <p className="text-[11px] text-muted-foreground">
-          💡 اكتب الجزء الناقص بدقة (لغة {languageLabel} حساسة لحالة الأحرف Capital / Small) ثم اضغط Enter أو «تحقق من الإجابة».
+          {/assembly|8086/i.test(languageLabel)
+            ? `💡 اكتب الجزء الناقص في كود ${languageLabel} (غير حساسة لحالة الأحرف مثل mov أو MOV) ثم اضغط Enter أو «تحقق من الإجابة».`
+            : `💡 اكتب الجزء الناقص بدقة (لغة ${languageLabel} حساسة لحالة الأحرف Capital / Small) ثم اضغط Enter أو «تحقق من الإجابة».`}
         </p>
       </div>
     );
@@ -549,7 +560,13 @@ export function W3ExerciseRunner({
           <Input
             value={topicSearch}
             onChange={(e) => setTopicSearch(e.target.value)}
-            placeholder="ابحث (Logical, Arrays, LINQ)..."
+            placeholder={
+              /assembly|8086/i.test(languageLabel)
+                ? "ابحث (MUL, CMP, LOOP, Cache)..."
+                : languageLabel === "C"
+                  ? "ابحث (scanf, switch, for)..."
+                  : "ابحث (Logical, Arrays, LINQ)..."
+            }
             className="ps-8 h-8 text-xs bg-secondary/50"
           />
         </div>

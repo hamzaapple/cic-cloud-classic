@@ -9,12 +9,14 @@ import { useQuery } from "@tanstack/react-query";
 import MaterialCard from "@/components/MaterialCard";
 import { BulkOfflineDownloadButton } from "@/components/BulkOfflineDownloadButton";
 import { DhikrTopPill } from "@/components/DhikrBanner";
-import { ArrowRight, ArrowLeft, ChevronLeft, ChevronRight, FolderDown, Share2, Code2, Sparkles, Terminal, Trophy } from "lucide-react";
+import { ArrowRight, ArrowLeft, ChevronLeft, ChevronRight, FolderDown, Share2, Code2, Cpu, Sparkles, Terminal, Trophy } from "lucide-react";
 import {
   loadCSharpCompletedIds,
   CSHARP_W3_LESSONS_TOTAL,
   loadCCompletedIds,
   C_LESSONS_TOTAL,
+  loadAsmCompletedIds,
+  ASM_LESSONS_TOTAL,
 } from "@/lib/csharp-progress";
 import { toast } from "sonner";
 import { playBackSfx, playClickSfx } from "@/hooks/use-sfx";
@@ -517,6 +519,81 @@ const CoursePage = () => {
                       {doneCount > 0
                         ? (lang === "ar" ? "أكمل التعلم الآن" : "Continue Learning")
                         : (lang === "ar" ? "ابدأ تعلم C# الآن" : "Start Learning C#")}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          );
+        })()}
+
+        {/* Interactive "Learn 8086 Assembly with CIC!" Card inside Computer Organization & Assembly Language (CS 220) */}
+        {(course.id === "9fa35c19-bb3a-420b-934c-5f510d23bba1" ||
+          course.id === "b14a5e5c-da49-4d20-bd71-70a7ae38d1ea" ||
+          /computer\s+organization|assembly|cs\s*220|تنظيم\s+الحاسب|لغة\s+التجميع/i.test(`${course.name} ${course.code}`)) && (() => {
+          const doneCount = loadAsmCompletedIds().length;
+          const totalCount = ASM_LESSONS_TOTAL;
+          const pct = Math.min(100, Math.round((doneCount / totalCount) * 100));
+          return (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-8 rounded-2xl p-5 sm:p-6 border border-emerald-500/30 bg-gradient-to-l from-emerald-500/12 via-teal-500/[0.06] to-primary/[0.08] shadow-md backdrop-blur-sm relative overflow-hidden"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
+                      <Sparkles className="w-3 h-3" />
+                      {lang === "ar" ? "منصة تعلم تفاعلية جديدة" : "Interactive Learning Path"}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <Terminal className="w-3 h-3" />
+                      {lang === "ar" ? `${totalCount} درس + محاكي 8086 مباشر + AI` : `${totalCount} Lessons + Live 8086 Emulator + AI`}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                      <Trophy className="w-3 h-3" />
+                      {lang === "ar" ? "اختبار شامل 15 سؤال" : "15-Q Final Exam"}
+                    </span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-display font-extrabold text-foreground flex items-center gap-2.5">
+                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow shrink-0">
+                      <Cpu className="w-5 h-5" />
+                    </span>
+                    {lang === "ar" ? "تعلّم لغة التجميع (Assembly) مع CIC!" : "Learn 8086 Assembly with CIC!"}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
+                    {lang === "ar"
+                      ? "منهج تنظيم الحاسب ولغة التجميع 8086 المطابق لسكاشن CS 220 (من سكشن 1 لحد 10): 24 درساً باللغتين الإنجليزية والعربية بالمعنى، محاكي 8086 مباشر يعرض الـ Registers والأعلام والذاكرة، 46 تمريناً عملياً، ومساعد AI مدمج."
+                      : "Complete interactive CS 220 Computer Organization & 8086 Assembly path (Sections 1–10): 24 bilingual lessons (English default + conceptual Arabic), live in-browser 8086 emulator with Registers/Flags/Memory view, 46 hands-on exercises, and an embedded AI tutor."}
+                  </p>
+                  {doneCount > 0 && (
+                    <div className="pt-1 max-w-xs space-y-1">
+                      <div className="flex justify-between text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                        <span>{lang === "ar" ? "تقدمك الحالي" : "Your Progress"}</span>
+                        <span>{doneCount} / {totalCount} ({pct}%)</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-background/80 overflow-hidden">
+                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClickSfx();
+                      navigate("/learn/assembly");
+                    }}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] cursor-pointer"
+                  >
+                    <Cpu className="w-4 h-4" />
+                    <span>
+                      {doneCount > 0
+                        ? (lang === "ar" ? "أكمل التعلم الآن" : "Continue Learning")
+                        : (lang === "ar" ? "ابدأ تعلم Assembly الآن" : "Start Learning Assembly")}
                     </span>
                   </button>
                 </div>

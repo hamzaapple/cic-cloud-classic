@@ -1,0 +1,654 @@
+[
+  {
+    "topicSlug": "coa_basics",
+    "titleEn": "COA Basics, Memory & Pipelining (Sec 1–2)",
+    "titleAr": "تنظيم الحاسب والذاكرة والـ Pipelining",
+    "lessonId": "coa-intro",
+    "lessonSlug": "asm_coa_intro",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "Which of the following is a Computer Architecture attribute (visible to the programmer)?",
+        "options": [
+          "Instruction Set & Memory Addressing",
+          "Control Signals (+, -, *, /)",
+          "Memory Chip Technology",
+          "Hardware Interfaces to Mouse/Keyboard"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "Which memory level is the FASTEST and located directly inside the CPU?",
+        "options": [
+          "Registers",
+          "L3 Cache",
+          "DRAM",
+          "SSD"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "What is the role of POST during BIOS startup?",
+        "options": [
+          "Power-On Self-Test: checks CPU, RAM, keyboard, display, and storage",
+          "Executes C# and Assembly user programs",
+          "Compresses files on the Hard Disk",
+          "Connects to Cloud Computing servers"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 4,
+        "type": "mcq",
+        "questionHtml": "What is the correct order of the 5 Pipelining stages?",
+        "options": [
+          "Fetch → Decode → Execute → Memory Access → Write Back",
+          "Decode → Fetch → Write Back → Execute → Memory Access",
+          "Execute → Fetch → Decode → Memory Access → Write Back",
+          "Fetch → Execute → Decode → Write Back → Memory Access"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 5,
+        "type": "mcq",
+        "questionHtml": "Which type of memory is NON-volatile and permanently stores startup instructions?",
+        "options": [
+          "ROM",
+          "SRAM",
+          "DRAM",
+          "CPU Registers"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 6,
+        "type": "mcq",
+        "questionHtml": "Cloud Computing is a classic example of:",
+        "options": [
+          "Distributed Computing",
+          "Single-Cycle Pipeline",
+          "ROM Firmware",
+          "Magnetic HDD Storage"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  },
+  {
+    "topicSlug": "registers_flags",
+    "titleEn": "8086 Registers & Flags (Sec 2)",
+    "titleAr": "مسجّلات 8086 وسجل الأعلام",
+    "lessonId": "registers-flags",
+    "lessonSlug": "asm_registers_flags",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "Which 16-bit data register is automatically used as the counter for the LOOP instruction?",
+        "options": [
+          "CX (Counter Register)",
+          "AX (Accumulator)",
+          "BX (Base Register)",
+          "DX (Data Register)"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "How many ALU Status Flags and Non-ALU Control Flags exist in the 8086 Flag Register?",
+        "options": [
+          "6 Status Flags (CF, AF, OF, ZF, PF, SF) and 3 Control Flags (TF, DF, IF)",
+          "3 Status Flags and 6 Control Flags",
+          "4 Status Flags and 4 Control Flags",
+          "8 Status Flags and 1 Control Flag"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "Which register holds the offset address of the NEXT executable instruction?",
+        "options": [
+          "IP (Instruction Pointer)",
+          "SP (Stack Pointer)",
+          "SI (Source Index)",
+          "DS (Data Segment)"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 4,
+        "type": "mcq",
+        "questionHtml": "When is the Zero Flag (ZF) set to 1?",
+        "options": [
+          "When the result of an arithmetic/logic/CMP operation is 0",
+          "When the result is negative",
+          "When an unsigned borrow occurs",
+          "When CX is non-zero"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 5,
+        "type": "mcq",
+        "questionHtml": "Which pair of registers are the Index Registers in 8086?",
+        "options": [
+          "SI and DI",
+          "BP and SP",
+          "CS and DS",
+          "AX and DX"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  },
+  {
+    "topicSlug": "asm_structure",
+    "titleEn": "8086 Structure, MOV, XCHG & Debugging (Sec 3)",
+    "titleAr": "بنية 8086 وأوامر MOV و XCHG",
+    "lessonId": "asm-structure",
+    "lessonSlug": "asm_asm_structure",
+    "questions": [
+      {
+        "index": 1,
+        "type": "fillblank",
+        "promptHtml": "Complete the 2 instructions that initialize the Data Segment (DS) in 8086:",
+        "assignmentCode": "mov ax, @(0)\nmov @(1), ax",
+        "correctCode": "mov ax, @data\nmov ds, ax",
+        "lengths": [
+          5,
+          2
+        ],
+        "answers": [
+          "@data",
+          "ds"
+        ]
+      },
+      {
+        "index": 2,
+        "type": "fillblank",
+        "promptHtml": "Complete the 2 instructions to cleanly terminate a DOS 8086 program:",
+        "assignmentCode": "mov @(0), 4ch\nint @(1)",
+        "correctCode": "mov ah, 4ch\nint 21h",
+        "lengths": [
+          2,
+          3
+        ],
+        "answers": [
+          "ah",
+          "21h"
+        ]
+      },
+      {
+        "index": 3,
+        "type": "fillblank",
+        "promptHtml": "Write the single instruction that swaps the contents of AX and BX:",
+        "assignmentCode": "@(0) ax, bx",
+        "correctCode": "xchg ax, bx",
+        "lengths": [
+          4
+        ],
+        "answers": [
+          "xchg"
+        ]
+      },
+      {
+        "index": 4,
+        "type": "mcq",
+        "questionHtml": "How many bytes does a variable defined with DW occupy in memory?",
+        "options": [
+          "2 bytes (16 bits)",
+          "1 byte (8 bits)",
+          "4 bytes (32 bits)",
+          "8 bytes (64 bits)"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 5,
+        "type": "mcq",
+        "questionHtml": "Which of the following lines is VALID in 8086 Assembly?",
+        "options": [
+          "start:",
+          "xchage ax, bx",
+          "move ds, ax",
+          "mov al, 4ch ; to exit DOS"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  },
+  {
+    "topicSlug": "bitwise_shift",
+    "titleEn": "Bitwise Logic, Shift & Rotate (Sec 3)",
+    "titleAr": "العمليات المنطقية والإزاحة والتدوير",
+    "lessonId": "logic-gates-ops",
+    "lessonSlug": "asm_logic_gates_ops",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "If AX = 00000001b and BX = 00000101b, what is AX after `OR AX, BX`?",
+        "options": [
+          "00000101b (5)",
+          "00000001b (1)",
+          "00000100b (4)",
+          "00000000b (0)"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "What is the result of `XOR AX, AX` for any value in AX?",
+        "options": [
+          "0000h (clears AX to zero)",
+          "FFFFh (all ones)",
+          "AX stays unchanged",
+          "AX is doubled"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "If AX = 0000h, what is AX after executing `NOT AX`?",
+        "options": [
+          "FFFFh",
+          "0001h",
+          "0000h",
+          "8000h"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 4,
+        "type": "mcq",
+        "questionHtml": "What is the difference between `SHR` and `ROR`?",
+        "options": [
+          "SHR fills the left bit with 0; ROR wraps the shifted-out right bit into the left bit",
+          "SHR multiplies by 2; ROR divides by 2",
+          "SHR works only on BX; ROR works only on AX",
+          "There is no difference"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 5,
+        "type": "fillblank",
+        "promptHtml": "Complete the code to shift AX left by 1 bit using CL:",
+        "assignmentCode": "mov @(0), 1h\n@(1) ax, cl",
+        "correctCode": "mov cl, 1h\nshl ax, cl",
+        "lengths": [
+          2,
+          3
+        ],
+        "answers": [
+          "cl",
+          "shl"
+        ]
+      }
+    ]
+  },
+  {
+    "topicSlug": "mul_div",
+    "titleEn": "Multiplication & Division (Sec 4)",
+    "titleAr": "الضرب والقسمة (MUL & DIV)",
+    "lessonId": "mul-instruction",
+    "lessonSlug": "asm_mul_instruction",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "In 16-bit multiplication (`mul bx`), where is the 32-bit product stored?",
+        "options": [
+          "High word in DX, Low word in AX (DX:AX)",
+          "High word in BX, Low word in AX",
+          "Only in CX",
+          "High byte in AH, Low byte in AL"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "If AL = 5h and BL = 10h, what is AX after `mul bl`?",
+        "options": [
+          "0050h",
+          "0015h",
+          "0500h",
+          "0005h"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "In 8-bit division (`div bl`), where are the Quotient and Remainder stored?",
+        "options": [
+          "Quotient in AL, Remainder in AH",
+          "Quotient in AX, Remainder in DX",
+          "Quotient in BL, Remainder in BH",
+          "Quotient in AH, Remainder in AL"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 4,
+        "type": "mcq",
+        "questionHtml": "If AX = 500h and BX = 100h, what are DX and AX after `mul bx`?",
+        "options": [
+          "DX = 0005h, AX = 0000h",
+          "DX = 0000h, AX = 0600h",
+          "DX = 0050h, AX = 0000h",
+          "DX = 0001h, AX = 0500h"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 5,
+        "type": "fillblank",
+        "promptHtml": "Divide AX = 0080h by 2 using 16-bit divisor BX (remember to clear DX first!):",
+        "assignmentCode": "mov @(0), 0\nmov ax, 0080h\nmov bx, 2\n@(1) bx",
+        "correctCode": "mov dx, 0\nmov ax, 0080h\nmov bx, 2\ndiv bx",
+        "lengths": [
+          2,
+          3
+        ],
+        "answers": [
+          "dx",
+          "div"
+        ]
+      }
+    ]
+  },
+  {
+    "topicSlug": "cmp_jumps",
+    "titleEn": "CMP, Flags & Jumps (Sec 5)",
+    "titleAr": "المقارنة والقفزات الشرطية",
+    "lessonId": "cmp-flags",
+    "lessonSlug": "asm_cmp_flags",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "What does `CMP AX, BX` do to the values of AX and BX?",
+        "options": [
+          "Updates flags using AX - BX without changing AX or BX",
+          "Stores AX - BX inside AX",
+          "Swaps AX and BX",
+          "Sets both AX and BX to 0"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "When comparing UNSIGNED bytes `7Fh` and `80h`, which instruction treats `80h` (128) as larger than `7Fh` (127)?",
+        "options": [
+          "JA (Jump if Above)",
+          "JG (Jump if Greater)",
+          "JL (Jump if Less)",
+          "JS (Jump if Sign)"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "After `MOV AX, 10` and `CMP AX, 15`, which flag values are set?",
+        "options": [
+          "CF = 1, SF = 1, ZF = 0",
+          "CF = 0, ZF = 1",
+          "CF = 0, SF = 0, ZF = 0",
+          "ZF = 1, SF = 1"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 4,
+        "type": "mcq",
+        "questionHtml": "Which flag condition triggers `JG` (Jump if Greater — Signed)?",
+        "options": [
+          "SF = OF and ZF = 0",
+          "CF = 0 and ZF = 0",
+          "CF = 1",
+          "ZF = 1"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 5,
+        "type": "fillblank",
+        "promptHtml": "Jump to label `equal` if AX and BX are equal:",
+        "assignmentCode": "@(0) ax, bx\n@(1) equal",
+        "correctCode": "cmp ax, bx\nje equal",
+        "lengths": [
+          3,
+          2
+        ],
+        "answers": [
+          "cmp",
+          "je"
+        ]
+      }
+    ]
+  },
+  {
+    "topicSlug": "loops_arrays",
+    "titleEn": "Loops & Arrays (Sec 6–7)",
+    "titleAr": "الحلقات والمصفوفات (LOOP & LEA)",
+    "lessonId": "loop-instruction",
+    "lessonSlug": "asm_loop_instruction",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "In Section 6: `AL = 4h, BL = 8h, CX = 3`, loop body: `add al, 2h / inc bl / loop L1`. What are the final values of AL and BL?",
+        "options": [
+          "AL = 0Ah, BL = 0Bh",
+          "AL = 08h, BL = 0Ah",
+          "AL = 0Ch, BL = 0Ch",
+          "AL = 06h, BL = 09h"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "What array elements are created by `arr db 3 dup(7)`?",
+        "options": [
+          "[7, 7, 7]",
+          "[3, 3, 3, 3, 3, 3, 3]",
+          "[3, 7]",
+          "[0, 0, 0]"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "If a `DW` array starts at memory address 200, what is the address of its 4th element?",
+        "options": [
+          "206",
+          "203",
+          "204",
+          "208"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 4,
+        "type": "fillblank",
+        "promptHtml": "Load the starting offset of `arr` into BX, and compute factorial 5! using LOOP:",
+        "assignmentCode": "@(0) bx, arr\n; ...\n@(1) fact",
+        "correctCode": "lea bx, arr\n; ...\nloop fact",
+        "lengths": [
+          3,
+          4
+        ],
+        "answers": [
+          "lea",
+          "loop"
+        ]
+      },
+      {
+        "index": 5,
+        "type": "mcq",
+        "questionHtml": "What value is in AX after computing 3^4 in 8086 (in hexadecimal)?",
+        "options": [
+          "0051h (81 decimal)",
+          "0081h",
+          "0027h",
+          "0078h"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  },
+  {
+    "topicSlug": "cache_mapping",
+    "titleEn": "Cache Memory Mapping (Sec 8–9)",
+    "titleAr": "مسائل تقسيم الكاش (Direct / Assoc / Set)",
+    "lessonId": "cache-direct-mapping",
+    "lessonSlug": "asm_cache_direct_mapping",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "A direct-mapped cache has 32 lines and 8-byte blocks with 16-bit addresses. What are the sizes of (Tag | Line | Word)?",
+        "options": [
+          "8 | 5 | 3 bits",
+          "5 | 8 | 3 bits",
+          "8 | 3 | 5 bits",
+          "10 | 3 | 3 bits"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "In Section 9 Q1, for 24-bit Direct Mapping (8 | 14 | 2), what are (Tag | Line | Word) for hex address `111111`?",
+        "options": [
+          "Tag = 11h, Line = 444h, Word = 1h",
+          "Tag = 11h, Line = 111h, Word = 1h",
+          "Tag = 44h, Line = 111h, Word = 1h",
+          "Tag = 22h, Line = 444h, Word = 1h"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "Which address format belongs to Associative Cache Mapping?",
+        "options": [
+          "Tag | Word (no Line/Set field)",
+          "Tag | Line | Word",
+          "Tag | Set | Word",
+          "Line | Word only"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 4,
+        "type": "mcq",
+        "questionHtml": "A 4-way set-associative cache has 64 lines. How many Sets and how many Set bits (d) does it have?",
+        "options": [
+          "16 sets → d = 4 bits",
+          "64 sets → d = 6 bits",
+          "32 sets → d = 5 bits",
+          "4 sets → d = 2 bits"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 5,
+        "type": "mcq",
+        "questionHtml": "Why is the Tag stored inside the Cache along with the data block?",
+        "options": [
+          "To distinguish which memory block is currently stored in that cache line",
+          "To increase RAM capacity",
+          "To replace the Word offset",
+          "To speed up HDD platters"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  },
+  {
+    "topicSlug": "performance_cpi",
+    "titleEn": "CPU Performance: CPI, MIPS & Time (Sec 10)",
+    "titleAr": "تقييم الأداء (CPI و MIPS)",
+    "lessonId": "sec10-performance",
+    "lessonSlug": "asm_sec10_performance",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "A 40 MHz processor runs a program with effective CPI = 1.55. What is its MIPS rate?",
+        "options": [
+          "25.8 MIPS",
+          "62.0 MIPS",
+          "40.0 MIPS",
+          "15.5 MIPS"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "What does a processor speed of `1 GHz` mean?",
+        "options": [
+          "1 billion clock pulses (cycles) per second",
+          "1 million instructions per second",
+          "1 thousand bytes of cache",
+          "1 cycle per program"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "In Section 10 Example 3, Machine A has 90 MIPS (T = 0.20s) and Machine B has 104 MIPS (T = 0.23s). Which machine is actually FASTER?",
+        "options": [
+          "Machine A (shorter Execution Time = 0.20s)",
+          "Machine B (higher MIPS = 104)",
+          "Both are equal",
+          "Cannot be determined"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 4,
+        "type": "mcq",
+        "questionHtml": "If a program executes 100,000,000 instructions in 20 seconds, what is the MIPS value?",
+        "options": [
+          "5 MIPS",
+          "20 MIPS",
+          "100 MIPS",
+          "0.2 MIPS"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 5,
+        "type": "mcq",
+        "questionHtml": "What is the correct formula for Execution Time (T)?",
+        "options": [
+          "T = (Ic × CPI) / Clock Rate",
+          "T = Clock Rate / (Ic × CPI)",
+          "T = (CPI × Clock Rate) / Ic",
+          "T = MIPS × Ic"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  }
+]

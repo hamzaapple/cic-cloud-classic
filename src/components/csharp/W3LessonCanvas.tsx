@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { playClickSfx } from "@/hooks/use-sfx";
 import { runCSharpCode, type CSharpRunResult } from "@/lib/csharp-runner";
 import { runCCode, ensureRunnableC, suggestDefaultCStdin } from "@/lib/c-runner";
+import { runAsmCode, ensureRunnableAsm } from "@/lib/asm-runner";
 import { HighlightedCodeBlock } from "@/lib/code-highlight";
 import {
   type W3Lesson,
@@ -37,7 +38,7 @@ interface W3LessonCanvasProps {
   lesson: W3Lesson;
   demos: Record<string, string>;
   /** Programming language for the in-browser "Try it Yourself" runner */
-  language?: "csharp" | "c";
+  language?: "csharp" | "c" | "assembly";
   /** Current lesson explanation language ("en" default, "ar" meaning-based Arabic) */
   contentLang: CSharpContentLang;
   onChangeContentLang: (lang: CSharpContentLang) => void;
@@ -66,6 +67,7 @@ export function W3LessonCanvas({
   onNavigateSlug,
 }: W3LessonCanvasProps) {
   const isC = language === "c";
+  const isAsm = language === "assembly";
   const isAr = contentLang === "ar";
   const [copiedBlockKey, setCopiedBlockKey] = useState<string | null>(null);
   const [showArabicGuide, setShowArabicGuide] = useState(false);
@@ -75,16 +77,23 @@ export function W3LessonCanvas({
 
   // Interactive "Try it Yourself" Runner Modal State
   const [runnerOpen, setRunnerOpen] = useState(false);
-  const [runnerTitle, setRunnerTitle] = useState(isC ? "Try it Yourself — main.c" : "Try it Yourself — Program.cs");
+  const [runnerTitle, setRunnerTitle] = useState(
+    isAsm ? "Try it Yourself — main.asm" : isC ? "Try it Yourself — main.c" : "Try it Yourself — Program.cs"
+  );
   const [runnerStarterCode, setRunnerStarterCode] = useState("");
   const [runnerCode, setRunnerCode] = useState("");
   const [runnerStdin, setRunnerStdin] = useState("");
   const [runnerResult, setRunnerResult] = useState<CSharpRunResult | null>(null);
 
   const executeCode = (code: string, stdin: string, starter: string): CSharpRunResult =>
-    isC ? runCCode(code, { stdin, starterCode: starter }) : runCSharpCode(code, { stdin, starterCode: starter });
+    isAsm
+      ? runAsmCode(code, { stdin })
+      : isC
+        ? runCCode(code, { stdin, starterCode: starter })
+        : runCSharpCode(code, { stdin, starterCode: starter });
 
-  const ensureRunnable = (code: string) => (isC ? ensureRunnableC(code) : ensureRunnableCSharp(code));
+  const ensureRunnable = (code: string) =>
+    isAsm ? ensureRunnableAsm(code) : isC ? ensureRunnableC(code) : ensureRunnableCSharp(code);
 
   // Reset inline state when lesson changes
   useEffect(() => {
@@ -136,11 +145,15 @@ export function W3LessonCanvas({
       (codeOrDemoId.demoId && demos[codeOrDemoId.demoId]) ||
       ensureRunnable(codeOrDemoId.code || "");
     if (!resolved) return;
-    const defaultStdin = isC
-      ? suggestDefaultCStdin(resolved)
-      : resolved.includes("Console.ReadLine")
-        ? "CIC Student\n20"
-        : "";
+    const defaultStdin = isAsm
+      ? /\bmov\s+ah\s*,\s*(?:1|0?1h)\b/i.test(resolved)
+        ? "A"
+        : ""
+      : isC
+        ? suggestDefaultCStdin(resolved)
+        : resolved.includes("Console.ReadLine")
+          ? "CIC Student\n20"
+          : "";
     const result = executeCode(resolved, defaultStdin, resolved);
     setInlineRuns((prev) => ({ ...prev, [key]: { result, stdinUsed: defaultStdin } }));
   };
@@ -171,7 +184,7 @@ export function W3LessonCanvas({
       }
     }
     return null;
-  }, [lesson, demos, isC]);
+  }, [lesson, demos, isC, isAsm]);
 
   const openTryIt = (codeOrDemoId: { demoId?: string | null; code?: string; title?: string }) => {
     playClickSfx();
@@ -182,11 +195,15 @@ export function W3LessonCanvas({
       toast.error("لا يوجد كود جاهز للتشغيل في هذا المثال");
       return;
     }
-    const defaultStdin = isC
-      ? suggestDefaultCStdin(resolved)
-      : resolved.includes("Console.ReadLine")
-        ? "CIC Student\n20"
-        : "";
+    const defaultStdin = isAsm
+      ? /\bmov\s+ah\s*,\s*(?:1|0?1h)\b/i.test(resolved)
+        ? "A"
+        : ""
+      : isC
+        ? suggestDefaultCStdin(resolved)
+        : resolved.includes("Console.ReadLine")
+          ? "CIC Student\n20"
+          : "";
     setRunnerTitle(codeOrDemoId.title || `Try it Yourself — ${lesson.titleEn}`);
     setRunnerStarterCode(resolved);
     setRunnerCode(resolved);
@@ -199,7 +216,7 @@ export function W3LessonCanvas({
     playClickSfx();
     navigator.clipboard.writeText(code);
     setCopiedBlockKey(key);
-    toast.success(isC ? "تم نسخ كود C بنجاح" : "تم نسخ كود C# بنجاح");
+    toast.success(isAsm ? "تم نسخ كود Assembly بنجاح" : isC ? "تم نسخ كود C بنجاح" : "تم نسخ كود C# بنجاح");
     setTimeout(() => setCopiedBlockKey(null), 1600);
   };
 
@@ -450,6 +467,7 @@ export function W3LessonCanvas({
         <HighlightedCodeBlock
           key={key}
           code={blk.code}
+          language={language}
           className="border border-slate-700/80"
         />
       );
@@ -508,6 +526,7 @@ export function W3LessonCanvas({
         {displayCode && (
           <HighlightedCodeBlock
             code={displayCode}
+            language={language}
             className="border border-slate-700/80 border-s-4 border-s-[#04AA6D]"
           />
         )}
@@ -892,7 +911,9 @@ export function W3LessonCanvas({
             <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0 overflow-y-auto">
               <div className="lg:col-span-7 p-4 border-b lg:border-b-0 lg:border-e border-slate-800 flex flex-col">
                 <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2" dir="ltr">
-                  <span className="font-mono">{isC ? "main.c (Editable)" : "Program.cs (Editable)"}</span>
+                  <span className="font-mono">
+                    {isAsm ? "main.asm — Intel 8086 (Editable)" : isC ? "main.c (Editable)" : "Program.cs (Editable)"}
+                  </span>
                   <span>{runnerCode.split("\n").length} lines</span>
                 </div>
                 <textarea
@@ -916,12 +937,18 @@ export function W3LessonCanvas({
                   rows={16}
                   className="w-full flex-1 bg-transparent text-[#e6edf3] font-mono text-xs sm:text-[13px] leading-relaxed focus:outline-none resize-y"
                 />
-                {(isC ? /\b(scanf|fgets)\s*\(/.test(runnerCode) : runnerCode.includes("Console.ReadLine")) && (
+                {(isAsm
+                  ? /\bmov\s+ah\s*,\s*(?:1|0?1h)\b/i.test(runnerCode)
+                  : isC
+                    ? /\b(scanf|fgets)\s*\(/.test(runnerCode)
+                    : runnerCode.includes("Console.ReadLine")) && (
                   <div className="mt-3 pt-3 border-t border-slate-800 space-y-1">
                     <label className="text-[11px] text-emerald-400 font-semibold block">
-                      {isC
-                        ? "مدخلات scanf() / fgets() (افصل بين القيم بمسافة أو سطر جديد):"
-                        : "مدخلات Console.ReadLine() (كل إدخال في سطر):"}
+                      {isAsm
+                        ? "مدخلات INT 21h (AH=01h — حرف الإدخال):"
+                        : isC
+                          ? "مدخلات scanf() / fgets() (افصل بين القيم بمسافة أو سطر جديد):"
+                          : "مدخلات Console.ReadLine() (كل إدخال في سطر):"}
                     </label>
                     <textarea
                       dir="ltr"
