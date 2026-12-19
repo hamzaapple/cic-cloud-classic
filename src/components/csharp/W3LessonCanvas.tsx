@@ -11,6 +11,9 @@ import {
   Zap,
   Clock,
   Code2,
+  Sparkles,
+  ChevronDown,
+  BookMarked,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -27,6 +30,7 @@ import {
   sanitizeW3InlineHtml,
 } from "@/data/csharp-w3-types";
 import type { CSharpLesson } from "@/data/csharp-curriculum";
+import type { Cs210LessonMeta } from "@/data/csharp-cs210-syllabus";
 import { ContentLangToggle } from "./ContentLangToggle";
 
 interface W3LessonCanvasProps {
@@ -43,6 +47,8 @@ interface W3LessonCanvasProps {
   arLoading?: boolean;
   /** Optional Arabic curriculum companion guide (from CS 210 curriculum) */
   arabicCompanion?: CSharpLesson | null;
+  /** Optional CS 210 syllabus alignment metadata (marks in-syllabus vs collapsible extra details) */
+  syllabusMeta?: Cs210LessonMeta | null;
   /** Navigate to another lesson by its internal slug */
   onNavigateSlug: (slug: string) => void;
 }
@@ -56,12 +62,14 @@ export function W3LessonCanvas({
   arTranslation,
   arLoading = false,
   arabicCompanion,
+  syllabusMeta,
   onNavigateSlug,
 }: W3LessonCanvasProps) {
   const isC = language === "c";
   const isAr = contentLang === "ar";
   const [copiedBlockKey, setCopiedBlockKey] = useState<string | null>(null);
   const [showArabicGuide, setShowArabicGuide] = useState(false);
+  const [showExtraDetails, setShowExtraDetails] = useState(false);
   // Inline Quick-Run results per example block key (run code in 1 click without opening modal!)
   const [inlineRuns, setInlineRuns] = useState<Record<string, { result: CSharpRunResult; stdinUsed: string }>>({});
 
@@ -81,17 +89,26 @@ export function W3LessonCanvas({
   // Reset inline state when lesson changes
   useEffect(() => {
     setShowArabicGuide(false);
+    setShowExtraDetails(false);
     setRunnerOpen(false);
     setRunnerResult(null);
     setInlineRuns({});
   }, [lesson.slug]);
 
-  // Estimate quick read time & extract clickable section anchors for zero-boredom navigation
+  const splitAt =
+    syllabusMeta?.inSyllabus &&
+    typeof syllabusMeta.extraFromBlockIndex === "number" &&
+    syllabusMeta.extraFromBlockIndex > 0 &&
+    syllabusMeta.extraFromBlockIndex < lesson.blocks.length
+      ? syllabusMeta.extraFromBlockIndex
+      : lesson.blocks.length;
+
+  // Estimate quick read time & extract clickable section anchors (only for core visible blocks!)
   const { readMinutes, exampleCount, sectionHeadings } = useMemo(() => {
     let words = 0;
     let exCount = 0;
     const headings: Array<{ idx: number; text: string }> = [];
-    for (let i = 0; i < lesson.blocks.length; i++) {
+    for (let i = 0; i < splitAt; i++) {
       const b = lesson.blocks[i];
       if (b.type === "h2") {
         const arText = isAr ? arTranslation?.blocks?.[String(i)]?.text : undefined;
@@ -111,7 +128,7 @@ export function W3LessonCanvas({
       exampleCount: exCount,
       sectionHeadings: headings,
     };
-  }, [lesson.blocks, isAr, arTranslation]);
+  }, [lesson.blocks, splitAt, isAr, arTranslation]);
 
   const handleQuickRunInline = (key: string, codeOrDemoId: { demoId?: string | null; code?: string }) => {
     playClickSfx();
@@ -683,6 +700,45 @@ export function W3LessonCanvas({
           </div>
         )}
 
+        {/* Out-of-Syllabus Banner (for extra enrichment topics outside CS 210) */}
+        {syllabusMeta && !syllabusMeta.inSyllabus && (
+          <div
+            dir="rtl"
+            className="rounded-xl bg-amber-500/10 border border-amber-500/35 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-foreground/95 leading-relaxed"
+          >
+            <Sparkles className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-bold text-amber-700 dark:text-amber-300 me-1.5">
+                موضوع إضافي (خارج منهج CS 210):
+              </span>
+              <span className="text-muted-foreground">
+                {syllabusMeta.extraReasonAr ||
+                  "هذا الدرس للتوسّع والفهم الإضافي فقط وليس ضمن مواضيع امتحان CS 210 المقررة."}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Concise CS 210 Lecture/Section Focus Note (only when present — keeps syllabus lessons aligned & focused!) */}
+        {syllabusMeta?.inSyllabus && (isAr ? syllabusMeta.focusNoteAr : syllabusMeta.focusNoteEn || syllabusMeta.focusNoteAr) && (
+          <div
+            dir={isAr ? "rtl" : "ltr"}
+            className="rounded-xl bg-[#04AA6D]/10 border border-[#04AA6D]/30 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-foreground/95 leading-relaxed"
+          >
+            <BookMarked className="w-4 h-4 text-[#04AA6D] dark:text-emerald-400 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-bold text-[#04AA6D] dark:text-emerald-400 me-1.5">
+                {isAr
+                  ? `ملخص منهج CS 210 (${syllabusMeta.refAr || "المقرر"}):`
+                  : `CS 210 Focus (${syllabusMeta.refEn || "Syllabus"}):`}
+              </span>
+              <span>
+                {isAr ? syllabusMeta.focusNoteAr : syllabusMeta.focusNoteEn || syllabusMeta.focusNoteAr}
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Conceptual Meaning Overview Banner in Arabic mode */}
         {isAr && arTranslation?.summaryAr && (
           <div
@@ -702,7 +758,53 @@ export function W3LessonCanvas({
           </div>
         )}
 
-        {lesson.blocks.map((blk, idx) => renderBlock(blk, idx))}
+        {/* Core Lesson Blocks (aligned to CS 210 scope) */}
+        {lesson.blocks.slice(0, splitAt).map((blk, idx) => renderBlock(blk, idx))}
+
+        {/* Expandable "عرض تفاصيل أخرى (خارج المنهج)" Drawer for extra blocks beyond CS 210 */}
+        {splitAt < lesson.blocks.length && (
+          <div className="pt-2">
+            <div className="rounded-2xl border border-dashed border-amber-500/40 bg-amber-500/[0.04] overflow-hidden">
+              <button
+                type="button"
+                dir="rtl"
+                onClick={() => {
+                  playClickSfx();
+                  setShowExtraDetails((v) => !v);
+                }}
+                aria-expanded={showExtraDetails}
+                className="w-full px-4 py-3 flex items-center justify-between gap-3 text-start hover:bg-amber-500/[0.08] transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-bold text-foreground">
+                      {showExtraDetails
+                        ? "إخفاء التفاصيل الإضافية (خارج المنهج)"
+                        : "عرض تفاصيل أخرى (خارج منهج CS 210)"}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground">
+                      معلومات وأمثلة إضافية للتوسّع فقط — غير مطلوبة في حدود محاضرات CS 210
+                    </div>
+                  </div>
+                </div>
+                <ChevronDown
+                  className={`w-4 h-4 text-amber-600 dark:text-amber-300 shrink-0 transition-transform duration-200 ${
+                    showExtraDetails ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {showExtraDetails && (
+                <div className="px-4 sm:px-5 pb-5 pt-3 border-t border-amber-500/20 space-y-4">
+                  {lesson.blocks.slice(splitAt).map((blk, relIdx) => renderBlock(blk, splitAt + relIdx))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Quick Launch Playground button if the page only had inline tables/demos */}
         {primaryExample && !lesson.blocks.some((b) => b.type === "example") && (

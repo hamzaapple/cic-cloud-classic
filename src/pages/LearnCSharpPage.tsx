@@ -20,6 +20,8 @@ import {
   Loader2,
   PanelRightOpen,
   Zap,
+  Flag,
+  BookMarked,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -46,6 +48,13 @@ import {
   type ArabicLessonsMap,
   type ArabicExercisesMap,
 } from "@/data/csharp-w3-types";
+import {
+  getCs210LessonMeta,
+  getCs210SyllabusUnit,
+  isLessonInCs210Syllabus,
+  CS210_LAST_SYLLABUS_LESSON_ID,
+  CS210_SYLLABUS_TOTAL,
+} from "@/data/csharp-cs210-syllabus";
 import { W3LessonCanvas } from "@/components/csharp/W3LessonCanvas";
 import { W3ExerciseRunner } from "@/components/csharp/W3ExerciseRunner";
 import { ContentLangToggle } from "@/components/csharp/ContentLangToggle";
@@ -79,6 +88,7 @@ const GROUP_ACCENTS: Record<string, string> = {
   "C# Tutorial": "from-emerald-500 to-teal-500",
   "C# Methods": "from-violet-500 to-purple-500",
   "C# Classes": "from-blue-500 to-cyan-500",
+  "CS 210 — Lec 12": "from-emerald-600 to-teal-600",
   "C# Errors": "from-rose-500 to-red-500",
   "C# Problem Solving": "from-amber-500 to-orange-500",
   "C# Data Structures": "from-indigo-500 to-blue-500",
@@ -303,8 +313,30 @@ export default function LearnCSharpPage() {
   }, [lessons, lessonId]);
 
   const lesson: W3Lesson | undefined = lessons[activeLessonIndex];
-  const prevLesson = activeLessonIndex > 0 ? lessons[activeLessonIndex - 1] : null;
-  const nextLesson = activeLessonIndex < lessons.length - 1 ? lessons[activeLessonIndex + 1] : null;
+  const syllabusMeta = useMemo(
+    () => (lesson ? getCs210LessonMeta(lesson) : null),
+    [lesson]
+  );
+
+  // Ordered navigation streams: core CS 210 syllabus (65 lessons ending at Lec 12 File I/O) vs extra enrichment lessons (72)
+  const syllabusOrderedLessons = useMemo(
+    () => lessons.filter((l) => isLessonInCs210Syllabus(l.id)),
+    [lessons]
+  );
+  const extraOrderedLessons = useMemo(
+    () => lessons.filter((l) => !isLessonInCs210Syllabus(l.id)),
+    [lessons]
+  );
+
+  const isInSyllabus = Boolean(syllabusMeta?.inSyllabus);
+  const activeStream = isInSyllabus ? syllabusOrderedLessons : extraOrderedLessons;
+  const activeStreamIdx = lesson ? activeStream.findIndex((l) => l.id === lesson.id) : -1;
+  const prevLesson = activeStreamIdx > 0 ? activeStream[activeStreamIdx - 1] : null;
+  const nextLesson =
+    activeStreamIdx >= 0 && activeStreamIdx < activeStream.length - 1
+      ? activeStream[activeStreamIdx + 1]
+      : null;
+  const isAtSyllabusEnd = Boolean(lesson && lesson.id === CS210_LAST_SYLLABUS_LESSON_ID);
 
   // Match optional Arabic companion lesson from existing CS 210 curriculum
   const arabicCompanion: CSharpLesson | null = useMemo(() => {
@@ -462,6 +494,16 @@ export default function LearnCSharpPage() {
       totalExercisesCount={totalExercisesCount}
       examLabel="25 سؤال OOP"
       groupAccents={GROUP_ACCENTS}
+      syllabusConfig={{
+        syllabusLabel: "منهج CS 210",
+        isInSyllabus: (l) => isLessonInCs210Syllabus(l.id),
+        getLessonRef: (l) => getCs210LessonMeta(l).refAr,
+        getSyllabusUnit: (l) => getCs210SyllabusUnit(l),
+        boundaryTitleAr: "نهاية منهج CS 210 (OOP)",
+        boundaryDescAr:
+          "كل ما سبق مطابق لمحاضرات وسكاشن المنهج حتى محاضرة 12 (Exceptions و File I/O) مع UML و Windows Forms GUI في العملي. ما يلي مواضيع إضافية خارج المنهج.",
+        extraSectionLabelAr: "عرض مواضيع أخرى (خارج المنهج)",
+      }}
       onSelectLesson={goToLesson}
       onOpenExercises={() => openExerciseArena(lesson?.exerciseTopic || "operators_logical")}
       onOpenQuiz={() => {
@@ -500,8 +542,9 @@ export default function LearnCSharpPage() {
               تعلم سي شارب مع CIC!
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              {lessons.length || 137} درساً تفاعلياً باللغتين الإنجليزية والعربية بالمعنى • {Object.keys(demos).length || 352} مثال قابل للتشغيل المباشر •{" "}
-              {exercises.length || 85} موضوع تمارين ({totalExercisesCount || 438} تمرين عملي) + مساعد AI مدمج
+              {syllabusOrderedLessons.length || CS210_SYLLABUS_TOTAL} درساً مطابقاً لمنهج CS 210 (+{" "}
+              {extraOrderedLessons.length || 72} موضوعاً إضافياً للتوسّع) • {Object.keys(demos).length || 352} مثال مباشر •{" "}
+              {totalExercisesCount || 438} تمرين عملي + مساعد AI مدمج
             </p>
           </div>
 
@@ -656,16 +699,39 @@ export default function LearnCSharpPage() {
                   <div className="glass-card rounded-2xl p-5 sm:p-6 border border-border/60 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white bg-gradient-to-r ${
-                            GROUP_ACCENTS[lesson.group] || "from-[#04AA6D] to-teal-500"
-                          }`}
-                        >
-                          {lesson.groupAr}
-                        </span>
-                        <span className="text-xs text-muted-foreground font-mono" dir="ltr">
-                          {lesson.titleEn}
-                        </span>
+                        {isInSyllabus ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#04AA6D] text-white shadow-sm">
+                            <BookMarked className="w-3 h-3" />
+                            ضمن منهج CS 210
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
+                            <Sparkles className="w-3 h-3" />
+                            خارج المنهج (إثرائي)
+                          </span>
+                        )}
+                        {isInSyllabus && syllabusMeta?.refAr ? (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-secondary text-foreground/85 border border-border/60">
+                            {syllabusMeta.refAr}
+                          </span>
+                        ) : (
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white bg-gradient-to-r ${
+                              GROUP_ACCENTS[lesson.group] || "from-amber-500 to-orange-500"
+                            }`}
+                          >
+                            {lesson.groupAr}
+                          </span>
+                        )}
+                        {!isInSyllabus && (
+                          <button
+                            type="button"
+                            onClick={() => goToLesson("oop")}
+                            className="text-[11px] font-bold text-[#04AA6D] hover:underline cursor-pointer"
+                          >
+                            العودة لمنهج CS 210 ←
+                          </button>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
@@ -705,7 +771,9 @@ export default function LearnCSharpPage() {
 
                     <div>
                       <h2 className="text-xl sm:text-2xl font-display font-bold text-foreground">
-                        {activeLessonIndex + 1}. {lesson.titleAr}
+                        {isInSyllabus && activeStreamIdx >= 0
+                          ? `${activeStreamIdx + 1}. ${lesson.titleAr}`
+                          : lesson.titleAr}
                       </h2>
                       <p className="text-xs text-muted-foreground font-mono mt-0.5" dir="ltr">
                         {lesson.titleEn}
@@ -726,7 +794,9 @@ export default function LearnCSharpPage() {
                           الدرس السابق
                         </Button>
                         <span className="text-xs text-muted-foreground font-medium">
-                          درس {activeLessonIndex + 1} من {lessons.length}
+                          {isInSyllabus
+                            ? `درس ${activeStreamIdx + 1} من ${activeStream.length} (منهج CS 210)`
+                            : `موضوع إضافي ${activeStreamIdx + 1} من ${activeStream.length} (خارج المنهج)`}
                         </span>
                         {nextLesson ? (
                           <Button
@@ -750,8 +820,14 @@ export default function LearnCSharpPage() {
                       </div>
                       <div className="h-1 rounded-full bg-secondary overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#04AA6D] to-teal-400 transition-all duration-300"
-                          style={{ width: `${Math.round(((activeLessonIndex + 1) / Math.max(1, lessons.length)) * 100)}%` }}
+                          className={`h-full rounded-full transition-all duration-300 ${
+                            isInSyllabus
+                              ? "bg-gradient-to-r from-[#04AA6D] to-teal-400"
+                              : "bg-gradient-to-r from-amber-500 to-orange-400"
+                          }`}
+                          style={{
+                            width: `${Math.round(((Math.max(0, activeStreamIdx) + 1) / Math.max(1, activeStream.length)) * 100)}%`,
+                          }}
                         />
                       </div>
                     </div>
@@ -766,6 +842,7 @@ export default function LearnCSharpPage() {
                     arTranslation={arLessons?.[lesson.id] || null}
                     arLoading={arLoading}
                     arabicCompanion={arabicCompanion}
+                    syllabusMeta={syllabusMeta}
                     onNavigateSlug={(slug) => goToLesson(slug)}
                   />
 
@@ -784,6 +861,47 @@ export default function LearnCSharpPage() {
                       arExercises={arExercises}
                       arLoading={arLoading}
                     />
+                  )}
+
+                  {/* End-of-Syllabus Celebration & Boundary Card on the Final CS 210 Lesson (Lec 12: File I/O) */}
+                  {isAtSyllabusEnd && (
+                    <div className="glass-card rounded-2xl p-5 border-2 border-dashed border-amber-500/45 bg-gradient-to-l from-emerald-500/[0.08] via-background to-amber-500/[0.08] space-y-3">
+                      <div className="flex items-start gap-3">
+                        <span className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+                          <Flag className="w-5 h-5" />
+                        </span>
+                        <div className="space-y-1">
+                          <h3 className="text-base sm:text-lg font-display font-extrabold text-foreground">
+                            🎯 هنا ينتهي منهج CS 210 (Object-Oriented Programming)!
+                          </h3>
+                          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                            ممتاز! كده غطّيت كل دروس محاضرات وسكاشن C# و OOP حتى محاضرة 12 (Exception Handling &amp; File I/O).
+                            تقدر دلوقتي تدخل <strong>الاختبار الشامل</strong>، أو تتصفح <strong>المواضيع الإضافية (خارج المنهج)</strong> للتوسّع فقط.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <Button
+                          size="sm"
+                          onClick={handleCompleteAndNext}
+                          className="gap-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white"
+                        >
+                          <Trophy className="w-4 h-4" />
+                          تقدّم للاختبار الشامل (25 سؤال OOP)
+                        </Button>
+                        {extraOrderedLessons[0] && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => goToLesson(extraOrderedLessons[0].id)}
+                            className="gap-1.5 border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10"
+                          >
+                            <Sparkles className="w-3.5 h-3.5" />
+                            عرض مواضيع أخرى (خارج المنهج)
+                          </Button>
+                        )}
+                      </div>
+                    </div>
                   )}
 
                   {/* Bottom Prev / Complete & Next Action Card */}

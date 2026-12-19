@@ -472,7 +472,7 @@ const CoursePage = () => {
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                       <Terminal className="w-3 h-3" />
-                      {lang === "ar" ? `${totalCount} درس + محرر كود مباشر + AI` : `${totalCount} Lessons + Live Editor + AI`}
+                      {lang === "ar" ? "65 درس منهجنا + مواضيع إضافية + AI" : "65 CS 210 Lessons + Extras + AI"}
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                       <Trophy className="w-3 h-3" />
@@ -487,8 +487,8 @@ const CoursePage = () => {
                   </h2>
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
                     {lang === "ar"
-                      ? "منهج C# والبرمجة الشيئية (OOP) التفاعلي المتكامل داخل CIC Cloud: 137 درساً باللغتين الإنجليزية والعربية بالمعنى، محرر كود مباشر داخل المتصفح، و438 تمريناً عملياً + مساعد AI مدمج لأي سؤال."
-                      : "Complete interactive C# & OOP curriculum inside CIC Cloud: 137 bilingual lessons (English default + conceptual Arabic), live in-browser C# playground, 438 hands-on exercises, and an embedded AI tutor."}
+                      ? "منهج C# والبرمجة الشيئية (OOP) المطابق لمحاضرات وسكاشن CS 210 (65 درساً محدداً بعلامة نهاية المنهج + مواضيع وتفاصيل إضافية خارج المنهج للتوسّع)، محرر كود مباشر، 438 تمريناً، ومساعد AI مدمج."
+                      : "Interactive C# & OOP path aligned with CS 210 lectures & labs (65 core syllabus lessons clearly marked up to Lec 12 + collapsible extra topics), live C# playground, 438 exercises, and an embedded AI tutor."}
                   </p>
                   {doneCount > 0 && (
                     <div className="pt-1 max-w-xs space-y-1">
