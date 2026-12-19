@@ -1,0 +1,1234 @@
+[
+  {
+    "id": "fp-intro",
+    "slug": "fp_intro",
+    "group": "GUI & Basics (Labs 1–2)",
+    "groupAr": "الأساسيات وواجهات WinForms (سكشن 1–2)",
+    "label": "File Processing vs Organization",
+    "titleEn": "Introduction: File Processing vs File Organization",
+    "titleAr": "مقدمة: معالجة الملفات وتنظيم الملفات (Lab 1)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "fp_basics",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "What is a File?"
+      },
+      {
+        "type": "p",
+        "html": "A <strong>File</strong> is a collection of related data or information stored permanently on secondary storage (disk) under a specific name so it remains available after the program terminates. Unlike <code>RAM</code> (volatile), disk files are persistent. C# views any file as a <strong>sequential stream of bytes</strong>."
+      },
+      {
+        "type": "h2",
+        "text": "File Processing vs File Organization"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Comparison",
+          "File Processing",
+          "File Organization"
+        ],
+        "rows": [
+          [
+            {
+              "text": "Main Question"
+            },
+            {
+              "text": "What do we do with the file?"
+            },
+            {
+              "text": "How is data arranged inside the file?"
+            }
+          ],
+          [
+            {
+              "text": "Focus"
+            },
+            {
+              "text": "Operations"
+            },
+            {
+              "text": "Structure / Arrangement"
+            }
+          ],
+          [
+            {
+              "text": "Examples"
+            },
+            {
+              "text": "Create, Read, Write, Update, Delete"
+            },
+            {
+              "text": "Sequential, Random (Direct), Indexed"
+            }
+          ],
+          [
+            {
+              "text": "Goal"
+            },
+            {
+              "text": "Manage and manipulate data"
+            },
+            {
+              "text": "Efficient storage and fast access"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Text Files vs Binary Files"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong>Text Files (<code>.txt</code>, <code>.csv</code>):</strong> Store data as human-readable characters. You can open them in Notepad and read their contents directly.",
+          "<strong>Binary Files (<code>.bin</code>, <code>.dat</code>):</strong> Store data in compact binary (0/1) format. Faster and more efficient for structured data, not directly readable in a plain text editor."
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Example: Representing a Structured Record in Memory vs File",
+        "descriptionHtml": "See how a student/bank record in C# is formatted as a human-readable CSV text line vs its byte length:",
+        "demoId": "fp_lab1_record_bytes",
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        int id = 101;\n        string name = \"Ahmed\";\n        double balance = 4500.5;\n        string textRecord = id + \",\" + name + \",\" + balance;\n        Console.WriteLine(\"Text Record: \" + textRecord);\n        Console.WriteLine(\"Record Length (chars/bytes): \" + textRecord.Length);\n        Console.WriteLine(\"With Windows CRLF (\\r\\n): \" + (textRecord.Length + 2) + \" bytes\");\n    }\n}"
+      }
+    ],
+    "demoIds": [
+      "fp_lab1_record_bytes"
+    ]
+  },
+  {
+    "id": "winforms-gui",
+    "slug": "fp_winforms_gui",
+    "group": "GUI & Basics (Labs 1–2)",
+    "groupAr": "الأساسيات وواجهات WinForms (سكشن 1–2)",
+    "label": "Windows Forms & Controls",
+    "titleEn": "Windows Forms GUI, Controls & Properties (Lab 1)",
+    "titleAr": "مقدمة Windows Forms وأدوات التحكم والخصائص (Lab 1)",
+    "isSub": true,
+    "parentSlug": "fp_intro",
+    "exerciseTopic": "fp_basics",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "What is a GUI & Windows Forms App?"
+      },
+      {
+        "type": "p",
+        "html": "<strong>GUI (Graphical User Interface)</strong> lets users interact with software using graphical elements (windows, buttons, text boxes, menus) instead of a console. In Visual Studio: <strong>Create a new project → Windows Forms App (.NET Framework) → Project Name & Location → Create</strong>."
+      },
+      {
+        "type": "h2",
+        "text": "4 Key Windows in Visual Studio Designer"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Window",
+          "Role"
+        ],
+        "rows": [
+          [
+            {
+              "text": "ToolBox"
+            },
+            {
+              "text": "Displays UI controls (Button, TextBox, Label, RadioButton...) to drag onto the Form."
+            }
+          ],
+          [
+            {
+              "text": "Form"
+            },
+            {
+              "text": "The visual desktop window canvas where you design your application."
+            }
+          ],
+          [
+            {
+              "text": "Properties"
+            },
+            {
+              "text": "Configures control attributes: Text, Name, Font, ForeColor, BackColor, Enabled, Focused, Height, Width, Visible, AutoSize."
+            }
+          ],
+          [
+            {
+              "text": "Solution Explorer"
+            },
+            {
+              "text": "Lists project files, forms, and references to navigate and manage the project."
+            }
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Essential Controls Used in CS 221 Labs"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong><code>Label</code>:</strong> Displays static read-only text to guide the user.",
+          "<strong><code>TextBox</code>:</strong> Accepts text input from the user (accessed via <code>textBox1.Text</code>; cleared via <code>.Clear()</code> or <code>= null</code>).",
+          "<strong><code>Button</code>:</strong> Triggers an action when clicked (<code>Click</code> event); can be toggled with <code>btn.Enabled = true/false</code>.",
+          "<strong><code>RadioButton</code>:</strong> Lets the user pick exactly ONE option from a group (check <code>radioButton1.Checked</code>).",
+          "<strong><code>MessageBox</code>:</strong> A <strong>modal window</strong> that blocks other actions until closed: <code>MessageBox.Show(text, caption, MessageBoxButtons.OK, MessageBoxIcon.Information);</code>."
+        ]
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>Exam Tip:</strong> Remember that <code>MessageBox</code> is a <strong>modal window</strong> — the user cannot click anything else in the Form until they dismiss the MessageBox!"
+        ]
+      }
+    ],
+    "demoIds": []
+  },
+  {
+    "id": "event-handlers",
+    "slug": "fp_event_handlers",
+    "group": "GUI & Basics (Labs 1–2)",
+    "groupAr": "الأساسيات وواجهات WinForms (سكشن 1–2)",
+    "label": "Event Handlers & Calculators",
+    "titleEn": "Event Handlers: Counter & Calculators (Labs 1 & 2)",
+    "titleAr": "معالجات الأحداث (Event Handlers) وتطبيقات الآلة الحاسبة (Lab 1 & 2)",
+    "isSub": true,
+    "parentSlug": "fp_intro",
+    "exerciseTopic": "fp_basics",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "How Event-Driven GUI Programming Works"
+      },
+      {
+        "type": "p",
+        "html": "An <strong>Event</strong> is an action performed while interacting with the GUI (clicking a button, pressing Enter in a TextBox, selecting a RadioButton, closing a window). Pattern: <strong>User acts → Program detects event → Event Handler method runs</strong>."
+      },
+      {
+        "type": "example",
+        "title": "Lab 1 Example: Increment Counter (button1_Click)",
+        "descriptionHtml": "Reads a number from <code>textBox1.Text</code>, parses it to <code>int</code>, adds 1, and converts back with <code>.ToString()</code>:",
+        "demoId": "fp_lab1_counter",
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        // Simulated Lab 1 Form1: button1_Click\n        string textBox1_Text = \"5\";\n        for (int click = 1; click <= 3; click++)\n        {\n            int number = int.Parse(textBox1_Text) + 1;\n            textBox1_Text = number.ToString();\n            Console.WriteLine(\"After Click \" + click + \" -> textBox1.Text = \" + textBox1_Text);\n        }\n    }\n}"
+      },
+      {
+        "type": "example",
+        "title": "Lab 2 Example: RadioButton & 4-Button Calculator (with Divide-by-Zero Guard)",
+        "descriptionHtml": "Notice the explicit <code>(double)no1 / no2</code> cast to prevent integer truncation AND the <code>if (num2 == 0)</code> check before division!",
+        "demoId": "fp_lab2_calc",
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        double num1 = double.Parse(\"15\");\n        double num2 = double.Parse(\"4\");\n\n        Console.WriteLine(\"Add: \" + (num1 + num2));\n        Console.WriteLine(\"Sub: \" + (num1 - num2));\n        Console.WriteLine(\"Mul: \" + (num1 * num2));\n\n        if (num2 == 0)\n        {\n            Console.WriteLine(\"MessageBox: Can't divide by zero\");\n        }\n        else\n        {\n            Console.WriteLine(\"Div: \" + (num1 / num2));\n        }\n    }\n}"
+      }
+    ],
+    "demoIds": [
+      "fp_lab1_counter",
+      "fp_lab2_calc"
+    ]
+  },
+  {
+    "id": "open-file-dialog",
+    "slug": "fp_open_file_dialog",
+    "group": "GUI & Basics (Labs 1–2)",
+    "groupAr": "الأساسيات وواجهات WinForms (سكشن 1–2)",
+    "label": "OpenFileDialog & Paths",
+    "titleEn": "Picking File Paths with OpenFileDialog (Lab 2)",
+    "titleAr": "اختيار مسار الملف باستخدام OpenFileDialog (Lab 2)",
+    "isSub": true,
+    "parentSlug": "fp_intro",
+    "exerciseTopic": "fp_basics",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Getting a File Path Dynamically"
+      },
+      {
+        "type": "p",
+        "html": "In WinForms, <code>OpenFileDialog</code> opens the standard Windows file browser dialog. After calling <code>ShowDialog()</code>, check if the user clicked <code>Cancel</code>, then read the full selected path from <code>ofd.FileName</code>."
+      },
+      {
+        "type": "code",
+        "code": "private void open_file_Click(object sender, EventArgs e)\n{\n    OpenFileDialog ofd = new OpenFileDialog();\n    DialogResult res = ofd.ShowDialog();\n    if (res == DialogResult.Cancel)\n        return;\n\n    string fileName = ofd.FileName;\n    textBox1.Text = fileName;\n}"
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>Verbatim Strings (<code>@</code>):</strong> When hardcoding Windows paths in C# (like Lab 5), use <code>@\"D:\\fo\\Sec6.txt\"</code> so backslashes <code>\\</code> are not treated as escape characters like <code>\\n</code> or <code>\\t</code>!"
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Example: Parsing a File Path Selected by OpenFileDialog",
+        "descriptionHtml": "See how a chosen path is inspected and validated before opening a stream:",
+        "demoId": "fp_lab2_path",
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string fileName = @\"D:\\FileProcessing\\BankAccounts.txt\";\n        int lastSlash = fileName.LastIndexOf('\\\\');\n        string folder = fileName.Substring(0, lastSlash);\n        string shortName = fileName.Substring(lastSlash + 1);\n\n        Console.WriteLine(\"Selected FileName: \" + fileName);\n        Console.WriteLine(\"Directory: \" + folder);\n        Console.WriteLine(\"File Name: \" + shortName);\n        Console.WriteLine(\"Index File Name: index_\" + shortName);\n    }\n}"
+      }
+    ],
+    "demoIds": [
+      "fp_lab2_path"
+    ]
+  },
+  {
+    "id": "file-access-methods",
+    "slug": "fp_access_methods",
+    "group": "System.IO & File Class (Lab 3)",
+    "groupAr": "مكتبة System.IO وكلاس File (سكشن 3)",
+    "label": "Access Methods & Streams",
+    "titleEn": "File Access Methods & System.IO Stream Classes (Lab 3)",
+    "titleAr": "طرق الوصول للملفات وكلاسات System.IO (Lab 3)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "fp_file_class",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Three File Access Methods"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Access Method",
+          "How It Works",
+          "Course Lab"
+        ],
+        "rows": [
+          [
+            {
+              "text": "Sequential Access"
+            },
+            {
+              "text": "Reads/writes records one by one from start to end."
+            },
+            {
+              "text": "Labs 5, 6, 7"
+            }
+          ],
+          [
+            {
+              "text": "Random (Direct) Access"
+            },
+            {
+              "text": "Jumps directly to a specific byte offset using Seek()."
+            },
+            {
+              "text": "Labs 6, 7, 8"
+            }
+          ],
+          [
+            {
+              "text": "Indexed Access"
+            },
+            {
+              "text": "Uses a sorted Index File (Key → Byte Offset) to locate records fast."
+            },
+            {
+              "text": "Lab 8"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Core Stream Classes in System.IO"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong><code>using System.IO;</code></strong> — Mandatory namespace at the top of every File Processing form!",
+          "<strong><code>FileStream</code>:</strong> Low-level byte stream for BOTH input (reading) and output (writing) + supports <code>Seek()</code> and <code>Position</code>.",
+          "<strong><code>StreamReader</code>:</strong> Wraps a <code>FileStream</code> for easy <strong>text input</strong> (<code>ReadLine()</code>, <code>ReadToEnd()</code>, <code>Read(char[], ...)</code>).",
+          "<strong><code>StreamWriter</code>:</strong> Wraps a <code>FileStream</code> for easy <strong>text output</strong> (<code>Write()</code>, <code>WriteLine()</code>, <code>Flush()</code>)."
+        ]
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>Why wrap <code>FileStream</code>?</strong> <code>FileStream</code> opens the disk channel with exact <code>FileMode</code> & <code>FileAccess</code> and lets you move byte-by-byte with <code>Seek()</code>, while <code>StreamReader</code>/<code>StreamWriter</code> translate characters and lines cleanly on top of it."
+        ]
+      }
+    ],
+    "demoIds": []
+  },
+  {
+    "id": "file-static-methods",
+    "slug": "fp_file_static_methods",
+    "group": "System.IO & File Class (Lab 3)",
+    "groupAr": "مكتبة System.IO وكلاس File (سكشن 3)",
+    "label": "Static Methods of File",
+    "titleEn": "Static Methods of the File Class (Lab 3)",
+    "titleAr": "الدوال الثابتة في كلاس File (Lab 3)",
+    "isSub": true,
+    "parentSlug": "fp_access_methods",
+    "exerciseTopic": "fp_file_class",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "All 9 Static Methods of System.IO.File (Lab 3)"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Static Method",
+          "Return Type",
+          "What It Does"
+        ],
+        "rows": [
+          [
+            {
+              "text": "File.Exists(path)"
+            },
+            {
+              "text": "bool"
+            },
+            {
+              "text": "Returns true if the file exists on disk, false otherwise."
+            }
+          ],
+          [
+            {
+              "text": "File.Copy(src, dst)"
+            },
+            {
+              "text": "void"
+            },
+            {
+              "text": "Copies a file to a new destination path (keeps original)."
+            }
+          ],
+          [
+            {
+              "text": "File.Move(src, dst)"
+            },
+            {
+              "text": "void"
+            },
+            {
+              "text": "Moves (or renames) a file to a new location (removes original)."
+            }
+          ],
+          [
+            {
+              "text": "File.Delete(path)"
+            },
+            {
+              "text": "void"
+            },
+            {
+              "text": "Permanently deletes the specified file."
+            }
+          ],
+          [
+            {
+              "text": "File.Create(path)"
+            },
+            {
+              "text": "FileStream"
+            },
+            {
+              "text": "Creates/overwrites a file and returns its associated FileStream."
+            }
+          ],
+          [
+            {
+              "text": "File.Open(path, mode)"
+            },
+            {
+              "text": "FileStream"
+            },
+            {
+              "text": "Opens a file with specified mode/access and returns its FileStream."
+            }
+          ],
+          [
+            {
+              "text": "File.GetCreationTime(path)"
+            },
+            {
+              "text": "DateTime"
+            },
+            {
+              "text": "Returns when the file was created."
+            }
+          ],
+          [
+            {
+              "text": "File.GetLastAccessTime(path)"
+            },
+            {
+              "text": "DateTime"
+            },
+            {
+              "text": "Returns when the file was last accessed."
+            }
+          ],
+          [
+            {
+              "text": "File.GetLastWriteTime(path)"
+            },
+            {
+              "text": "DateTime"
+            },
+            {
+              "text": "Returns when the file was last modified."
+            }
+          ]
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Lab 3 Example: File Metadata Inspector + Copy/Move Logic",
+        "descriptionHtml": "Simulates the exact Lab 3 KeyDown (<code>Keys.Enter</code>) check and Copy vs Move behavior:",
+        "demoId": "fp_lab3_file_ops",
+        "code": "using System;\nusing System.Collections.Generic;\n\nclass Program\n{\n    static void Main()\n    {\n        // Simulated disk files for Lab 3\n        Dictionary<string, string> disk = new Dictionary<string, string>();\n        disk[\"D:\\\\data.txt\"] = \"Hello File Processing Lab 3!\";\n\n        string fileName = \"D:\\\\data.txt\";\n        if (disk.ContainsKey(fileName))\n        {\n            Console.WriteLine(\"File Exists\");\n            Console.WriteLine(\"Created: 2026-10-10 09:00:00\");\n            Console.WriteLine(\"Last Access: 2026-10-15 11:30:00\");\n            Console.WriteLine(\"Last Modified: 2026-10-15 11:25:00\");\n\n            // File.Copy keeps source & creates destination\n            disk[\"D:\\\\backup.txt\"] = disk[fileName];\n            Console.WriteLine(\"Copied -> backup.txt exists: \" + disk.ContainsKey(\"D:\\\\backup.txt\"));\n\n            // File.Move creates destination & removes source\n            disk[\"D:\\\\moved.txt\"] = disk[\"D:\\\\backup.txt\"];\n            disk.Remove(\"D:\\\\backup.txt\");\n            Console.WriteLine(\"Moved -> backup.txt exists: \" + disk.ContainsKey(\"D:\\\\backup.txt\") + \", moved.txt exists: \" + disk.ContainsKey(\"D:\\\\moved.txt\"));\n        }\n    }\n}"
+      }
+    ],
+    "demoIds": [
+      "fp_lab3_file_ops"
+    ]
+  },
+  {
+    "id": "lab3-file-info-copy-move",
+    "slug": "fp_lab3_forms",
+    "group": "System.IO & File Class (Lab 3)",
+    "groupAr": "مكتبة System.IO وكلاس File (سكشن 3)",
+    "label": "Lab 3 WinForms Code",
+    "titleEn": "Lab 3 Complete Forms: File Info, Copy & Move",
+    "titleAr": "كود سكشن 3 الكامل: عرض معلومات الملف والنسخ والنقل (Lab 3)",
+    "isSub": true,
+    "parentSlug": "fp_access_methods",
+    "exerciseTopic": "fp_file_class",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Lab 3 Form 1: File Metadata on Keys.Enter"
+      },
+      {
+        "type": "code",
+        "code": "private void textBox1_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter)\n    {\n        string fileName = textBox1.Text;\n        if (File.Exists(fileName))\n        {\n            textBox2.Text = \"File Exists\\r\\n\";\n            textBox2.Text += \"Created: \" + File.GetCreationTime(fileName);\n            textBox2.Text += \"\\r\\nLast Access: \" + File.GetLastAccessTime(fileName);\n            textBox2.Text += \"\\r\\nLast Modified: \" + File.GetLastWriteTime(fileName);\n        }\n        else\n        {\n            MessageBox.Show(fileName + \" doesn't exist\", \"File Error\",\n                MessageBoxButtons.OK, MessageBoxIcon.Error);\n        }\n    }\n}"
+      },
+      {
+        "type": "h2",
+        "text": "Lab 3 Form 2: Copy & Move Buttons"
+      },
+      {
+        "type": "code",
+        "code": "private void btnCopy_Click(object sender, EventArgs e)\n{\n    File.Copy(txtFile1.Text, txtFile2.Text);\n    MessageBox.Show(\"Copied\", \"File Copied Successfully\",\n        MessageBoxButtons.OK, MessageBoxIcon.Information);\n}\n\nprivate void btnMove_Click(object sender, EventArgs e)\n{\n    File.Move(txtFile1.Text, txtFile2.Text);\n    MessageBox.Show(\"Moved\", \"File Moved Successfully\",\n        MessageBoxButtons.OK, MessageBoxIcon.Information);\n}"
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>WinForms TextBox Tip:</strong> In a multiline WinForms <code>TextBox</code>, always use <code>\\r\\n</code> (CRLF) for newlines and set <code>Multiline = true</code> in Properties!"
+        ]
+      }
+    ],
+    "demoIds": []
+  },
+  {
+    "id": "filemode-fileaccess",
+    "slug": "fp_filemode_fileaccess",
+    "group": "FileStream & Modes (Lab 4)",
+    "groupAr": "FileStream وأوضاع الفتح (سكشن 4)",
+    "label": "FileMode, FileAccess & Streams",
+    "titleEn": "Physical vs Logical File, FileMode (6) & FileAccess (3) (Lab 4)",
+    "titleAr": "الملف الفيزيائي والمنطقي وحالات FileMode و FileAccess (Lab 4)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "fp_filemode",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Physical File vs Logical File"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong>Physical File:</strong> A real collection of bytes stored on a disk or tape (e.g., <code>D:\\data\\Sec6.txt</code>).",
+          "<strong>Logical File:</strong> A software \"channel\" (like a telephone line — the <code>FileStream</code> object <code>myFile</code>) that connects your C# program to the physical file on disk."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "All 6 FileMode Values (Exam Comparison Table!)"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "FileMode",
+          "If File EXISTS",
+          "If File DOES NOT EXIST"
+        ],
+        "rows": [
+          [
+            {
+              "text": "FileMode.Append"
+            },
+            {
+              "text": "Opens and adds new data at the END"
+            },
+            {
+              "text": "Creates a new file and writes to it"
+            }
+          ],
+          [
+            {
+              "text": "FileMode.Create"
+            },
+            {
+              "text": "Deletes old file & creates a fresh empty file"
+            },
+            {
+              "text": "Creates a new file"
+            }
+          ],
+          [
+            {
+              "text": "FileMode.CreateNew"
+            },
+            {
+              "text": "Throws IOException (ERROR!)"
+            },
+            {
+              "text": "Creates a new file"
+            }
+          ],
+          [
+            {
+              "text": "FileMode.Open"
+            },
+            {
+              "text": "Opens existing file"
+            },
+            {
+              "text": "Throws FileNotFoundException (ERROR!)"
+            }
+          ],
+          [
+            {
+              "text": "FileMode.OpenOrCreate"
+            },
+            {
+              "text": "Opens existing file (keeps data)"
+            },
+            {
+              "text": "Creates a new file"
+            }
+          ],
+          [
+            {
+              "text": "FileMode.Truncate"
+            },
+            {
+              "text": "Keeps file, clears ALL content to 0 bytes"
+            },
+            {
+              "text": "Throws FileNotFoundException (ERROR!)"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "All 3 FileAccess Permissions"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong><code>FileAccess.Read</code>:</strong> Read existing data only (use with <code>StreamReader</code>).",
+          "<strong><code>FileAccess.Write</code>:</strong> Write new data only (use with <code>StreamWriter</code>).",
+          "<strong><code>FileAccess.ReadWrite</code>:</strong> Both read and write on the same <code>FileStream</code> (used in Labs 6, 7, 8!)."
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Example: Predicting FileMode Behavior Automatically",
+        "descriptionHtml": "Run this C# test to see which <code>FileMode</code> options succeed vs throw an error!",
+        "demoId": "fp_lab4_filemode_check",
+        "code": "using System;\n\nclass Program\n{\n    static string CheckMode(string mode, bool exists)\n    {\n        if (mode == \"CreateNew\" && exists) return \"ERROR (File already exists!)\";\n        if ((mode == \"Open\" || mode == \"Truncate\") && !exists) return \"ERROR (File not found!)\";\n        if (mode == \"Truncate\") return \"Keeps file, wipes content to 0 bytes\";\n        if (mode == \"Create\") return exists ? \"Overwrites with brand new empty file\" : \"Creates new file\";\n        if (mode == \"Append\") return exists ? \"Opens at END to append\" : \"Creates new file\";\n        if (mode == \"OpenOrCreate\") return exists ? \"Opens existing file\" : \"Creates new file\";\n        return \"Opens existing file\";\n    }\n\n    static void Main()\n    {\n        string[] modes = { \"Append\", \"Create\", \"CreateNew\", \"Open\", \"OpenOrCreate\", \"Truncate\" };\n        foreach (string m in modes)\n        {\n            Console.WriteLine(m + \" | Exists=true  -> \" + Program.CheckMode(m, true));\n            Console.WriteLine(m + \" | Exists=false -> \" + Program.CheckMode(m, false));\n        }\n    }\n}"
+      }
+    ],
+    "demoIds": [
+      "fp_lab4_filemode_check"
+    ]
+  },
+  {
+    "id": "lab4-read-write",
+    "slug": "fp_lab4_read_write",
+    "group": "FileStream & Modes (Lab 4)",
+    "groupAr": "FileStream وأوضاع الفتح (سكشن 4)",
+    "label": "ReadToEnd & WriteLine",
+    "titleEn": "Lab 4 Practical: Reading (StreamReader) & Writing (StreamWriter)",
+    "titleAr": "تطبيق سكشن 4: القراءة الكاملة والكتابة في الملف (Lab 4)",
+    "isSub": true,
+    "parentSlug": "fp_filemode_fileaccess",
+    "exerciseTopic": "fp_filemode",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Reading an Entire File with StreamReader.ReadToEnd()"
+      },
+      {
+        "type": "code",
+        "code": "private void textBox1_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter)\n    {\n        string fileName = textBox1.Text;\n        if (File.Exists(fileName))\n        {\n            FileStream myfile = new FileStream(fileName, FileMode.Open, FileAccess.Read);\n            StreamReader sr = new StreamReader(myfile);\n            textBox2.Text = sr.ReadToEnd();\n            sr.Close();\n            myfile.Close();\n        }\n        else\n        {\n            MessageBox.Show(\"File doesn't exist\");\n        }\n    }\n}"
+      },
+      {
+        "type": "h2",
+        "text": "Writing to a File with StreamWriter.WriteLine()"
+      },
+      {
+        "type": "code",
+        "code": "private void button1_Click(object sender, EventArgs e)\n{\n    string fileName = textBox1.Text;\n    FileStream myFile = new FileStream(fileName, FileMode.Create, FileAccess.Write);\n    StreamWriter sw = new StreamWriter(myFile);\n    sw.WriteLine(textBox2.Text);\n    sw.Close();\n    myFile.Close();\n    textBox1.Text = null;\n    MessageBox.Show(\"Saved\", \"File Saved Successfully\",\n        MessageBoxButtons.OK, MessageBoxIcon.Information);\n}"
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>Critical Closing Order:</strong> Always close the outer wrapper first (<code>sw.Close()</code> or <code>sr.Close()</code>) BEFORE closing <code>myFile.Close()</code>! Forgetting <code>sw.Close()</code> or <code>sw.Flush()</code> leaves written text stuck in the memory buffer so your file looks empty!"
+        ]
+      }
+    ],
+    "demoIds": []
+  },
+  {
+    "id": "sequential-records-delimiters",
+    "slug": "fp_sequential_records",
+    "group": "Sequential Files & Counters (Lab 5)",
+    "groupAr": "الملفات المتتابعة والسجلات (سكشن 5)",
+    "label": "Records, Fields & Delimiters",
+    "titleEn": "Sequential Files, Records, Fields & Delimiters (Lab 5)",
+    "titleAr": "الملفات المتتابعة، السجلات، الحقول، والفواصل (Lab 5)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "fp_sequential",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Hierarchy of Data in a Sequential File"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong>Field:</strong> A single piece of data (e.g., <code>Acc_Id</code>, <code>fName</code>, <code>sName</code>, <code>balance</code>).",
+          "<strong>Record:</strong> A complete row describing one entity (e.g., <code>101,Ahmed,Ali,5000</code>).",
+          "<strong>Delimiter:</strong> A special separator character (such as comma <code>','</code> or pipe <code>'|'</code>) placed between fields so <code>record.Split(',')</code> recovers each field into a <code>string[]</code> array.",
+          "<strong>Sequential File:</strong> Stores records one after another in order; reading goes line-by-line via <code>sr.ReadLine()</code> until it returns <code>null</code> (End of File)."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Focus Navigation on Keys.Enter (Lab 5 UX)"
+      },
+      {
+        "type": "code",
+        "code": "private void Acc_Id_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter) fName.Focus();\n}\nprivate void fName_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter) sName.Focus();\n}\nprivate void sName_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter) balance.Focus();\n}"
+      },
+      {
+        "type": "example",
+        "title": "Example: Formatting & Splitting Delimited Records",
+        "descriptionHtml": "See how <code>WriteLine</code> builds a CSV record and <code>Split(',')</code> extracts <code>field[0..3]</code>:",
+        "demoId": "fp_lab5_split",
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string record = \"101,Sara,Hassan,7500\";\n        string[] field = record.Split(',');\n\n        Console.WriteLine(\"Acc_Id:  \" + field[0]);\n        Console.WriteLine(\"First:   \" + field[1]);\n        Console.WriteLine(\"Second:  \" + field[2]);\n        Console.WriteLine(\"Balance: \" + field[3]);\n        Console.WriteLine(\"Fields (Words) in record: \" + field.Length);\n    }\n}"
+      }
+    ],
+    "demoIds": [
+      "fp_lab5_split"
+    ]
+  },
+  {
+    "id": "lab5-employee-register",
+    "slug": "fp_lab5_employee_register",
+    "group": "Sequential Files & Counters (Lab 5)",
+    "groupAr": "الملفات المتتابعة والسجلات (سكشن 5)",
+    "label": "Employee Form & Counters",
+    "titleEn": "Lab 5: Employee Register Form (Append, Read Next & Counters)",
+    "titleAr": "سكشن 5: فورم تسجيل الموظفين وعدّاد الحروف والكلمات والأسطر (Lab 5)",
+    "isSub": true,
+    "parentSlug": "fp_sequential_records",
+    "exerciseTopic": "fp_sequential",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Lab 5: Save (Append) + Read + Read Next"
+      },
+      {
+        "type": "code",
+        "code": "// Save Button (FileMode.Append keeps old records!)\nprivate void button1_Click(object sender, EventArgs e)\n{\n    myFile = new FileStream(fileName, FileMode.Append, FileAccess.Write);\n    sw = new StreamWriter(myFile);\n    sw.WriteLine(Acc_Id.Text + \",\" + fName.Text + \",\" + sName.Text + \",\" + balance.Text);\n    sw.Close();\n    myFile.Close();\n    Acc_Id.Text = fName.Text = sName.Text = balance.Text = null;\n}\n\n// Read Button\nprivate void button2_Click(object sender, EventArgs e)\n{\n    myFile = new FileStream(fileName, FileMode.Open, FileAccess.Read);\n    sr = new StreamReader(myFile);\n    button3.Enabled = true;\n}"
+      },
+      {
+        "type": "example",
+        "title": "Lab 5 Live Simulation: Read Next + Character, Word & Line Counters",
+        "descriptionHtml": "Runs the exact Lab 5 loop counting <code>Charcount += record.Length</code>, <code>wordCount += field.Length</code>, and <code>lineCount++</code>:",
+        "demoId": "fp_lab5_counters",
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] fileLines = {\n            \"101,Ahmed,Ali,5000\",\n            \"102,Mona,Tarek,8200\",\n            \"103,Omar,Saeed,3400\"\n        };\n\n        int charCount = 0;\n        int wordCount = 0;\n        int lineCount = 0;\n\n        foreach (string record in fileLines)\n        {\n            charCount += record.Length;\n            string[] field = record.Split(',');\n            wordCount += field.Length;\n            lineCount++;\n            Console.WriteLine(\"Record #\" + lineCount + \": ID=\" + field[0] + \", Name=\" + field[1] + \" \" + field[2] + \", Balance=\" + field[3]);\n        }\n\n        Console.WriteLine(\"--- End of File (No more record) ---\");\n        Console.WriteLine(\"Character Count: \" + charCount);\n        Console.WriteLine(\"Word Count: \" + wordCount);\n        Console.WriteLine(\"Line Count: \" + lineCount);\n    }\n}"
+      }
+    ],
+    "demoIds": [
+      "fp_lab5_counters"
+    ]
+  },
+  {
+    "id": "seeking-and-bank-form",
+    "slug": "fp_lab6_seek_bank",
+    "group": "Seek, Delete & Squeeze (Labs 6–7)",
+    "groupAr": "التحرك Seek والحذف والضغط (سكشن 6–7)",
+    "label": "Seek() & Bank Form (Lab 6)",
+    "titleEn": "Lab 6: Seeking on File & Bank Form (Insert, Read, Search)",
+    "titleAr": "سكشن 6: التحرك بـ Seek وفورم البنك (إدخال، قراءة، بحث)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "fp_seek_delete",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Moving the File Pointer with FileStream.Seek()"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Seek Statement",
+          "Meaning"
+        ],
+        "rows": [
+          [
+            {
+              "text": "myFile.Seek(0, SeekOrigin.Begin)"
+            },
+            {
+              "text": "Jump to byte 0 (the very beginning of the file)."
+            }
+          ],
+          [
+            {
+              "text": "myFile.Seek(0, SeekOrigin.End)"
+            },
+            {
+              "text": "Jump to the very end of the file (before inserting a new record)."
+            }
+          ],
+          [
+            {
+              "text": "myFile.Seek(offset, SeekOrigin.Begin)"
+            },
+            {
+              "text": "Jump directly to exact byte number `offset` (used in Delete & Index Search!)."
+            }
+          ],
+          [
+            {
+              "text": "myFile.Seek(n, SeekOrigin.Current)"
+            },
+            {
+              "text": "Move `n` bytes forward (+) or backward (−) from current Position."
+            }
+          ]
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Why sw.Flush() Is Mandatory in Lab 6!"
+      },
+      {
+        "type": "p",
+        "html": "In Lab 6, the file stays OPEN until the user clicks <code>Close</code>. Calling <code>sw.Flush()</code> immediately pushes buffered text onto disk right after <code>sw.WriteLine(record)</code> so subsequent <code>Read</code> or <code>Search</code> operations see the new record!"
+      },
+      {
+        "type": "example",
+        "title": "Lab 6 Example: Sequential Search by Account ID (search_Click)",
+        "descriptionHtml": "Reads line by line, splits by <code>','</code>, compares <code>int.Parse(field[0]) == accnom</code>, and returns immediately when found:",
+        "demoId": "fp_lab6_search",
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] bankFile = {\n            \"101,Ahmed,Ali,5000\",\n            \"105,Salma,Tarek,9200\",\n            \"108,Youssef,Adel,4100\"\n        };\n\n        int accnom = 105;\n        bool found = false;\n\n        foreach (string line in bankFile)\n        {\n            string[] field = line.Split(',');\n            if (int.Parse(field[0]) == accnom)\n            {\n                Console.WriteLine(\"Found Account #\" + accnom);\n                Console.WriteLine(\"First Name:  \" + field[1]);\n                Console.WriteLine(\"Second Name: \" + field[2]);\n                Console.WriteLine(\"Balance:     \" + field[3]);\n                found = true;\n                break;\n            }\n        }\n        if (!found) Console.WriteLine(\"Not found\");\n    }\n}"
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>Lab 7 Subtle Bug Alert!</strong> In Lab 7 PDF page 3, <code>return;</code> was accidentally placed right outside the <code>if</code> inside the <code>while</code> loop (making it check only line 1!). Always keep <code>return;</code> <strong>INSIDE</strong> the <code>if (int.Parse(field[0]) == accnom)</code> block — just like Lab 6!"
+        ]
+      }
+    ],
+    "demoIds": [
+      "fp_lab6_search"
+    ]
+  },
+  {
+    "id": "lab7-logical-delete",
+    "slug": "fp_lab7_delete",
+    "group": "Seek, Delete & Squeeze (Labs 6–7)",
+    "groupAr": "التحرك Seek والحذف والضغط (سكشن 6–7)",
+    "label": "Logical Delete (* & +2)",
+    "titleEn": "Lab 7: Logical Deletion with '*' Marker & Byte Offset (+2)",
+    "titleAr": "سكشن 7: الحذف المنطقي بعلامة (*) وحساب الإزاحة count += line.Length + 2",
+    "isSub": true,
+    "parentSlug": "fp_lab6_seek_bank",
+    "exerciseTopic": "fp_seek_delete",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "How Logical Deletion Works in Lab 7"
+      },
+      {
+        "type": "p",
+        "html": "Instead of rewriting the whole file on every delete, we mark the record as deleted in-place by overwriting its very first byte with <code>'*'</code> (a tombstone marker). To jump back to the start of the matched line, we track <code>int count = 0;</code> and add <code>line.Length + 2</code> after each line!"
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>Why <code>+ 2</code> in <code>count += line.Length + 2;</code>?</strong> Because <code>sr.ReadLine()</code> strips the Windows line terminator <code>\\r\\n</code> (Carriage Return + Line Feed = <strong>2 bytes</strong>) from the returned string, but those 2 bytes STILL exist on disk inside the <code>FileStream</code>!"
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Lab 7 Exact Algorithm: Byte-Offset Tracking & '*' Overwrite",
+        "descriptionHtml": "Watch how <code>count</code> computes the exact starting byte of each record (including <code>+ 2</code> for <code>\\r\\n</code>) and marks ID <code>105</code> with <code>'*'</code>:",
+        "demoId": "fp_lab7_delete",
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] lines = {\n            \"101,Ahmed,Ali,5000\",\n            \"105,Salma,Tarek,9200\",\n            \"108,Youssef,Adel,4100\"\n        };\n\n        string targetId = \"105\";\n        int count = 0;\n\n        for (int i = 0; i < lines.Length; i++)\n        {\n            string line = lines[i];\n            string[] field = line.Split(',');\n            Console.WriteLine(\"Line \" + i + \" starts at byte offset: \" + count + \" -> \" + line);\n\n            if (field[0] == targetId)\n            {\n                // Equivalent to: myFile.Seek(count, SeekOrigin.Begin); sw.Write(\"*\");\n                lines[i] = \"*\" + line.Substring(1);\n                Console.WriteLine(\"  => Seek(\" + count + \", Begin) & Write('*') -> \" + lines[i]);\n            }\n            count += line.Length + 2; // +2 bytes for Windows \\r\\n\n        }\n    }\n}"
+      }
+    ],
+    "demoIds": [
+      "fp_lab7_delete"
+    ]
+  },
+  {
+    "id": "lab7-squeeze",
+    "slug": "fp_lab7_squeeze",
+    "group": "Seek, Delete & Squeeze (Labs 6–7)",
+    "groupAr": "التحرك Seek والحذف والضغط (سكشن 6–7)",
+    "label": "Squeeze / Compaction",
+    "titleEn": "Lab 7: Squeeze Operation — Removing '*' Deleted Records",
+    "titleAr": "سكشن 7: عملية الضغط (Squeeze) للتخلص نهائياً من السجلات المحذوفة",
+    "isSub": true,
+    "parentSlug": "fp_lab6_seek_bank",
+    "exerciseTopic": "fp_seek_delete",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "What Is Squeeze (Physical Compaction)?"
+      },
+      {
+        "type": "p",
+        "html": "Logical deletion leaves dead records starting with <code>'*'</code> wasting space. <strong>Squeeze</strong> permanently reclaims that space by copying only active records (<code>if (line[0] != '*')</code>) into a brand-new clean file (<code>Squeeze.txt</code>)."
+      },
+      {
+        "type": "code",
+        "code": "private void sq_btn_Click(object sender, EventArgs e)\n{\n    string line;\n    myFile.Seek(0, SeekOrigin.Begin);\n    FileStream SQfile = new FileStream(\"Squeeze.txt\", FileMode.Create, FileAccess.Write);\n    StreamWriter SQwriter = new StreamWriter(SQfile);\n\n    while ((line = sr.ReadLine()) != null)\n    {\n        if (line[0] != '*')\n        {\n            SQwriter.WriteLine(line);\n            SQwriter.Flush();\n        }\n    }\n    SQwriter.Close();\n    SQfile.Close();\n}"
+      },
+      {
+        "type": "example",
+        "title": "Lab 7 Live Simulation: Running Squeeze on a File with '*' Records",
+        "descriptionHtml": "Filters out deleted records (<code>line[0] == '*'</code>) and outputs the compacted <code>Squeeze.txt</code>:",
+        "demoId": "fp_lab7_squeeze",
+        "code": "using System;\nusing System.Collections.Generic;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] original = {\n            \"101,Ahmed,Ali,5000\",\n            \"*05,Salma,Tarek,9200\",\n            \"108,Youssef,Adel,4100\",\n            \"*12,Nour,Hany,6000\",\n            \"115,Mona,Khaled,7800\"\n        };\n\n        List<string> squeezeTxt = new List<string>();\n        foreach (string line in original)\n        {\n            if (line.Length > 0 && line[0] != '*')\n            {\n                squeezeTxt.Add(line);\n            }\n        }\n\n        Console.WriteLine(\"Before Squeeze: \" + original.Length + \" records\");\n        Console.WriteLine(\"After Squeeze (Squeeze.txt): \" + squeezeTxt.Count + \" active records\");\n        foreach (string r in squeezeTxt)\n        {\n            Console.WriteLine(\"  \" + r);\n        }\n    }\n}"
+      }
+    ],
+    "demoIds": [
+      "fp_lab7_squeeze"
+    ]
+  },
+  {
+    "id": "index-file-concept",
+    "slug": "fp_lab8_index_concept",
+    "group": "Primary Index File (Lab 8)",
+    "groupAr": "ملف الفهرسة الأساسي Index File (سكشن 8)",
+    "label": "Primary Index Concept",
+    "titleEn": "Lab 8: Primary Index File Architecture (Data File + Index File)",
+    "titleAr": "سكشن 8: فكرة ملف الفهرسة الأساسي (Data File + Index File)",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "fp_index",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Why Use a Primary Index File?"
+      },
+      {
+        "type": "p",
+        "html": "In Labs 6–7, searching scanned the entire data file sequentially — slow for large files! In <strong>Lab 8</strong>, we keep two synchronized files and two parallel in-memory arrays (<code>int[] keys</code> and <code>int[] locs</code>):"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Component",
+          "Name in Lab 8",
+          "Purpose"
+        ],
+        "rows": [
+          [
+            {
+              "text": "Data File"
+            },
+            {
+              "text": "test.txt (myFile)"
+            },
+            {
+              "text": "Stores full variable-length CSV records (ID,fName,sName,balance)."
+            }
+          ],
+          [
+            {
+              "text": "Index File"
+            },
+            {
+              "text": "index_test.txt (myIndexFile)"
+            },
+            {
+              "text": "Stores fixed-length pairs: Key (10 chars) + Byte Offset loc (10 chars)."
+            }
+          ],
+          [
+            {
+              "text": "In-Memory Arrays"
+            },
+            {
+              "text": "keys[100], locs[100], n_rec"
+            },
+            {
+              "text": "Always kept SORTED ascending by Key for ultra-fast lookup!"
+            }
+          ],
+          [
+            {
+              "text": "Byte Offset Capture"
+            },
+            {
+              "text": "long loc = myFile.Position;"
+            },
+            {
+              "text": "Captured right after Seek(0, End) and BEFORE WriteLine(record)!"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "note",
+        "paragraphs": [
+          "<strong>Golden Rule of <code>myFile.Position</code>:</strong> Always read <code>long loc = myFile.Position;</code> AFTER <code>myFile.Seek(0, SeekOrigin.End)</code> and <strong>BEFORE</strong> <code>sWriter.WriteLine(record)</code> — otherwise you would record the END of the record instead of its START!"
+        ]
+      }
+    ],
+    "demoIds": []
+  },
+  {
+    "id": "lab8-insert-shift-fixedlen",
+    "slug": "fp_lab8_insert_rewrite",
+    "group": "Primary Index File (Lab 8)",
+    "groupAr": "ملف الفهرسة الأساسي Index File (سكشن 8)",
+    "label": "Insert (Shift Down) & FixedLen",
+    "titleEn": "Lab 8: Sorted insert_key (Shift Down), fixed_length & Rewrite/Load Index",
+    "titleAr": "سكشن 8: الإدراج المرتّب (Shift Down) و fixed_length وحفظ/تحميل الفهرس",
+    "isSub": true,
+    "parentSlug": "fp_lab8_index_concept",
+    "exerciseTopic": "fp_index",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "1. Sorted Insertion with Shift Down (insert_key)"
+      },
+      {
+        "type": "p",
+        "html": "Notice the loop direction when shifting down: <code>for (j = n_rec - 1; j >= i; j--)</code> goes <strong>backward</strong> so we don't overwrite elements before copying them to <code>j + 1</code>! Both <code>keys[]</code> and <code>locs[]</code> MUST shift together."
+      },
+      {
+        "type": "h2",
+        "text": "2. Fixed-Length Padding (fixed_length) & Rewrite/Load"
+      },
+      {
+        "type": "p",
+        "html": "Why does Lab 8 pad every key and location to 10 characters (<code>key_len = 10, loc_len = 10</code>) when writing <code>index_test.txt</code> with <code>FileMode.Truncate</code>? So <code>load_index_Click</code> can read exact fixed chunks via <code>indexReader.Read(key, 0, key_len)</code> and <code>Convert.ToInt32(new string(key))</code>!"
+      },
+      {
+        "type": "example",
+        "title": "Lab 8 Live Trace: insert_key (Shift Down) + fixed_length Formatting",
+        "descriptionHtml": "Insert keys <code>50, 20, 35, 10</code> out of order and watch <code>keys[]</code>, <code>locs[]</code>, and the fixed-length index file stay perfectly sorted:",
+        "demoId": "fp_lab8_insert_shift",
+        "code": "using System;\n\nclass Program\n{\n    static string fixed_length(int k, int len)\n    {\n        string s = Convert.ToString(k);\n        int len_k = s.Length;\n        for (int i = 1; i <= len - len_k; i++) s = s + \" \";\n        return s;\n    }\n\n    static void Main()\n    {\n        int[] keys = new int[100];\n        int[] locs = new int[100];\n        int n_rec = 0;\n\n        int[] inputKeys = { 50, 20, 35, 10 };\n        int[] inputLocs = { 0, 22, 45, 68 };\n\n        for (int idx = 0; idx < inputKeys.Length; idx++)\n        {\n            int k = inputKeys[idx];\n            int newloc = inputLocs[idx];\n            bool flag = false;\n            int i, j;\n            for (i = 0; i < n_rec; i++)\n            {\n                if (k < keys[i]) { flag = true; break; }\n            }\n            if (flag)\n            {\n                for (j = n_rec - 1; j >= i; j--) // Shift Down\n                {\n                    keys[j + 1] = keys[j];\n                    locs[j + 1] = locs[j];\n                }\n                keys[i] = k;\n                locs[i] = newloc;\n            }\n            else\n            {\n                keys[n_rec] = k;\n                locs[n_rec] = newloc;\n            }\n            n_rec++;\n        }\n\n        Console.WriteLine(\"Sorted Index File (10-char Key | 10-char Loc):\");\n        for (int i = 0; i < n_rec; i++)\n        {\n            string s1 = Program.fixed_length(keys[i], 10);\n            string s2 = Program.fixed_length(locs[i], 10);\n            Console.WriteLine(\"[\" + s1 + \"|\" + s2 + \"]\");\n        }\n    }\n}"
+      }
+    ],
+    "demoIds": [
+      "fp_lab8_insert_shift"
+    ]
+  },
+  {
+    "id": "lab8-index-search-delete",
+    "slug": "fp_lab8_search_delete",
+    "group": "Primary Index File (Lab 8)",
+    "groupAr": "ملف الفهرسة الأساسي Index File (سكشن 8)",
+    "label": "Index Search & Delete (Shift Up)",
+    "titleEn": "Lab 8: Direct Search via Index & Indexed Delete (Shift Up)",
+    "titleAr": "سكشن 8: البحث المباشر بالفهرس والحذف مع الإزاحة لأعلى (Shift Up)",
+    "isSub": true,
+    "parentSlug": "fp_lab8_index_concept",
+    "exerciseTopic": "fp_index",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "1. O(1) Disk Seek via search_primary_index()"
+      },
+      {
+        "type": "code",
+        "code": "int search_primary_index(int k)\n{\n    for (int i = 0; i < n_rec; i++)\n    {\n        if (k == keys[i]) return locs[i];\n    }\n    return -1;\n}\n\n// Direct jump on disk!\nint loc = search_primary_index(acc);\nif (loc != -1)\n{\n    myFile.Seek(loc, SeekOrigin.Begin);\n    string line = sReader.ReadLine();\n    string[] field = line.Split(',');\n}"
+      },
+      {
+        "type": "h2",
+        "text": "2. Indexed Delete: '*' on Disk + Shift Up in Index Arrays"
+      },
+      {
+        "type": "p",
+        "html": "When deleting via Primary Index: (1) Find <code>loc = search_primary_index(acc)</code>; (2) Jump directly with <code>myFile.Seek(loc, SeekOrigin.Begin)</code> and overwrite byte 0 with <code>sWriter.Write(\"*\"); sWriter.Flush();</code>; (3) Remove the entry from <code>keys[]</code> & <code>locs[]</code> using <strong>Shift Up</strong> (<code>keys[j] = keys[j+1]</code>) and decrement <code>n_rec--</code>!"
+      },
+      {
+        "type": "example",
+        "title": "Lab 8 Live Trace: Indexed Search + Delete with Shift Up",
+        "descriptionHtml": "Searches for key <code>35</code> (jumps straight to offset <code>45</code>), then deletes key <code>20</code> using <strong>Shift Up</strong>:",
+        "demoId": "fp_lab8_search_delete",
+        "code": "using System;\n\nclass Program\n{\n    static int search_primary_index(int[] keys, int[] locs, int n_rec, int k)\n    {\n        for (int i = 0; i < n_rec; i++)\n            if (k == keys[i]) return locs[i];\n        return -1;\n    }\n\n    static void Main()\n    {\n        int[] keys = { 10, 20, 35, 50, 0 };\n        int[] locs = { 68, 22, 45, 0, 0 };\n        int n_rec = 4;\n\n        int foundLoc = Program.search_primary_index(keys, locs, n_rec, 35);\n        Console.WriteLine(\"Search key 35 -> Direct Seek byte offset = \" + foundLoc);\n\n        int delAcc = 20;\n        int delLoc = Program.search_primary_index(keys, locs, n_rec, delAcc);\n        if (delLoc != -1)\n        {\n            Console.WriteLine(\"Delete key 20 -> Seek(\" + delLoc + \", Begin) & Write('*')\");\n            int i;\n            for (i = 0; i < n_rec; i++)\n                if (keys[i] == delAcc) break;\n\n            for (int j = i; j < n_rec - 1; j++) // Shift Up\n            {\n                keys[j] = keys[j + 1];\n                locs[j] = locs[j + 1];\n            }\n            n_rec--;\n        }\n\n        Console.WriteLine(\"Index after Shift Up (n_rec = \" + n_rec + \"):\");\n        for (int i = 0; i < n_rec; i++)\n            Console.WriteLine(\"  Key=\" + keys[i] + \" -> Offset=\" + locs[i]);\n    }\n}"
+      }
+    ],
+    "demoIds": [
+      "fp_lab8_search_delete"
+    ]
+  },
+  {
+    "id": "project-blueprint",
+    "slug": "fp_project_guide",
+    "group": "Course Project Guide",
+    "groupAr": "دليل المشروع النهائي (Project Guidelines)",
+    "label": "Project Requirements & Ideas",
+    "titleEn": "File Processing Project Blueprint, Mandatory Rules & Ideas",
+    "titleAr": "دليل مشروع File Processing الكامل: الشروط، الأفكار، والملفات",
+    "isSub": false,
+    "parentSlug": null,
+    "exerciseTopic": "fp_project",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Mandatory Project Rules & Minimum Checklist"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "<strong>Team Size:</strong> Maximum <strong>5 students</strong> — ALL team members must be with the <strong>same TA</strong>.",
+          "<strong>Platform:</strong> Must be built with <strong>C# Windows Forms</strong>.",
+          "<strong>Forms (2+):</strong> At least <strong>2 different forms</strong> with clear navigation (e.g., <code>MainForm</code>, <code>BooksForm</code>, <code>BorrowingForm</code>) + input validation & error messages.",
+          "<strong>Files (2+):</strong> At least <strong>2 actively used files</strong> serving different purposes (e.g., <code>Books.txt</code> for master data + <code>Transactions.txt</code> for borrow/return logs).",
+          "<strong>Full CRUD + Key:</strong> Delimited multi-field records with a <strong>unique key</strong> supporting Insert, Display, Search, Update, and Delete (logical <code>*</code> + Squeeze or Indexed!)."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "10 Approved Suggested Project Ideas"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Project Idea",
+          "Suggested 2 Files"
+        ],
+        "rows": [
+          [
+            {
+              "text": "Library Management System"
+            },
+            {
+              "text": "Books.txt + Transactions.txt"
+            }
+          ],
+          [
+            {
+              "text": "Student Management System"
+            },
+            {
+              "text": "Students.txt + Enrollments.txt"
+            }
+          ],
+          [
+            {
+              "text": "Hospital / Clinic System"
+            },
+            {
+              "text": "Patients.txt + Appointments.txt"
+            }
+          ],
+          [
+            {
+              "text": "Pharmacy Management System"
+            },
+            {
+              "text": "Medicines.txt + Sales.txt"
+            }
+          ],
+          [
+            {
+              "text": "Restaurant Management System"
+            },
+            {
+              "text": "Menu.txt + Orders.txt"
+            }
+          ],
+          [
+            {
+              "text": "Hotel Reservation System"
+            },
+            {
+              "text": "Rooms.txt + Reservations.txt"
+            }
+          ],
+          [
+            {
+              "text": "Employee Management System"
+            },
+            {
+              "text": "Employees.txt + Payroll.txt"
+            }
+          ],
+          [
+            {
+              "text": "Inventory Management System"
+            },
+            {
+              "text": "Products.txt + StockMoves.txt"
+            }
+          ],
+          [
+            {
+              "text": "Cinema Booking System"
+            },
+            {
+              "text": "Movies.txt + Bookings.txt"
+            }
+          ],
+          [
+            {
+              "text": "Gym Management System"
+            },
+            {
+              "text": "Members.txt + Subscriptions.txt"
+            }
+          ]
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Sample Project Pattern: Library System (Books.txt + Transactions.txt)",
+        "descriptionHtml": "Exact record format from the Project Guidelines (with Update & Borrow stock check):",
+        "demoId": "fp_project_library",
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] booksFile = {\n            \"B101,Introduction to C#,Ahmed Ali,5\",\n            \"B102,Data Structures,Sara Mohamed,3\"\n        };\n        string[] transactionsFile = {\n            \"T001,B101,Student20,2026-11-10,Borrow\",\n            \"T002,B102,Student15,2026-11-12,Borrow\"\n        };\n\n        Console.WriteLine(\"=== Books.txt ===\");\n        foreach (string b in booksFile)\n        {\n            string[] f = b.Split(',');\n            Console.WriteLine(f[0] + \" | \" + f[1] + \" by \" + f[2] + \" (Copies: \" + f[3] + \")\");\n        }\n\n        Console.WriteLine(\"=== Transactions.txt ===\");\n        foreach (string t in transactionsFile)\n        {\n            string[] f = t.Split(',');\n            Console.WriteLine(f[0] + \" -> Book \" + f[1] + \" | \" + f[2] + \" | \" + f[4] + \" (\" + f[3] + \")\");\n        }\n    }\n}"
+      },
+      {
+        "type": "h2",
+        "text": "PDF Documentation & Viva Defense Checklist"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Cover page: Project title + team members' names, IDs, and section.",
+          "Project description, objectives, and mandatory functionalities list.",
+          "Role of each Form + screenshots of the running application.",
+          "Description of each file, its record structure, delimiter, unique key, and file-processing operations implemented.",
+          "<strong>Viva Rule:</strong> Every team member must understand the ENTIRE project — any student may be asked about any part!"
+        ]
+      }
+    ],
+    "demoIds": [
+      "fp_project_library"
+    ]
+  }
+]

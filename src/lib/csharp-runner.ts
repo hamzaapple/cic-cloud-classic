@@ -43,23 +43,32 @@ function stripCommentsPreservingStrings(code: string): string {
     const next = code[i + 1];
 
     if (inStr) {
-      out += ch;
       if (inStr === '"' && isVerbatim) {
         if (ch === '"' && next === '"') {
-          out += next;
+          out += '\\"';
           i += 2;
           continue;
         }
         if (ch === '"') {
+          out += '"';
           inStr = null;
           isVerbatim = false;
+        } else if (ch === "\\") {
+          out += "\\\\";
+        } else if (ch === "\n") {
+          out += "\\n";
+        } else {
+          out += ch;
         }
       } else if (ch === "\\" && i + 1 < code.length) {
-        out += next;
+        out += ch + next;
         i += 2;
         continue;
-      } else if (ch === inStr) {
-        inStr = null;
+      } else {
+        out += ch;
+        if (ch === inStr) {
+          inStr = null;
+        }
       }
       i++;
       continue;
@@ -79,7 +88,7 @@ function stripCommentsPreservingStrings(code: string): string {
     if (ch === "@" && next === '"') {
       inStr = '"';
       isVerbatim = true;
-      out += '@"';
+      out += '"';
       i += 2;
       continue;
     }
@@ -564,6 +573,7 @@ function transformCSharpBlock(src: string): string {
     .replace(/\.Trim\s*\(\s*\)/g, ".trim()")
     .replace(/\.Contains\s*\(/g, ".__csContains(")
     .replace(/\.IndexOf\s*\(/g, ".indexOf(")
+    .replace(/\.LastIndexOf\s*\(/g, ".lastIndexOf(")
     .replace(/\.StartsWith\s*\(/g, ".startsWith(")
     .replace(/\.EndsWith\s*\(/g, ".endsWith(")
     .replace(/\.Substring\s*\(/g, ".__csSubstring(")
@@ -696,6 +706,7 @@ export function runCSharpCode(
       ToDouble: (v: any) => Number(v),
       ToSingle: (v: any) => Number(v),
       ToString: (v: any) => formatArg(v),
+      __csToString: (v: any) => formatArg(v),
       ToBoolean: (v: any) => {
         if (typeof v === "string") return v.trim().toLowerCase() === "true";
         return Boolean(v);

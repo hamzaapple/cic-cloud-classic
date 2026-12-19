@@ -12,8 +12,8 @@ interface ChatMsg {
 }
 
 interface CodeAiTutorPanelProps {
-  /** Subject context ("c" CS 101, "csharp" CS 210, "assembly" CS 220, "physics" BS 121 Practical) */
-  language: "c" | "csharp" | "assembly" | "physics";
+  /** Subject context ("c" CS 101, "csharp" CS 210, "assembly" CS 220, "file-processing" CS 221, "physics" BS 121) */
+  language: "c" | "csharp" | "assembly" | "physics" | "file-processing";
   /** Current active lesson (gives the AI exact context!) */
   lesson?: W3Lesson | null;
   /** Optional Arabic conceptual summary for richer context */
@@ -131,11 +131,13 @@ export function CodeAiTutorPanel({
   const langLabel =
     language === "physics"
       ? "عملي الفيزياء (BS 121)"
-      : language === "assembly"
-        ? "تنظيم الحاسب ولغة التجميع 8086 (CS 220)"
-        : language === "c"
-          ? "لغة C (CS 101)"
-          : "لغة C# و OOP (CS 210)";
+      : language === "file-processing"
+        ? "معالجة الملفات C# (File Processing — CS 221)"
+        : language === "assembly"
+          ? "تنظيم الحاسب ولغة التجميع 8086 (CS 220)"
+          : language === "c"
+            ? "لغة C (CS 101)"
+            : "لغة C# و OOP (CS 210)";
 
   // Reset conversation subtly only when user clicks clear; keep scroll pinned to latest message
   useEffect(() => {
@@ -162,7 +164,14 @@ export function CodeAiTutorPanel({
           "ازاي أرسم الرسم البياني وأحسب الميل أو التقاطع من غير غلط؟",
           "إيه أكتر الأخطاء اللي الطلبة بتقع فيها في التجربة دي؟",
         ]
-      : language === "assembly"
+      : language === "file-processing"
+        ? [
+            "اشرحلي الدرس ده والفرق بين FileMode / Seek / Flush ببساطة",
+            "اشرحلي ليه بنجمع +2 في الحذف المنطقي وازاي Squeeze و Primary Index بيشتغلوا",
+            "اديني سؤال عملي أو تتبّع كود على نفس مستوى سكاشن File Processing",
+            "ساعدني في تصميم ملفات وفورمات مشروع File Processing بتاعي",
+          ]
+        : language === "assembly"
         ? [
             "اشرحلي الدرس ده والـ Registers / Flags ببساطة",
             "تتبّع قيم AX و BX و CX والأعلام خطوة بخطوة في أمثلة الدرس",

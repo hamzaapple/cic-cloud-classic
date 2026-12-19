@@ -1,0 +1,653 @@
+{
+  "fp-intro": {
+    "summaryAr": "الذاكرة العشوائية (RAM) بتتمسح أول ما البرنامج يقفل، عشان كده بنحفظ البيانات بشكل دائم في ملفات (Files) على القرص الصلب. الفرق الذهبي: File Processing معناها «العمليات اللي بنعملها على الملف» (قراءة، كتابة، تعديل، حذف)، أما File Organization فمعناها «طريقة ترتيب البيانات جوه الملف» (متتابع، عشوائي، مفهرس).",
+    "blocks": {
+      "0": {
+        "text": "ما هو الملف (File)؟"
+      },
+      "1": {
+        "html": "<strong>الملف (File)</strong> هو مجموعة من البيانات المرتبطة ببعضها تُحفظ بشكل دائم على وحدة التخزين الثانوية (القرص الصلب) تحت اسم محدد لتبقى متاحة حتى بعد إغلاق البرنامج. على عكس الـ <code>RAM</code> المتطايرة، الملفات دائمة، ولغة C# تنظر لأي ملف كـ <strong>تيار متتابع من البايتات (Sequential Stream of Bytes)</strong>."
+      },
+      "2": {
+        "text": "الفرق بين File Processing و File Organization"
+      },
+      "3": {
+        "headers": [
+          "وجه المقارنة",
+          "معالجة الملفات (File Processing)",
+          "تنظيم الملفات (File Organization)"
+        ],
+        "rows": {
+          "0": {
+            "0": "السؤال الأساسي",
+            "1": "ماذا نفعل بالبيانات داخل الملف؟",
+            "2": "كيف نرتّب البيانات داخل الملف؟"
+          },
+          "1": {
+            "0": "التركيز",
+            "1": "العمليات (Operations)",
+            "2": "الهيكل والترتيب (Structure)"
+          },
+          "2": {
+            "0": "أمثلة",
+            "1": "إنشاء، قراءة، كتابة، تعديل، حذف",
+            "2": "متتابع Sequential، مفهرس Indexed، عشوائي"
+          },
+          "3": {
+            "0": "الهدف",
+            "1": "إدارة البيانات ومعالجتها",
+            "2": "كفاءة التخزين وسرعة الوصول"
+          }
+        }
+      },
+      "4": {
+        "text": "أنواع الملفات: النصية (Text) مقابل الثنائية (Binary)"
+      },
+      "5": {
+        "items": [
+          "<strong>الملفات النصية (<code>Text Files</code>):</strong> تحفظ البيانات كحروف مقروءة للبشر ويمكن فتحها وقراءتها بأي محرر نصوص مثل Notepad.",
+          "<strong>الملفات الثنائية (<code>Binary Files</code>):</strong> تحفظ البيانات بصيغة ثنائية مضغوطة (0/1)، وهي أكفأ للبيانات المهيكلة لكن لا تُقرأ مباشرة في محرر النصوص."
+        ]
+      },
+      "6": {
+        "title": "مثال عملي: تمثيل سجل نصي وحجم البايتات (مع \\r\\n)",
+        "descriptionHtml": "شاهد كيف يُخزّن السجل كسطر نصي مفصول بفاصلة، ولماذا نضيف <code>+ 2</code> بايت لنهاية السطر في ويندوز:"
+      }
+    }
+  },
+  "winforms-gui": {
+    "summaryAr": "كل سكاشن File Processing ومشروع المادة بتتبني بـ C# Windows Forms (.NET Framework). لازم تكون حافظ الـ 4 نوافذ الأساسية في Visual Studio (ToolBox, Form, Properties, Solution Explorer) وأهم الأدوات زي TextBox و Label و Button و RadioButton و MessageBox.",
+    "blocks": {
+      "0": {
+        "text": "ما هي الواجهة الرسومية GUI وتطبيقات Windows Forms؟"
+      },
+      "1": {
+        "html": "<strong>الواجهة الرسومية (GUI)</strong> تتيح للمستخدم التفاعل مع البرنامج عبر نوافذ وأزرار ومربعات نص بدلاً من الشاشة السوداء. في Visual Studio نختار: <strong>Create a new project → Windows Forms App (.NET Framework)</strong>."
+      },
+      "2": {
+        "text": "النوافذ الأربع الأساسية في Visual Studio"
+      },
+      "3": {
+        "headers": [
+          "النافذة",
+          "وظيفتها"
+        ],
+        "rows": {
+          "0": {
+            "0": "ToolBox",
+            "1": "صندوق الأدوات التي نسحبها على الفورم (Button, TextBox, Label, RadioButton...)."
+          },
+          "1": {
+            "0": "Form",
+            "1": "النافذة الرسومية التي نصمم عليها واجهة تطبيق سطح المكتب."
+          },
+          "2": {
+            "0": "Properties",
+            "1": "ضبط خصائص كل أداة مثل: Name, Text, Font, ForeColor, BackColor, Enabled, Visible, Width, Height."
+          },
+          "3": {
+            "0": "Solution Explorer",
+            "1": "عرض وإدارة كل ملفات المشروع والفورمز والمراجع (References)."
+          }
+        }
+      },
+      "4": {
+        "text": "أهم الأدوات (Controls) في سكاشن المادة"
+      },
+      "5": {
+        "items": [
+          "<strong><code>Label</code>:</strong> عرض نص توضيحي ثابت للمستخدم.",
+          "<strong><code>TextBox</code>:</strong> استقبال إدخال نصي من المستخدم عبر الخاصية <code>.Text</code> وتفريغه بـ <code>.Clear()</code>.",
+          "<strong><code>Button</code>:</strong> زر ينفّذ كوداً عند الضغط عليه، ويمكن تفعيله أو تعطيله عبر <code>.Enabled = true/false</code>.",
+          "<strong><code>RadioButton</code>:</strong> اختيار خيار واحد فقط من مجموعة، ونفحصه عبر <code>.Checked</code>.",
+          "<strong><code>MessageBox</code>:</strong> نافذة منبثقة <strong>حاجزة (Modal)</strong> توقف التفاعل مع الفورم حتى يغلقها المستخدم."
+        ]
+      },
+      "6": {
+        "paragraphs": [
+          "<strong>سؤال امتحان شائع:</strong> تذكّر أن <code>MessageBox</code> نافذة <strong>Modal</strong> تمنع المستخدم من الضغط على أي شيء آخر في البرنامج حتى يضغط OK!"
+        ]
+      }
+    }
+  },
+  "event-handlers": {
+    "summaryAr": "في تطبيقات GUI الكود بيشتغل بناءً على أحداث (Events): المستخدم يضغط زر أو يكتب حرف → البرنامج يلقط الحدث → دالة الـ Event Handler تشتغل. أهم تحويلين في Lab 1 و Lab 2 هما int.Parse / double.Parse لتحويل النص لرقم، و .ToString() لتحويل الرقم لنص يرجع للـ TextBox.",
+    "blocks": {
+      "0": {
+        "text": "كيف تعمل البرمجة المبنية على الأحداث (Event-Driven)؟"
+      },
+      "1": {
+        "html": "<strong>الحدث (Event)</strong> هو أي فعل يقوم به المستخدم (ضغط زر، كتابة في TextBox، اختيار RadioButton، إغلاق نافذة). التسلسل دائماً: <strong>المستخدم يفعل شيئاً ← البرنامج يلتقط الحدث ← دالة الـ Event Handler تستجيب</strong>."
+      },
+      "2": {
+        "title": "مثال Lab 1: زر الزيادة بمقدار 1 (button1_Click)",
+        "descriptionHtml": "نقرأ النص من <code>textBox1.Text</code> ونحوله لرقم بـ <code>int.Parse</code> ثم نزيد 1 ونرجعه نصاً بـ <code>.ToString()</code>:"
+      },
+      "3": {
+        "title": "مثال Lab 2: الآلة الحاسبة مع فحص القسمة على صفر",
+        "descriptionHtml": "لاحظ استخدام <code>(double)</code> في القسمة لتفادي ضياع الكسور، وشرط <code>if (num2 == 0)</code> لحماية البرنامج من الانهيار:"
+      }
+    }
+  },
+  "open-file-dialog": {
+    "summaryAr": "بدل ما تخلي المستخدم يكتب مسار الملف بإيده ويغلط فيه، بنستخدم OpenFileDialog عشان نفتح نافذة اختيار الملفات في ويندوز. مهم جداً تفحص DialogResult.Cancel عشان لو المستخدم قفل النافذة من غير ما يختار ملف البرنامج ميضربش Exception!",
+    "blocks": {
+      "0": {
+        "text": "الحصول على مسار الملف ديناميكياً باستخدام OpenFileDialog"
+      },
+      "1": {
+        "html": "الكلاس <code>OpenFileDialog</code> يفتح نافذة تصفح ملفات ويندوز القياسية. بعد استدعاء <code>ShowDialog()</code> نفحص هل ضغط المستخدم <code>DialogResult.Cancel</code> أم لا، ثم نقرأ المسار الكامل من الخاصية <code>ofd.FileName</code>."
+      },
+      "3": {
+        "paragraphs": [
+          "<strong>ملاحظة <code>@</code> قبل المسار:</strong> عند كتابة مسار ويندوز ثابت في الكود (مثل سكشن 5)، نضع علامة <code>@</code> قبل علامات التنصيص <code>@\"D:\\fo\\Sec6.txt\"</code> حتى لا يظن المترجم أن <code>\\f</code> أو <code>\\t</code> رموز خاصة!"
+        ]
+      },
+      "4": {
+        "title": "مثال: التعامل مع مسار الملف المختار وتكوين اسم ملف الفهرس",
+        "descriptionHtml": "شاهد كيف نستخرج اسم الملف والمجلد ونبني اسم ملف الفهرس <code>index_</code>:"
+      }
+    }
+  },
+  "file-access-methods": {
+    "summaryAr": "في سكشن 3 بتعرف الـ 3 طرق للوصول للبيانات جوه الملف: متتابع (Sequential من الأول للآخر)، عشوائي/مباشر (Random بالـ byte offset باستخدام Seek)، ومفهرس (Indexed بملف فهرس زي Lab 8). وعشان تشتغل مع الملفات في C# لازم تضيف using System.IO; وتعرف الفرق بين FileStream و StreamReader و StreamWriter.",
+    "blocks": {
+      "0": {
+        "text": "طرق الوصول للملفات الثلاث (File Access Methods)"
+      },
+      "1": {
+        "headers": [
+          "طريقة الوصول",
+          "كيف تعمل؟",
+          "السكشن المطابق"
+        ],
+        "rows": {
+          "0": {
+            "0": "الوصول المتتابع (Sequential)",
+            "1": "قراءة أو كتابة السجلات بالترتيب من بداية الملف حتى نهايته.",
+            "2": "سكشن 5 و 6 و 7"
+          },
+          "1": {
+            "0": "الوصول العشوائي/المباشر (Random)",
+            "1": "القفز مباشرة إلى موقع محدد (Byte Offset) داخل الملف عبر Seek.",
+            "2": "سكشن 6 و 7 و 8"
+          },
+          "2": {
+            "0": "الوصول المفهرس (Indexed)",
+            "1": "استخدام ملف فهرس مرتب (المفتاح → الموقع) للوصول السريع للسجل.",
+            "2": "سكشن 8"
+          }
+        }
+      },
+      "2": {
+        "text": "أهم 3 كلاسات للتيارات داخل System.IO"
+      },
+      "3": {
+        "items": [
+          "<strong><code>using System.IO;</code></strong> — السطر الإجباري في أعلى أي برنامج يتعامل مع الملفات في C#!",
+          "<strong><code>FileStream</code>:</strong> يفتح قناة مع الملف للقراءة والكتابة معاً بالبايتات ويدعم <code>Seek()</code> و <code>Position</code>.",
+          "<strong><code>StreamReader</code>:</strong> يُستخدم لـ <strong>قراءة النصوص</strong> من الملف (<code>ReadLine</code>، <code>ReadToEnd</code>، <code>Read</code>).",
+          "<strong><code>StreamWriter</code>:</strong> يُستخدم لـ <strong>كتابة النصوص</strong> في الملف (<code>Write</code>، <code>WriteLine</code>، <code>Flush</code>)."
+        ]
+      },
+      "4": {
+        "paragraphs": [
+          "<strong>لماذا نربط StreamReader و StreamWriter بـ FileStream؟</strong> لأن <code>FileStream</code> يتحكم في وضع الفتح والصلاحيات والقفز بالبايتات (<code>Seek</code>)، بينما <code>StreamReader/Writer</code> يسهّلان قراءة وكتابة السطور النصية."
+        ]
+      }
+    }
+  },
+  "file-static-methods": {
+    "summaryAr": "كلاس File في System.IO كل دواله Static — يعني بنناديها باسم الكلاس مباشرة من غير new File()! لازم تحفظ الـ 9 دوال في سكشن 3: Exists و Copy و Move و Delete و Create و Open و الـ 3 دوال بتوع التواريخ (GetCreationTime / GetLastAccessTime / GetLastWriteTime).",
+    "blocks": {
+      "0": {
+        "text": "الدوال الثابتة التسع في كلاس File (سكشن 3)"
+      },
+      "1": {
+        "headers": [
+          "الدالة الثابتة",
+          "نوع القيمة المرجعة",
+          "وظيفتها"
+        ],
+        "rows": {
+          "0": {
+            "0": "File.Exists(path)",
+            "1": "bool",
+            "2": "تُرجع true إذا كان الملف موجوداً و false إذا لم يكن موجوداً."
+          },
+          "1": {
+            "0": "File.Copy(src, dst)",
+            "1": "void",
+            "2": "تنسخ الملف لمسار جديد (مع الإبقاء على الملف الأصلي)."
+          },
+          "2": {
+            "0": "File.Move(src, dst)",
+            "1": "void",
+            "2": "تنقل الملف (أو تعيد تسميته) لمكان جديد وتزيله من مكانه القديم."
+          },
+          "3": {
+            "0": "File.Delete(path)",
+            "1": "void",
+            "2": "تحذف الملف المحدد من القرص."
+          },
+          "4": {
+            "0": "File.Create(path)",
+            "1": "FileStream",
+            "2": "تنشئ ملفاً جديداً وتُرجع الـ FileStream المرتبط به."
+          },
+          "5": {
+            "0": "File.Open(path, mode)",
+            "1": "FileStream",
+            "2": "تفتح ملفاً بصلاحيات القراءة/الكتابة المحددة وتُرجع FileStream."
+          },
+          "6": {
+            "0": "File.GetCreationTime(path)",
+            "1": "DateTime",
+            "2": "تُرجع تاريخ ووقت إنشاء الملف."
+          },
+          "7": {
+            "0": "File.GetLastAccessTime(path)",
+            "1": "DateTime",
+            "2": "تُرجع تاريخ ووقت آخر وصول للملف."
+          },
+          "8": {
+            "0": "File.GetLastWriteTime(path)",
+            "1": "DateTime",
+            "2": "تُرجع تاريخ ووقت آخر تعديل على الملف."
+          }
+        }
+      },
+      "2": {
+        "title": "مثال سكشن 3: فحص بيانات الملف + الفرق بين Copy و Move",
+        "descriptionHtml": "جرّب تشغيل المحاكاة لترى الفرق بين <code>File.Copy</code> (تُبقي الأصل) و <code>File.Move</code> (تحذف الأصل بعد النقل):"
+      }
+    }
+  },
+  "lab3-file-info-copy-move": {
+    "summaryAr": "في سكشن 3 اتنين Forms مهمين للامتحان العملي: الأول بيسمع لضغطة Enter جوه textBox1 (حدث KeyDown) ويعرض Created و Last Access و Last Modified في textBox2 لو الملف موجود، وإلا يطلع MessageBoxIcon.Error. والتاني بينسخ وينقل بين مسارين.",
+    "blocks": {
+      "0": {
+        "text": "فورم 1 في سكشن 3: عرض معلومات الملف عند الضغط على Enter"
+      },
+      "2": {
+        "text": "فورم 2 في سكشن 3: زراير النسخ File.Copy والنقل File.Move"
+      },
+      "4": {
+        "paragraphs": [
+          "<strong>ملاحظة عملية:</strong> في WinForms <code>TextBox</code> متعدد الأسطر، فعّل الخاصية <code>Multiline = true</code> واستخدم <code>\\r\\n</code> للنزول لسطر جديد."
+        ]
+      }
+    }
+  },
+  "filemode-fileaccess": {
+    "summaryAr": "الجدول ده من أهم أسئلة الميدتيرم والفاينال في المادة! لازم تفرق بين الـ 6 أوضاع بتوع FileMode: مين بيرمي Error لو الملف موجود (CreateNew)، ومين بيرمي Error لو الملف مش موجود (Open و Truncate)، ومين بيمسح المحتوى بس ويسيب الملف (Truncate) مقابل مين بيمسح الملف ويعمله من جديد (Create)!",
+    "blocks": {
+      "0": {
+        "text": "الفرق بين الملف الفيزيائي (Physical) والملف المنطقي (Logical)"
+      },
+      "1": {
+        "items": [
+          "<strong>الملف الفيزيائي (Physical File):</strong> مجموعة البايتات الحقيقية المخزّنة على القرص الصلب (مثل <code>Sec6.txt</code>).",
+          "<strong>الملف المنطقي (Logical File):</strong> قناة الاتصال (مثل خط التليفون — وهو كائن <code>FileStream</code> داخل الكود) التي تربط برنامجك بالملف الفيزيائي على القرص."
+        ]
+      },
+      "2": {
+        "text": "مقارنة الـ 6 حالات لـ FileMode (جدول الامتحان الذهبي!)"
+      },
+      "3": {
+        "headers": [
+          "وضع الفتح (FileMode)",
+          "لو الملف موجود أصلاً",
+          "لو الملف غير موجود"
+        ],
+        "rows": {
+          "0": {
+            "0": "FileMode.Append",
+            "1": "يفتحه ويضيف البيانات الجديدة في النهاية",
+            "2": "ينشئ ملفاً جديداً ويكتب فيه"
+          },
+          "1": {
+            "0": "FileMode.Create",
+            "1": "يمسح القديم وينشئ ملفاً جديداً فارغاً",
+            "2": "ينشئ ملفاً جديداً"
+          },
+          "2": {
+            "0": "FileMode.CreateNew",
+            "1": "يرمي خطأ (Error / Exception)!",
+            "2": "ينشئ ملفاً جديداً"
+          },
+          "3": {
+            "0": "FileMode.Open",
+            "1": "يفتح الملف الموجود",
+            "2": "يرمي خطأ (FileNotFound)!"
+          },
+          "4": {
+            "0": "FileMode.OpenOrCreate",
+            "1": "يفتح الملف ويحافظ على محتواه",
+            "2": "ينشئ ملفاً جديداً"
+          },
+          "5": {
+            "0": "FileMode.Truncate",
+            "1": "يُبقي الملف ويمسح محتواه بالكامل (0 بايت)",
+            "2": "يرمي خطأ (FileNotFound)!"
+          }
+        }
+      },
+      "4": {
+        "text": "صلاحيات الوصول الثلاث (FileAccess)"
+      },
+      "5": {
+        "items": [
+          "<strong><code>FileAccess.Read</code>:</strong> قراءة البيانات الموجودة فقط.",
+          "<strong><code>FileAccess.Write</code>:</strong> كتابة بيانات جديدة فقط.",
+          "<strong><code>FileAccess.ReadWrite</code>:</strong> القراءة والكتابة معاً على نفس الـ <code>FileStream</code> (نستخدمها في سكاشن 6 و 7 و 8!)."
+        ]
+      },
+      "6": {
+        "title": "مثال تفاعلي: اختبار جميع حالات FileMode الستة",
+        "descriptionHtml": "شغّل الكود لترى سلوك كل <code>FileMode</code> في حالتي وجود الملف وعدم وجوده:"
+      }
+    }
+  },
+  "lab4-read-write": {
+    "summaryAr": "في سكشن 4 بنكتب أول كود حقيقي لـ FileStream: للقراءة بنفحص File.Exists الأول ثم نفتح FileMode.Open و FileAccess.Read ونقرأ بـ sr.ReadToEnd(). وللكتابة بنفتح FileMode.Create و FileAccess.Write ونكتب بـ sw.WriteLine() — ومهم جداً نقفل sw.Close() ثم myFile.Close() عشان البيانات تتكتب فعلاً من الـ Buffer على القرص!",
+    "blocks": {
+      "0": {
+        "text": "قراءة الملف بالكامل باستخدام StreamReader.ReadToEnd()"
+      },
+      "2": {
+        "text": "الكتابة في ملف جديد باستخدام StreamWriter.WriteLine()"
+      },
+      "4": {
+        "paragraphs": [
+          "<strong>ترتيب الإغلاق الذهبي:</strong> اقفل دايماً <code>sw.Close()</code> (أو <code>sr.Close()</code>) قبل <code>myFile.Close()</code>! لو نسيت <code>sw.Close()</code> أو <code>sw.Flush()</code>، الكلام بيفضل محبوس في الـ Buffer والملف على الجهاز يطلع فاضي!"
+        ]
+      }
+    }
+  },
+  "sequential-records-delimiters": {
+    "summaryAr": "عشان نخزّن بيانات موظفين أو حسابات بنكية في ملف نصي، كل سطر بيمثّل سجل واحد (Record)، وكل سجل متقسّم لحقول (Fields) زي ID و FirstName و SecondName و Balance، وبنفصل بينهم بفاصلة (Delimiter = ',') عشان لما نقرأ السطر نقدر نفككه بسهولة بـ record.Split(',').",
+    "blocks": {
+      "0": {
+        "text": "هرمية البيانات داخل الملف المتتابع (Sequential File)"
+      },
+      "1": {
+        "items": [
+          "<strong>الحقل (Field):</strong> معلومة واحدة مفردة (مثل رقم الحساب أو الاسم الأول أو الرصيد).",
+          "<strong>السجل (Record):</strong> سطر كامل يصف كياناً واحداً (مثل <code>101,Ahmed,Ali,5000</code>).",
+          "<strong>الفاصل (Delimiter):</strong> رمز يُفصل به بين الحقول (مثل الفاصلة <code>','</code>) لتفكيك السجل لاحقاً بـ <code>record.Split(',')</code>.",
+          "<strong>الملف المتتابع (Sequential File):</strong> يخزّن السجلات متتالية سطراً بعد سطر، ونقرأه بـ <code>sr.ReadLine()</code> حتى يُرجع <code>null</code> عند نهاية الملف."
+        ]
+      },
+      "2": {
+        "text": "التنقل بين الـ TextBoxes بزر Enter (سكشن 5)"
+      },
+      "4": {
+        "title": "مثال عملي: تفكيك السجل بالفاصلة Split(',')",
+        "descriptionHtml": "شاهد كيف يُفكّك <code>Split(',')</code> السطر النصي إلى مصفوفة <code>field[0..3]</code>:"
+      }
+    }
+  },
+  "lab5-employee-register": {
+    "summaryAr": "في سكشن 5 بنبني Employee Registration Form بـ 3 أزرار: Save بيفتح الملف بـ FileMode.Append عشان يضيف موظف جديد من غير ما يمسح القدام، و Read بيفتح الملف للقراءة ويفعّل زرار Read Next، وكل ضغطة على Read Next بتقرأ سطر واحد وتزوّد Charcount و wordCount و lineCount لحد ما ReadLine() ترجع null فيعرض الإحصائيات!",
+    "blocks": {
+      "0": {
+        "text": "أزرار الحفظ (Append) والقراءة في سكشن 5"
+      },
+      "2": {
+        "title": "محاكاة حيّة لسكشن 5: القراءة سطراً بسطر وعدّاد الحروف والكلمات والأسطر",
+        "descriptionHtml": "جرّب تشغيل منطق زر <code>Read Next</code> بالكامل وشاهد كيف يحسب <code>Charcount</code> و <code>wordCount</code> و <code>lineCount</code>:"
+      }
+    }
+  },
+  "seeking-and-bank-form": {
+    "summaryAr": "في سكشن 6 بنفتح الملف مرة واحدة بـ FileMode.OpenOrCreate و FileAccess.ReadWrite ومعاه StreamWriter و StreamReader في نفس الوقت! عشان نكتب سجل جديد في آخر الملف بنعمل myFile.Seek(0, SeekOrigin.End) ثم sw.WriteLine ثم sw.Flush() (لأننا مش بنقفل الملف بعد كل إضافة!). ولما نرجع لأول الملف نعمل myFile.Seek(0, SeekOrigin.Begin).",
+    "blocks": {
+      "0": {
+        "text": "التحكم في مؤشر الملف باستخدام FileStream.Seek()"
+      },
+      "1": {
+        "headers": [
+          "أمر Seek",
+          "تأثيره على مؤشر الملف"
+        ],
+        "rows": {
+          "0": {
+            "0": "myFile.Seek(0, SeekOrigin.Begin)",
+            "1": "القفز إلى البايت 0 (بداية الملف تماماً)."
+          },
+          "1": {
+            "0": "myFile.Seek(0, SeekOrigin.End)",
+            "1": "القفز إلى نهاية الملف (قبل إضافة سجل جديد)."
+          },
+          "2": {
+            "0": "myFile.Seek(offset, SeekOrigin.Begin)",
+            "1": "القفز مباشرة للبايت رقم offset (أساس الحذف والـ Index!)."
+          },
+          "3": {
+            "0": "myFile.Seek(n, SeekOrigin.Current)",
+            "1": "التحرك n بايت للأمام أو الخلف من الموضع الحالي."
+          }
+        }
+      },
+      "2": {
+        "text": "لماذا sw.Flush() إجبارية في سكشن 6؟"
+      },
+      "3": {
+        "html": "لأن الملف يظل مفتوحاً حتى يضغط المستخدم زر <code>Close</code>؛ استدعاء <code>sw.Flush()</code> يفرّغ الـ Buffer على القرص فوراً بعد <code>WriteLine</code> حتى يظهر السجل الجديد عند البحث أو القراءة."
+      },
+      "4": {
+        "title": "مثال سكشن 6: البحث المتتابع برقم الحساب (search_Click)",
+        "descriptionHtml": "يمر على الملف سطراً بسطر، يفكك بالفاصلة، ويقارن <code>field[0]</code> برقم الحساب المطلوب:"
+      },
+      "5": {
+        "paragraphs": [
+          "<strong>انتبه لغلطة مطبعية شهيرة في Lab 7 PDF ص3:</strong> وُضعت <code>return;</code> خارج جملة <code>if</code> داخل الـ <code>while</code> مما يوقف البحث عند أول سطر! الصحيح وضع <code>return;</code> <strong>داخل</strong> جملة <code>if</code> كما في سكشن 6."
+        ]
+      }
+    }
+  },
+  "lab7-logical-delete": {
+    "summaryAr": "في الملفات المتتابعة مينفعش «تشيل» سطر من النص مباشرة من القرص؛ الحل في سكشن 7 هو الحذف المنطقي (Logical Delete): بنحسب موقع بداية كل سطر في المتغير count (وكل سطر بيزود line.Length + 2 عشان حرفي \\r و \\n!)، ولما نلاقي رقم الحساب بنعمل Seek(count, SeekOrigin.Begin) ونكتب نجمة '*' مكان أول حرف فقط!",
+    "blocks": {
+      "0": {
+        "text": "فكرة الحذف المنطقي بعلامة النجمة (*) في سكشن 7"
+      },
+      "1": {
+        "html": "بدلاً من إعادة كتابة الملف كله عند كل حذف، نضع علامة <code>'*'</code> فوق أول حرف في السجل المطلوب حذفه في مكانه! ولمعرفة البايت الذي يبدأ عنده كل سطر نحسب <code>count += line.Length + 2</code> بعد كل سطر."
+      },
+      "2": {
+        "paragraphs": [
+          "<strong>سؤال امتحان مؤكد: لماذا نجمع <code>+ 2</code> في <code>count += line.Length + 2</code>؟</strong> لأن <code>ReadLine()</code> تزيل رمزي نهاية السطر في ويندوز <code>\\r\\n</code> (حجمهما <strong>2 بايت</strong>) من النص المرجع، بينما هما موجودان فعلياً على القرص داخل الـ <code>FileStream</code>!"
+        ]
+      },
+      "3": {
+        "title": "محاكاة خوارزمية الحذف المنطقي في سكشن 7 بالبايت",
+        "descriptionHtml": "شاهد حساب <code>count</code> الدقيق لكل سجل ووضع علامة <code>'*'</code> على السجل <code>105</code>:"
+      }
+    }
+  },
+  "lab7-squeeze": {
+    "summaryAr": "بعد ما تحذف كذا سجل منطقياً بعلامة '*'، المساحة بتفضل محجوزة على القرص! هنا بتيجي عملية الـ Squeeze (الضغط / التنظيف): بنرجع لأول الملف الأصلي بـ Seek(0, Begin)، ونفتح ملف جديد اسمه Squeeze.txt بـ FileMode.Create، وأي سطر لا يبدأ بـ '*' (line[0] != '*') ننسخه في Squeeze.txt!",
+    "blocks": {
+      "0": {
+        "text": "ما هي عملية الـ Squeeze (ضغط وتنظيف الملف)؟"
+      },
+      "1": {
+        "html": "الحذف المنطقي يترك السجلات المعلّمة بـ <code>'*'</code> تشغل مساحة داخل الملف. عملية <strong>Squeeze</strong> تحرر هذه المساحة بنسخ السجلات النشطة فقط (التي يحقق فيها الشرط <code>line[0] != '*'</code>) إلى ملف جديد نظيف <code>Squeeze.txt</code>."
+      },
+      "3": {
+        "title": "محاكاة حيّة لعملية الـ Squeeze في سكشن 7",
+        "descriptionHtml": "جرّب تشغيل الكود لترى تصفية السجلات المعلّمة بـ <code>'*'</code> وإنتاج <code>Squeeze.txt</code>:"
+      }
+    }
+  },
+  "index-file-concept": {
+    "summaryAr": "سكشن 8 هو أهم وأقوى سكشن في المنهج! بدل ما نقرأ الملف كله سطر سطر عشان ندور على حساب واحد، بنعمل ملفين: ملف البيانات الرئيسي (test.txt) بيتكتب فيه السجلات بالترتيب اللي اتضافت بيه، وملف فهرس صغير (index_test.txt) بيحفظ رقم الحساب (Key) مرتب تصاعدياً وقدّامه موقع أول بايت للسجل (loc = myFile.Position) بطول ثابت 10 حروف لكل واحد!",
+    "blocks": {
+      "0": {
+        "text": "لماذا نستخدم ملف الفهرسة الأساسي (Primary Index File)؟"
+      },
+      "1": {
+        "html": "في سكاشن 6 و 7 كان البحث يمر على كل سطور الملف بالتتابع، وهذا بطيء للملفات الضخمة. في <strong>سكشن 8</strong> نستخدم ملفين ومصفوفتين متوازيتين في الذاكرة (<code>keys[]</code> و <code>locs[]</code>):"
+      },
+      "2": {
+        "headers": [
+          "المكوّن",
+          "اسمه في سكشن 8",
+          "وظيفته"
+        ],
+        "rows": {
+          "0": {
+            "0": "ملف البيانات (Data File)",
+            "1": "test.txt",
+            "2": "يخزّن السجلات الكاملة (متغيرة الطول) بترتيب إضافتها."
+          },
+          "1": {
+            "0": "ملف الفهرس (Index File)",
+            "1": "index_test.txt",
+            "2": "يخزّن أزواجاً ثابتة الطول: المفتاح (10 خانات) + موقع البايت (10 خانات)."
+          },
+          "2": {
+            "0": "مصفوفات الذاكرة",
+            "1": "keys[100], locs[100]",
+            "2": "مرتّبة دائماً تصاعدياً حسب المفتاح Key لسرعة البحث."
+          },
+          "3": {
+            "0": "التقاط موقع البايت",
+            "1": "long loc = myFile.Position;",
+            "2": "يُقرأ بعد Seek(0, End) وقبل WriteLine لتسجيل بداية السجل الجديد."
+          }
+        }
+      },
+      "3": {
+        "paragraphs": [
+          "<strong>قاعدة ذهبية:</strong> لازم تقرأ <code>long loc = myFile.Position;</code> <strong>قبل</strong> <code>sWriter.WriteLine(record)</code> مش بعدها، وإلا هتسجل نهاية السجل بدل بدايته!"
+        ]
+      }
+    }
+  },
+  "lab8-insert-shift-fixedlen": {
+    "summaryAr": "عند إضافة مفتاح جديد في المصفوفة المرتّبة keys[]، بنبحث عن أول عنصر أكبر منه ونعمل Shift Down (من الآخر للأول: j = n_rec-1 down to i) عشان نفضّي مكانه ونحط فيه k و loc. وعند حفظ الفهرس على القرص نستخدم دالة fixed_length(k, 10) اللي بتكمّل الرقم بمسافات لحد 10 خانات عشان نعرف نقرأه لاحقاً بـ indexReader.Read(char[], 0, 10)!",
+    "blocks": {
+      "0": {
+        "text": "1. الإدراج المرتب مع الإزاحة لأسفل (Shift Down في insert_key)"
+      },
+      "1": {
+        "html": "لاحظ اتجاه حلقة الإزاحة لأسفل: <code>for (j = n_rec - 1; j >= i; j--)</code> تمشي <strong>للخلف</strong> حتى لا نمسح قيمة قبل نقلها لـ <code>j + 1</code>! ولازم نزحّف المصفوفتين <code>keys[]</code> و <code>locs[]</code> معاً."
+      },
+      "2": {
+        "text": "2. التثبيت بطول 10 خانات (fixed_length) وحفظ وتحميل الفهرس"
+      },
+      "3": {
+        "html": "تُضيف <code>fixed_length</code> مسافات يمين الرقم حتى يصبح طوله 10 خانات، وتُكتب في <code>index_test.txt</code> بوضع <code>FileMode.Truncate</code> حتى تستطيع <code>load_index</code> قراءتها بـ <code>indexReader.Read(char[], 0, 10)</code> وتحويلها بـ <code>Convert.ToInt32</code>."
+      },
+      "4": {
+        "title": "تشغيل حيّ لسكشن 8: insert_key (Shift Down) + fixed_length",
+        "descriptionHtml": "أدخلنا المفاتيح <code>50, 20, 35, 10</code> بترتيب عشوائي — شاهد ترتيب المصفوفات وشكل ملف الفهرس ثابت الطول:"
+      }
+    }
+  },
+  "lab8-index-search-delete": {
+    "summaryAr": "ثمرة الفهرس بتبان في البحث والحذف! في البحث بننادي search_primary_index(acc) فترجع لنا موقع البايت loc (أو -1 لو مش موجود)، ونقفز مباشرة لـ myFile.Seek(loc, SeekOrigin.Begin) ونقرأ السطر فوراً من غير لفّ على الملف! وفي الحذف بنكتب '*' عند loc في ملف البيانات ونحذف المفتاح من مصفوفة الفهرس بعمل Shift Up وتقليل n_rec--!",
+    "blocks": {
+      "0": {
+        "text": "1. البحث والقفز المباشر على القرص عبر search_primary_index()"
+      },
+      "2": {
+        "text": "2. الحذف بالفهرس: علامة (*) على القرص + إزاحة لأعلى (Shift Up)"
+      },
+      "3": {
+        "html": "عند الحذف بالفهرس: (1) نجد الموقع <code>loc</code> من الفهرس؛ (2) نقفز مباشرة بـ <code>myFile.Seek(loc, SeekOrigin.Begin)</code> ونكتب <code>\"*\"</code> ونعمل <code>Flush()</code>؛ (3) نحذف العنصر من مصفوفتي الفهرس بـ <strong>الإزاحة لأعلى (Shift Up)</strong> وننقص <code>n_rec--</code>!"
+      },
+      "4": {
+        "title": "تشغيل حيّ لسكشن 8: البحث المباشر + الحذف مع Shift Up",
+        "descriptionHtml": "يبحث عن المفتاح <code>35</code> (يقفز للموقع <code>45</code>)، ثم يحذف المفتاح <code>20</code> ويزحّف المصفوفة لأعلى:"
+      }
+    }
+  },
+  "project-blueprint": {
+    "summaryAr": "المشروع النهائي عبارة عن تطبيق C# Windows Forms حقيقي بيطبّق معالجة الملفات (مش واجهة فاضية!). الشروط الإجبارية: فريق بحد أقصى 5 طلاب من نفس المعيد، على الأقل 2 Forms للتنقل بينهم، على الأقل 2 Files شغالين فعلياً (مثل Books.txt و Transactions.txt)، وعمليات Insert / Display / Search بمفتاح فريد / Update / Delete + ملف PDF للتوثيق.",
+    "blocks": {
+      "0": {
+        "text": "الشروط الإجبارية للمشروع النهائي (Project Checklist)"
+      },
+      "1": {
+        "items": [
+          "<strong>حجم الفريق:</strong> بحد أقصى <strong>5 طلاب</strong> — ويجب أن يكون جميع أفراد الفريق مع <strong>نفس المعيد</strong>.",
+          "<strong>التقنية المطلوبة:</strong> تطبيق <strong>C# Windows Forms</strong>.",
+          "<strong>الواجهات (Forms):</strong> على الأقل <strong>فورمين مختلفين</strong> مع التنقل بينهما + التحقق من المدخلات ورسائل خطأ واضحة.",
+          "<strong>الملفات (Files):</strong> على الأقل <strong>ملفين فعّالين</strong> لكل منهما دور حقيقي (مثل <code>Books.txt</code> و <code>Transactions.txt</code>).",
+          "<strong>العمليات المطلوبة (CRUD):</strong> سجلات متعددة الحقول بفاصل ومفتاح فريد تدعم: الإضافة، العرض، البحث بالمفتاح، التعديل، والحذف."
+        ]
+      },
+      "2": {
+        "text": "أفكار المشاريع الـ 10 المقترحة وملفاتها"
+      },
+      "3": {
+        "headers": [
+          "فكرة المشروع",
+          "الملفان المقترحان"
+        ],
+        "rows": {
+          "0": {
+            "0": "نظام إدارة مكتبة (Library)",
+            "1": "Books.txt + Transactions.txt"
+          },
+          "1": {
+            "0": "نظام إدارة طلاب (Students)",
+            "1": "Students.txt + Enrollments.txt"
+          },
+          "2": {
+            "0": "نظام عيادة / مستشفى (Hospital)",
+            "1": "Patients.txt + Appointments.txt"
+          },
+          "3": {
+            "0": "نظام إدارة صيدلية (Pharmacy)",
+            "1": "Medicines.txt + Sales.txt"
+          },
+          "4": {
+            "0": "نظام إدارة مطعم (Restaurant)",
+            "1": "Menu.txt + Orders.txt"
+          },
+          "5": {
+            "0": "نظام حجز فنادق (Hotel)",
+            "1": "Rooms.txt + Reservations.txt"
+          },
+          "6": {
+            "0": "نظام شؤون موظفين (Employees)",
+            "1": "Employees.txt + Payroll.txt"
+          },
+          "7": {
+            "0": "نظام مخازن (Inventory)",
+            "1": "Products.txt + StockMoves.txt"
+          },
+          "8": {
+            "0": "نظام حجز سينما (Cinema)",
+            "1": "Movies.txt + Bookings.txt"
+          },
+          "9": {
+            "0": "نظام إدارة جيم (Gym)",
+            "1": "Members.txt + Subscriptions.txt"
+          }
+        }
+      },
+      "4": {
+        "title": "نموذج تنسيق ملفات المشروع (Books.txt + Transactions.txt)",
+        "descriptionHtml": "التنسيق الرسمي من ملف Project Guidelines لنظام إدارة المكتبة:"
+      },
+      "5": {
+        "text": "قائمة التوثيق (PDF) والمناقشة"
+      },
+      "6": {
+        "items": [
+          "صفحة الغلاف: عنوان المشروع + أسماء وأرقام وسكشن أعضاء الفريق.",
+          "وصف المشروع والأهداف والوظائف المنفّذة.",
+          "شرح دور كل Form مع لقطات شاشة (Screenshots) للبرنامج أثناء التشغيل.",
+          "شرح كل ملف مستخدم وهيكل السجلات والحقول والفاصل والمفتاح الفريد وطرق معالجة الملفات.",
+          "<strong>قاعدة المناقشة:</strong> أي عضو في الفريق قد يُسأل في أي جزء من المشروع — لازم الكل يفهم المشروع بالكامل!"
+        ]
+      }
+    }
+  }
+}

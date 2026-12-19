@@ -1,0 +1,489 @@
+[
+  {
+    "topicSlug": "fp_basics",
+    "titleEn": "File Basics & Windows Forms (Labs 1–2)",
+    "titleAr": "أساسيات الملفات وواجهات WinForms (سكشن 1–2)",
+    "lessonId": "fp-intro",
+    "lessonSlug": "fp_intro",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "What is the main difference between <strong>File Processing</strong> and <strong>File Organization</strong>?",
+        "options": [
+          "File Processing = operations done on data; File Organization = how data is arranged inside the file",
+          "File Processing = hardware disks; File Organization = RAM memory",
+          "They are identical terms with no difference",
+          "File Processing only reads binary files"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "How does C# conceptually view any file on disk?",
+        "options": [
+          "As a sequential stream of bytes",
+          "As a fixed 2D image matrix",
+          "As a volatile RAM array",
+          "As a SQL database table"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "Which WinForms control is a <strong>modal window</strong> that blocks interaction with the form until closed?",
+        "options": [
+          "MessageBox",
+          "Label",
+          "TextBox",
+          "RadioButton"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 4,
+        "type": "fillblank",
+        "promptHtml": "Complete the Lab 2 code to open a file dialog and put the chosen path in <code>textBox1</code>:",
+        "assignmentCode": "OpenFileDialog ofd = new @(0)();\nofd.@(1)();\ntextBox1.Text = ofd.@(2);",
+        "correctCode": "OpenFileDialog ofd = new OpenFileDialog();\nofd.ShowDialog();\ntextBox1.Text = ofd.FileName;",
+        "lengths": [
+          14,
+          10,
+          8
+        ],
+        "answers": [
+          "OpenFileDialog",
+          "ShowDialog",
+          "FileName"
+        ]
+      },
+      {
+        "index": 5,
+        "type": "mcq",
+        "questionHtml": "In Lab 2's calculator, why do we cast <code>(double)no1 / no2</code> when dividing two <code>int</code> variables?",
+        "options": [
+          "To get accurate floating-point division instead of integer truncation",
+          "To convert the numbers into strings",
+          "To avoid using a RadioButton",
+          "Because C# forbids dividing two integers"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  },
+  {
+    "topicSlug": "fp_file_class",
+    "titleEn": "System.IO & Static File Methods (Lab 3)",
+    "titleAr": "مكتبة System.IO وكلاس File (سكشن 3)",
+    "lessonId": "file-access-methods",
+    "lessonSlug": "fp_access_methods",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "Which namespace MUST be imported to use <code>File</code>, <code>FileStream</code>, <code>StreamReader</code>, and <code>StreamWriter</code>?",
+        "options": [
+          "System.IO",
+          "System.Drawing",
+          "System.Linq",
+          "System.Net"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "Which static method checks whether a file exists on disk and returns a <code>bool</code>?",
+        "options": [
+          "File.Exists()",
+          "File.Open()",
+          "File.Create()",
+          "File.Check()"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "What is the key difference between <code>File.Copy(a, b)</code> and <code>File.Move(a, b)</code>?",
+        "options": [
+          "Copy keeps the original file; Move removes the original file after moving it",
+          "Move keeps both files; Copy deletes the original",
+          "Copy only works on binary files",
+          "Move cannot rename a file"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 4,
+        "type": "fillblank",
+        "promptHtml": "Complete the Lab 3 metadata checks inside <code>textBox1_KeyDown</code>:",
+        "assignmentCode": "if (File.@(0)(fileName))\n{\n    var modified = File.@(1)(fileName);\n}",
+        "correctCode": "if (File.Exists(fileName))\n{\n    var modified = File.GetLastWriteTime(fileName);\n}",
+        "lengths": [
+          6,
+          16
+        ],
+        "answers": [
+          "Exists",
+          "GetLastWriteTime"
+        ]
+      },
+      {
+        "index": 5,
+        "type": "mcq",
+        "questionHtml": "Which class in <code>System.IO</code> supports BOTH input from and output to a file?",
+        "options": [
+          "FileStream",
+          "StreamReader",
+          "StreamWriter",
+          "OpenFileDialog"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  },
+  {
+    "topicSlug": "fp_filemode",
+    "titleEn": "FileMode, FileAccess & Streams (Lab 4)",
+    "titleAr": "أوضاع FileMode و FileAccess (سكشن 4)",
+    "lessonId": "filemode-fileaccess",
+    "lessonSlug": "fp_filemode_fileaccess",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "Which <code>FileMode</code> throws an error if the file ALREADY exists?",
+        "options": [
+          "FileMode.CreateNew",
+          "FileMode.Create",
+          "FileMode.OpenOrCreate",
+          "FileMode.Append"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "Which <code>FileMode</code> keeps the existing file, deletes all its contents to 0 bytes, and throws an error if the file does NOT exist?",
+        "options": [
+          "FileMode.Truncate",
+          "FileMode.Create",
+          "FileMode.Append",
+          "FileMode.OpenOrCreate"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "What is a <strong>Logical File</strong> compared to a Physical File?",
+        "options": [
+          "A channel (stream) connecting the program to the physical bytes on disk",
+          "The actual magnetic bytes on the hard drive",
+          "A folder inside Visual Studio Solution Explorer",
+          "A deleted file marked with *"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 4,
+        "type": "fillblank",
+        "promptHtml": "Open <code>fileName</code> for reading and read all its text in one call (Lab 4):",
+        "assignmentCode": "FileStream fs = new FileStream(fileName, FileMode.@(0), FileAccess.@(1));\nStreamReader sr = new StreamReader(fs);\nstring all = sr.@(2)();",
+        "correctCode": "FileStream fs = new FileStream(fileName, FileMode.Open, FileAccess.Read);\nStreamReader sr = new StreamReader(fs);\nstring all = sr.ReadToEnd();",
+        "lengths": [
+          4,
+          4,
+          9
+        ],
+        "answers": [
+          "Open",
+          "Read",
+          "ReadToEnd"
+        ]
+      },
+      {
+        "index": 5,
+        "type": "mcq",
+        "questionHtml": "Which <code>FileMode</code> opens an existing file if found OR creates a new file if it does not exist — without erasing existing data?",
+        "options": [
+          "FileMode.OpenOrCreate",
+          "FileMode.Create",
+          "FileMode.Truncate",
+          "FileMode.Open"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  },
+  {
+    "topicSlug": "fp_sequential",
+    "titleEn": "Sequential Files, Delimiters & Counters (Lab 5)",
+    "titleAr": "الملفات المتتابعة والـ Split والعدّادات (سكشن 5)",
+    "lessonId": "sequential-records-delimiters",
+    "lessonSlug": "fp_sequential_records",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "In Lab 5, what does <code>sr.ReadLine()</code> return when there are NO more records in the file?",
+        "options": [
+          "null",
+          "\"EOF\"",
+          "-1",
+          "false"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "Which <code>FileMode</code> is used in Lab 5's Save button so new employees are added without erasing existing records?",
+        "options": [
+          "FileMode.Append",
+          "FileMode.Create",
+          "FileMode.Truncate",
+          "FileMode.CreateNew"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "fillblank",
+        "promptHtml": "Split a comma-delimited record into fields and count its characters and fields (Lab 5):",
+        "assignmentCode": "Charcount += record.@(0);\nstring[] field = record.@(1)(',');\nwordCount += field.@(2);",
+        "correctCode": "Charcount += record.Length;\nstring[] field = record.Split(',');\nwordCount += field.Length;",
+        "lengths": [
+          6,
+          5,
+          6
+        ],
+        "answers": [
+          "Length",
+          "Split",
+          "Length"
+        ]
+      },
+      {
+        "index": 4,
+        "type": "mcq",
+        "questionHtml": "What is the role of a <strong>Delimiter</strong> (such as <code>','</code>) in a sequential text file?",
+        "options": [
+          "Separates fields inside a record so they can be parsed back accurately",
+          "Marks a record as logically deleted",
+          "Encrypts binary files",
+          "Closes the FileStream automatically"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 5,
+        "type": "mcq",
+        "questionHtml": "In Lab 5, how do we jump the cursor from <code>fName</code> TextBox to <code>sName</code> TextBox when Enter is pressed?",
+        "options": [
+          "sName.Focus();",
+          "sName.Open();",
+          "sName.Seek();",
+          "sName.Show();"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  },
+  {
+    "topicSlug": "fp_seek_delete",
+    "titleEn": "Seek, Logical Delete (*) & Squeeze (Labs 6–7)",
+    "titleAr": "التحرك Seek والحذف المنطقي والـ Squeeze (سكشن 6–7)",
+    "lessonId": "seeking-and-bank-form",
+    "lessonSlug": "fp_lab6_seek_bank",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "Why does Lab 7 update byte offset using <code>count += line.Length + 2;</code> instead of just <code>line.Length</code>?",
+        "options": [
+          "To account for the 2-byte Windows newline (\\r\\n) stripped by ReadLine()",
+          "Because every record has 2 commas",
+          "Because '*' takes 2 bytes",
+          "To skip the next 2 records"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "How does Lab 7 mark a record as logically deleted without rewriting the whole file?",
+        "options": [
+          "Seeks to the record's start byte `count` and writes '*' over its first character",
+          "Calls File.Delete() on the entire file",
+          "Truncates the file to 0 bytes",
+          "Moves the record to the end of the file"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "What does the <strong>Squeeze</strong> button in Lab 7 do?",
+        "options": [
+          "Copies all records where line[0] != '*' into a clean new Squeeze.txt file",
+          "Compresses the file into a ZIP archive",
+          "Adds '*' to every record",
+          "Sorts all records alphabetically"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 4,
+        "type": "fillblank",
+        "promptHtml": "Jump to the end of <code>myFile</code>, write <code>record</code>, and flush immediately (Lab 6):",
+        "assignmentCode": "myFile.@(0)(0, SeekOrigin.@(1));\nsw.WriteLine(record);\nsw.@(2)();",
+        "correctCode": "myFile.Seek(0, SeekOrigin.End);\nsw.WriteLine(record);\nsw.Flush();",
+        "lengths": [
+          4,
+          3,
+          5
+        ],
+        "answers": [
+          "Seek",
+          "End",
+          "Flush"
+        ]
+      },
+      {
+        "index": 5,
+        "type": "mcq",
+        "questionHtml": "Which combination of <code>FileMode</code> and <code>FileAccess</code> is used in Labs 6 & 7 so one form can Insert, Read, Search, and Delete on the same stream?",
+        "options": [
+          "FileMode.OpenOrCreate, FileAccess.ReadWrite",
+          "FileMode.CreateNew, FileAccess.Read",
+          "FileMode.Truncate, FileAccess.Write",
+          "FileMode.Append, FileAccess.Read"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  },
+  {
+    "topicSlug": "fp_index",
+    "titleEn": "Primary Index File Organization (Lab 8)",
+    "titleAr": "ملف الفهرسة الأساسي Index File (سكشن 8)",
+    "lessonId": "index-file-concept",
+    "lessonSlug": "fp_lab8_index_concept",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "In Lab 8, what does <code>long loc = myFile.Position;</code> capture right before <code>sWriter.WriteLine(record)</code>?",
+        "options": [
+          "The exact starting byte offset of the new record in the data file",
+          "The total number of lines in the file",
+          "The account balance",
+          "The length of the index file"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "When inserting a new key into sorted <code>keys[]</code>/<code>locs[]</code> arrays in Lab 8, which shift direction is used?",
+        "options": [
+          "Shift Down (backward loop j = n_rec - 1 down to i: keys[j+1] = keys[j])",
+          "Shift Up (forward loop j = i up to n_rec: keys[j] = keys[j+1])",
+          "No shifting is needed",
+          "Random swap"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "Why does Lab 8 use <code>fixed_length(k, 10)</code> when rewriting <code>index_test.txt</code>?",
+        "options": [
+          "So every key and byte offset occupies exactly 10 characters, allowing fixed-size Read(buf, 0, 10)",
+          "To convert decimal keys to binary",
+          "To delete records starting with *",
+          "To encrypt account numbers"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 4,
+        "type": "mcq",
+        "questionHtml": "When deleting a record in Lab 8 (Primary Index), what two updates must happen?",
+        "options": [
+          "Write '*' at byte `loc` in the data file AND Shift Up in `keys[]`/`locs[]` with `n_rec--`",
+          "Only delete the file from Windows",
+          "Only call `Clear()` on the TextBoxes",
+          "Shift Down in `keys[]` and increment `n_rec++`"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 5,
+        "type": "fillblank",
+        "promptHtml": "Complete Lab 8's indexed search jump once <code>loc != -1</code>:",
+        "assignmentCode": "myFile.@(0)(loc, SeekOrigin.@(1));\nline = sReader.@(2)();",
+        "correctCode": "myFile.Seek(loc, SeekOrigin.Begin);\nline = sReader.ReadLine();",
+        "lengths": [
+          4,
+          5,
+          8
+        ],
+        "answers": [
+          "Seek",
+          "Begin",
+          "ReadLine"
+        ]
+      }
+    ]
+  },
+  {
+    "topicSlug": "fp_project",
+    "titleEn": "Course Project Requirements",
+    "titleAr": "شروط المشروع النهائي",
+    "lessonId": "project-blueprint",
+    "lessonSlug": "fp_project_guide",
+    "questions": [
+      {
+        "index": 1,
+        "type": "mcq",
+        "questionHtml": "What are the minimum mandatory Forms and Files required in the File Processing Course Project?",
+        "options": [
+          "At least 2 different Forms AND at least 2 actively used Files",
+          "1 Form and 1 File",
+          "At least 5 Forms and no Files (RAM only)",
+          "Console app only with 1 File"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 2,
+        "type": "mcq",
+        "questionHtml": "What is the maximum allowed team size for the File Processing project?",
+        "options": [
+          "Maximum 5 students (all with the same TA)",
+          "Maximum 2 students",
+          "Maximum 10 students from any section",
+          "Individual only"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "index": 3,
+        "type": "mcq",
+        "questionHtml": "Which 5 core record operations MUST your project demonstrate?",
+        "options": [
+          "Insert, Display, Search (by unique key), Update, and Delete",
+          "Only Insert and Display",
+          "Only Login and Exit",
+          "Only Copy and Move"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  }
+]

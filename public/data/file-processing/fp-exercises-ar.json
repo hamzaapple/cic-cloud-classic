@@ -1,0 +1,310 @@
+{
+  "fp_basics": {
+    "1": {
+      "promptAr": "ما الفرق الأساسي بين <strong>File Processing</strong> و <strong>File Organization</strong>؟",
+      "optionsAr": [
+        "File Processing = العمليات على البيانات؛ File Organization = طريقة ترتيب البيانات داخل الملف",
+        "File Processing = الهارد ديسك؛ File Organization = الرام",
+        "لا يوجد فرق بينهما",
+        "File Processing للملفات الثنائية فقط"
+      ],
+      "meaningAr": "المعالجة (Processing) تركز على العمليات (قراءة، كتابة، تعديل، حذف)، والتنظيم (Organization) يركز على الترتيب والهيكل (متتابع، مفهرس)."
+    },
+    "2": {
+      "promptAr": "كيف تنظر لغة C# إلى أي ملف على القرص؟",
+      "optionsAr": [
+        "كتيار متتابع من البايتات (Sequential stream of bytes)",
+        "كمصفوفة صور ثنائية الأبعاد",
+        "كمصفوفة مؤقتة في الرام",
+        "كجدول SQL"
+      ],
+      "meaningAr": "القاعدة الأساسية في سكشن 3: C# views any file as a sequential stream of bytes."
+    },
+    "3": {
+      "promptAr": "أي أداة في WinForms تُعد <strong>نافذة حاجزة (Modal Window)</strong> توقف التفاعل مع الفورم حتى تُغلق؟",
+      "optionsAr": [
+        "MessageBox",
+        "Label",
+        "TextBox",
+        "RadioButton"
+      ],
+      "meaningAr": "MessageBox تمنع الضغط على أي عنصر آخر في الفورم حتى يضغط المستخدم OK أو يغلقها."
+    },
+    "4": {
+      "promptAr": "أكمل كود سكشن 2 لفتح نافذة اختيار ملف ووضع مساره في <code>textBox1</code>:",
+      "meaningAr": "ننشئ كائن OpenFileDialog ثم ShowDialog() ثم نقرأ المسار من FileName."
+    },
+    "5": {
+      "promptAr": "في آلة سكشن 2 الحاسبة، لماذا نكتب <code>(double)no1 / no2</code> عند قسمة رقمين من نوع <code>int</code>؟",
+      "optionsAr": [
+        "للحصول على ناتج عشري دقيق بدلاً من حذف الكسور في قسمة الأعداد الصحيحة",
+        "لتحويل الأرقام لنصوص",
+        "لتجنب استخدام RadioButton",
+        "لأن C# تمنع قسمة رقمين int"
+      ],
+      "meaningAr": "بدون (double) قسمة 5 / 2 تعطي 2 فقط بدلاً من 2.5!"
+    }
+  },
+  "fp_file_class": {
+    "1": {
+      "promptAr": "ما هي المكتبة (Namespace) الإجبارية لاستخدام <code>File</code> و <code>FileStream</code> و <code>StreamReader</code> و <code>StreamWriter</code>؟",
+      "optionsAr": [
+        "System.IO",
+        "System.Drawing",
+        "System.Linq",
+        "System.Net"
+      ],
+      "meaningAr": "كل كلاسات الملفات والتيارات موجودة داخل System.IO."
+    },
+    "2": {
+      "promptAr": "أي دالة ثابتة تتحقق من وجود ملف على القرص وتُرجع <code>bool</code>؟",
+      "optionsAr": [
+        "File.Exists()",
+        "File.Open()",
+        "File.Create()",
+        "File.Check()"
+      ],
+      "meaningAr": "File.Exists(path) تُرجع true إذا وُجد الملف و false خلاف ذلك."
+    },
+    "3": {
+      "promptAr": "ما الفرق بين <code>File.Copy(a, b)</code> و <code>File.Move(a, b)</code>؟",
+      "optionsAr": [
+        "Copy تُبقي الملف الأصلي؛ Move تنقل الملف وتزيله من مكانه الأصلي",
+        "Move تُبقي النسختين و Copy تحذف الأصل",
+        "Copy للملفات الثنائية فقط",
+        "Move لا تستطيع تغيير الاسم"
+      ],
+      "meaningAr": "Copy تنشئ نسخة مع بقاء الأصل، أما Move فتنقل الملف وتلغيه من المسار القديم."
+    },
+    "4": {
+      "promptAr": "أكمل كود سكشن 3 لفحص وجود الملف وقراءة تاريخ آخر تعديل عليه:",
+      "meaningAr": "نستخدم File.Exists للفحص و File.GetLastWriteTime لمعرفة آخر تعديل."
+    },
+    "5": {
+      "promptAr": "أي كلاس في <code>System.IO</code> يدعم القراءة والكتابة معاً على الملف؟",
+      "optionsAr": [
+        "FileStream",
+        "StreamReader",
+        "StreamWriter",
+        "OpenFileDialog"
+      ],
+      "meaningAr": "FileStream يدعم الإدخال والإخراج معاً بالإضافة للـ Seek."
+    }
+  },
+  "fp_filemode": {
+    "1": {
+      "promptAr": "أي وضع في <code>FileMode</code> يرمي خطأ (Error) إذا كان الملف موجوداً بالفعل؟",
+      "optionsAr": [
+        "FileMode.CreateNew",
+        "FileMode.Create",
+        "FileMode.OpenOrCreate",
+        "FileMode.Append"
+      ],
+      "meaningAr": "CreateNew يشترط ألا يكون الملف موجوداً مسبقاً وإلا يرمي IOException."
+    },
+    "2": {
+      "promptAr": "أي وضع يُبقي الملف ويمسح كل محتواه لصفر بايت، ويرمي خطأ إذا لم يكن الملف موجوداً؟",
+      "optionsAr": [
+        "FileMode.Truncate",
+        "FileMode.Create",
+        "FileMode.Append",
+        "FileMode.OpenOrCreate"
+      ],
+      "meaningAr": "Truncate يفرّغ محتوى ملف موجود فقط (ويُستخدم في سكشن 8 عند إعادة كتابة الفهرس)."
+    },
+    "3": {
+      "promptAr": "ما المقصود بـ <strong>الملف المنطقي (Logical File)</strong> مقارنة بالملف الفيزيائي؟",
+      "optionsAr": [
+        "قناة الاتصال (Stream) التي تربط البرنامج بالبايتات الفعلية على القرص",
+        "البايتات المخزنة على الهارد نفسه",
+        "مجلد في Visual Studio",
+        "سجل محذوف بعلامة *"
+      ],
+      "meaningAr": "Logical File مثل خط التليفون الذي يربط الكود بالـ Physical File المخزّن على القرص."
+    },
+    "4": {
+      "promptAr": "أكمل كود سكشن 4 لفتح ملف موجود للقراءة وقراءة كل محتواه دفعة واحدة:",
+      "meaningAr": "FileMode.Open مع FileAccess.Read ثم sr.ReadToEnd()."
+    },
+    "5": {
+      "promptAr": "أي وضع يفتح الملف إن كان موجوداً دون مسح محتواه، أو ينشئه إن لم يكن موجوداً؟",
+      "optionsAr": [
+        "FileMode.OpenOrCreate",
+        "FileMode.Create",
+        "FileMode.Truncate",
+        "FileMode.Open"
+      ],
+      "meaningAr": "OpenOrCreate هو الوضع الآمن المستخدم في سكاشن 6 و 7 و 8."
+    }
+  },
+  "fp_sequential": {
+    "1": {
+      "promptAr": "ماذا تُرجع دالة <code>sr.ReadLine()</code> عند الوصول لنهاية الملف (عدم وجود سجلات أخرى)؟",
+      "optionsAr": [
+        "null",
+        "\"EOF\"",
+        "-1",
+        "false"
+      ],
+      "meaningAr": "لذلك نفحص دائماً if (record != null) أو while ((line = sr.ReadLine()) != null)."
+    },
+    "2": {
+      "promptAr": "أي <code>FileMode</code> استُخدم في زر Save بسكشن 5 لإضافة موظف جديد دون مسح السابقين؟",
+      "optionsAr": [
+        "FileMode.Append",
+        "FileMode.Create",
+        "FileMode.Truncate",
+        "FileMode.CreateNew"
+      ],
+      "meaningAr": "FileMode.Append يضيف السجل الجديد في نهاية الملف ويحافظ على القديم."
+    },
+    "3": {
+      "promptAr": "أكمل كود سكشن 5 لحساب عدد الحروف وتفكيك السطر بالفاصلة وحساب عدد الحقول:",
+      "meaningAr": "record.Length لعدد الحروف، و Split(',') للتفكيك، و field.Length لعدد الحقول."
+    },
+    "4": {
+      "promptAr": "ما وظيفة الفاصل (<strong>Delimiter</strong> مثل <code>','</code>) في الملف النصي المتتابع؟",
+      "optionsAr": [
+        "الفصل بين حقول السجل الواحد حتى يمكن تفكيكها بدقة عند القراءة",
+        "تمييز السجل المحذوف",
+        "تشفير الملفات الثنائية",
+        "إغلاق FileStream تلقائياً"
+      ],
+      "meaningAr": "الفاصل يحدد حدود كل حقل داخل السطر لتفكيكه بـ Split."
+    },
+    "5": {
+      "promptAr": "في سكشن 5، كيف ننقل مؤشر الكتابة من <code>fName</code> إلى <code>sName</code> عند ضغط Enter؟",
+      "optionsAr": [
+        "sName.Focus();",
+        "sName.Open();",
+        "sName.Seek();",
+        "sName.Show();"
+      ],
+      "meaningAr": "الدالة Focus() تنقل تركيز الإدخال إلى مربع النص التالي."
+    }
+  },
+  "fp_seek_delete": {
+    "1": {
+      "promptAr": "لماذا نحسب الإزاحة في سكشن 7 بالمعادلة <code>count += line.Length + 2;</code> وليس <code>line.Length</code> فقط؟",
+      "optionsAr": [
+        "لحساب حرفي نهاية السطر في ويندوز (\\r\\n = 2 بايت) اللذين تزيلهما ReadLine()",
+        "لأن كل سجل به فاصلتين",
+        "لأن علامة * حجمها 2 بايت",
+        "لتخطي سجلين"
+      ],
+      "meaningAr": "كل سطر مكتوب بـ WriteLine على ويندوز ينتهي بـ \\r\\n (بايتين)، ولازم نجمعهم مع طول السطر للوقوف بدقة على بداية السطر التالي."
+    },
+    "2": {
+      "promptAr": "كيف ينفّذ سكشن 7 الحذف المنطقي لسجل دون إعادة كتابة الملف كله؟",
+      "optionsAr": [
+        "يقفز بالـ Seek لبداية السجل عند count ويكتب '*' مكان أول حرف فقط",
+        "يحذف الملف كله بـ File.Delete",
+        "يفرّغ الملف بـ Truncate",
+        "ينقل السجل لنهاية الملف"
+      ],
+      "meaningAr": "الكتابة الموضعية لعلامة '*' فوق أول بايت في السجل سريعة جداً وتُزيل لاحقاً بعملية Squeeze."
+    },
+    "3": {
+      "promptAr": "ماذا تفعل عملية الـ <strong>Squeeze</strong> في سكشن 7؟",
+      "optionsAr": [
+        "تنسخ كل السجلات النشطة التي لا تبدأ بـ '*' إلى ملف جديد نظيف Squeeze.txt",
+        "تضغط الملف كملف ZIP",
+        "تضيف '*' لكل السجلات",
+        "ترتّب السجلات أبجدياً"
+      ],
+      "meaningAr": "Squeeze تنظف الملف نهائياً من السجلات المحذوفة منطقياً وتستعيد المساحة المهدرة."
+    },
+    "4": {
+      "promptAr": "أكمل كود سكشن 6 للقفز لنهاية الملف وكتابة السجل وتفريغ الـ Buffer فوراً:",
+      "meaningAr": "Seek(0, SeekOrigin.End) ثم WriteLine ثم Flush() لحفظ الكتابة فوراً والملف مفتوح."
+    },
+    "5": {
+      "promptAr": "ما هما خيارا <code>FileMode</code> و <code>FileAccess</code> في سكشن 6 و 7 لتنفيذ الإدخال والقراءة والبحث والحذف على نفس القناة؟",
+      "optionsAr": [
+        "FileMode.OpenOrCreate, FileAccess.ReadWrite",
+        "FileMode.CreateNew, FileAccess.Read",
+        "FileMode.Truncate, FileAccess.Write",
+        "FileMode.Append, FileAccess.Read"
+      ],
+      "meaningAr": "OpenOrCreate يحافظ على البيانات أو ينشئ الملف، و ReadWrite يسمح بالقراءة والكتابة والـ Seek معاً."
+    }
+  },
+  "fp_index": {
+    "1": {
+      "promptAr": "ما القيمة التي يلتقطها السطر <code>long loc = myFile.Position;</code> قبل <code>WriteLine</code> في سكشن 8؟",
+      "optionsAr": [
+        "موقع أول بايت (Byte Offset) يبدأ عنده السجل الجديد في ملف البيانات",
+        "عدد سطور الملف",
+        "رصيد العميل",
+        "طول ملف الفهرس"
+      ],
+      "meaningAr": "نحفظ loc في مصفوفة الفهرس locs[] عشان نرجع للسجل بقفزة Seek واحدة مباشرة!"
+    },
+    "2": {
+      "promptAr": "عند إدراج مفتاح جديد داخل مصفوفة الفهرس المرتبة في سكشن 8، ما اتجاه الإزاحة؟",
+      "optionsAr": [
+        "إزاحة لأسفل Shift Down (حلقة للخلف من n_rec-1 حتى i)",
+        "إزاحة لأعلى Shift Up",
+        "لا توجد إزاحة",
+        "تبديل عشوائي"
+      ],
+      "meaningAr": "الإدراج يعمل Shift Down لتفريغ خانة i، بينما الحذف يعمل Shift Up لسد الفراغ!"
+    },
+    "3": {
+      "promptAr": "لماذا نستخدم دالة <code>fixed_length(k, 10)</code> عند كتابة ملف الفهرس <code>index_test.txt</code>؟",
+      "optionsAr": [
+        "لتثبيت طول كل مفتاح وموقع عند 10 خانات حتى نتمكن من قراءتهما بـ Read(buf, 0, 10)",
+        "لتحويل الأرقام إلى ثنائي",
+        "لحذف السجلات التي تبدأ بـ *",
+        "لتشفير أرقام الحسابات"
+      ],
+      "meaningAr": "التثبيت بطول 10 خانات يجعل قراءة ملف الفهرس بـ char[10] دقيقة وسريعة جداً."
+    },
+    "4": {
+      "promptAr": "عند حذف سجل في نظام الفهرسة (سكشن 8)، ما الخطوتان اللتان تحدثان؟",
+      "optionsAr": [
+        "كتابة '*' عند البايت loc في ملف البيانات + عمل Shift Up في مصفوفتي الفهرس وتقليل n_rec--",
+        "حذف الملف كله من الويندوز",
+        "مسح الـ TextBoxes فقط",
+        "عمل Shift Down وزيادة n_rec++"
+      ],
+      "meaningAr": "نعلّم السجل في ملف البيانات بـ '*' ونزيله من الفهرس بـ Shift Up حتى لا يعود ظاهراً في البحث."
+    },
+    "5": {
+      "promptAr": "أكمل كود القفز المباشر لقراءة السجل بعد العثور على <code>loc</code> من الفهرس (سكشن 8):",
+      "meaningAr": "myFile.Seek(loc, SeekOrigin.Begin) ثم sReader.ReadLine() تقرأ السجل في خطوة واحدة!"
+    }
+  },
+  "fp_project": {
+    "1": {
+      "promptAr": "ما الحد الأدنى الإجباري لعدد الـ Forms والملفات في مشروع File Processing؟",
+      "optionsAr": [
+        "على الأقل 2 Forms مختلفين و 2 Files فعّالين",
+        "Form واحد وملف واحد",
+        "5 Forms بدون ملفات",
+        "تطبيق Console فقط"
+      ],
+      "meaningAr": "مشروع واجهة بدون ملفات أو بملف واحد فقط لا يستوفي شروط المشروع."
+    },
+    "2": {
+      "promptAr": "ما هو الحد الأقصى لعدد أعضاء فريق المشروع؟",
+      "optionsAr": [
+        "بحد أقصى 5 طلاب (وجميعهم مع نفس المعيد)",
+        "طالبان فقط",
+        "10 طلاب من أي سكشن",
+        "فردي فقط"
+      ],
+      "meaningAr": "الحد الأقصى 5 طلاب وبشرط أن يكونوا جميعاً مع نفس المعيد."
+    },
+    "3": {
+      "promptAr": "ما هي العمليات الخمس الأساسية المطلوبة على السجلات في المشروع؟",
+      "optionsAr": [
+        "Insert, Display, Search (بمفتاح فريد), Update, Delete",
+        "Insert و Display فقط",
+        "Login و Exit فقط",
+        "Copy و Move فقط"
+      ],
+      "meaningAr": "لازم المشروع يطبّق دورة CRUD كاملة مع البحث بمفتاح فريد."
+    }
+  }
+}

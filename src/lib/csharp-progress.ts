@@ -70,3 +70,17 @@ export function savePhysicsLabCompletedIds(ids: string[]): void {
     localStorage.setItem(PHYSICS_LAB_PROGRESS_STORAGE_KEY, JSON.stringify(ids));
   } catch {}
 }
+
+export const FP_PROGRESS_STORAGE_KEY = "cic_fp_completed_lessons_v1";
+export const FP_LESSONS_TOTAL = 18;
+
+export function loadFpCompletedIds(): string[] {
+  try {
+    const raw = localStorage.getItem(FP_PROGRESS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
