@@ -65,13 +65,24 @@ self.addEventListener('activate', (event) => {
       }
 
       const cacheNames = await caches.keys();
-      await Promise.all(
-        cacheNames
-          .filter((name) => LEGACY_CACHES_TO_PURGE.has(name))
-          .map((name) => caches.delete(name))
-      );
+      const legacyFound = cacheNames.filter((name) => LEGACY_CACHES_TO_PURGE.has(name));
+      await Promise.all(legacyFound.map((name) => caches.delete(name)));
 
       await self.clients.claim();
+
+      // One-time upgrade handoff: if this device just upgraded from a legacy v1/v2 cache,
+      // notify open student tabs (never /admin or /login) to reload cleanly into the new v3 app.
+      if (legacyFound.length > 0) {
+        const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const client of clients) {
+          try {
+            const p = new URL(client.url).pathname;
+            if (!p.startsWith('/admin') && p !== '/login') {
+              client.postMessage({ type: 'FORCE_CACHE_CLEAR' });
+            }
+          } catch {}
+        }
+      }
     })()
   );
 });
