@@ -29,10 +29,20 @@ describe("PWA Service Worker Resilience & Stale-Cache Self-Healing", () => {
     expect(main).toContain("vite:preloadError");
   });
 
-  it("serves self-destructing legacy /sw.js rescue script from worker.ts", () => {
+  it("serves self-destructing legacy /sw.js & /service-worker.js rescue script and one-time Clear-Site-Data header from worker.ts", () => {
     const worker = fs.readFileSync(path.resolve("src/worker.ts"), "utf8");
     expect(worker).toContain('url.pathname === "/sw.js"');
+    expect(worker).toContain('url.pathname === "/service-worker.js"');
     expect(worker).toContain("application/javascript");
     expect(worker).toContain("self.registration.unregister()");
+    expect(worker).toContain('headers.set("Clear-Site-Data", \'"cache"\')');
+    expect(worker).toContain("cic_cv=3");
+  });
+
+  it("purges any unknown legacy CacheStorage bucket via strict v3 allowlist while preserving offline PDFs", () => {
+    const sw = fs.readFileSync(path.resolve("src/sw-push.js"), "utf8");
+    expect(sw).toContain("ACTIVE_CACHES_TO_KEEP");
+    expect(sw).toContain("isLegacyCacheName");
+    expect(sw).toContain("FORCE_CACHE_CLEAR");
   });
 });

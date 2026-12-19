@@ -5,6 +5,47 @@
 
 const OFFLINE_MATERIALS_CACHE = "cic-offline-materials-v2";
 const STALE_RELOAD_GUARD_KEY = "cic_pwa_stale_reload_ts";
+export const APP_CACHE_VERSION = "2026-12-19-v3";
+const APP_CACHE_VERSION_KEY = "cic_app_cache_version";
+
+const CURRENT_V3_CACHES = new Set([
+  "cic-pages-v3",
+  "cic-assets-v3",
+  "cic-static-data-v3",
+  "cic-api-data-v3",
+  OFFLINE_MATERIALS_CACHE,
+  "cic-google-fonts-stylesheets",
+  "cic-google-fonts-webfonts",
+  "cic-images-v1",
+]);
+
+/**
+ * Runs ONCE per user device when migrating from any older build to v3:
+ * deletes all legacy CacheStorage buckets (strictly preserving downloaded offline PDFs
+ * in `cic-offline-materials-v2` and all user localStorage data!).
+ */
+export async function runOneTimeCacheMigration(): Promise<void> {
+  try {
+    if (localStorage.getItem(APP_CACHE_VERSION_KEY) === APP_CACHE_VERSION) {
+      return;
+    }
+    localStorage.setItem(APP_CACHE_VERSION_KEY, APP_CACHE_VERSION);
+  } catch {
+    return;
+  }
+
+  try {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      const staleKeys = keys.filter(
+        (k) => !CURRENT_V3_CACHES.has(k) && !k.startsWith("workbox-precache")
+      );
+      if (staleKeys.length > 0) {
+        await Promise.all(staleKeys.map((k) => caches.delete(k).catch(() => undefined)));
+      }
+    }
+  } catch {}
+}
 
 export function isChunkOrMimeLoadError(err: unknown): boolean {
   const msg = String((err as any)?.message || err || "").toLowerCase();

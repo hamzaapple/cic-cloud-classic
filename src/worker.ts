@@ -3434,9 +3434,12 @@ self.addEventListener("activate", (event) => {
       return jsonResponse({ error: "Not found" }, 404, request);
     }
 
-    // Self-destructing legacy /sw.js endpoint: rescues any ancient PWA device still registered on /sw.js
-    // (otherwise Cloudflare SPA fallback returns text/html and Chrome refuses to update/unregister /sw.js!)
-    if (url.pathname === "/sw.js" && (request.method === "GET" || request.method === "HEAD")) {
+    // Self-destructing legacy /sw.js & /service-worker.js endpoint: rescues any ancient PWA device
+    // (otherwise Cloudflare SPA fallback returns text/html and Chrome refuses to update/unregister it!)
+    if (
+      (url.pathname === "/sw.js" || url.pathname === "/service-worker.js") &&
+      (request.method === "GET" || request.method === "HEAD")
+    ) {
       const killerSw = `
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => {
@@ -3465,16 +3468,39 @@ self.addEventListener("activate", (event) => {
       });
     }
 
-    // Always serve /sw-push.js uncached so Android/iOS PWAs pick up updates immediately
-    if (url.pathname === "/sw-push.js" && (request.method === "GET" || request.method === "HEAD")) {
+    // Always serve /sw-push.js & /manifest.webmanifest uncached so Android/iOS PWAs pick up updates immediately
+    if (
+      (url.pathname === "/sw-push.js" || url.pathname === "/manifest.webmanifest") &&
+      (request.method === "GET" || request.method === "HEAD")
+    ) {
       const assetRes = await env.ASSETS.fetch(request);
       const headers = new Headers(assetRes.headers);
       headers.set("Cache-Control", "no-cache, no-store, must-revalidate");
-      headers.set("Service-Worker-Allowed", "/");
+      if (url.pathname === "/sw-push.js") {
+        headers.set("Service-Worker-Allowed", "/");
+      }
       return new Response(assetRes.body, { status: assetRes.status, headers });
     }
 
-    return env.ASSETS.fetch(request);
+    // For all SPA HTML pages: enforce no-store so mobile browsers/ISPs never serve stale index.html,
+    // and trigger a safe ONE-TIME HTTP cache purge (Clear-Site-Data: "cache") for every user who has not
+    // yet migrated to cache version 3 (preserves localStorage, auth tokens, progress & offline PDFs!).
+    const assetRes = await env.ASSETS.fetch(request);
+    const contentType = (assetRes.headers.get("Content-Type") || "").toLowerCase();
+    if (contentType.includes("text/html") && (request.method === "GET" || request.method === "HEAD")) {
+      const headers = new Headers(assetRes.headers);
+      headers.set("Cache-Control", "no-cache, no-store, must-revalidate");
+      headers.set("Pragma", "no-cache");
+      const cookieHeader = request.headers.get("Cookie") || "";
+      const hasMigratedCache = /(?:^|;\s*)cic_cv=3(?:;|$)/.test(cookieHeader);
+      if (!hasMigratedCache) {
+        headers.set("Clear-Site-Data", '"cache"');
+        headers.append("Set-Cookie", "cic_cv=3; Path=/; Max-Age=31536000; SameSite=Lax; Secure");
+      }
+      return new Response(assetRes.body, { status: assetRes.status, headers });
+    }
+
+    return assetRes;
   },
 
   // 24/7 Automated Cron Trigger (runs every 25 minutes on Cloudflare's edge servers for BOTH Moodle + Google Drive!)

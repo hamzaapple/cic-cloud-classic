@@ -2,7 +2,10 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import "./styles/apple-icloud.css";
-import { isChunkOrMimeLoadError, triggerGuardedChunkRecovery } from "./lib/pwa-recovery";
+import { isChunkOrMimeLoadError, runOneTimeCacheMigration, triggerGuardedChunkRecovery } from "./lib/pwa-recovery";
+
+// Run one-time silent cache migration for all returning users (preserves offline PDFs & user progress)
+void runOneTimeCacheMigration();
 
 // Auto-recover cleanly if a stale PWA tab attempts to load a replaced Vite chunk
 window.addEventListener("vite:preloadError", (event) => {
