@@ -50,3 +50,23 @@ export function loadAsmCompletedIds(): string[] {
     return [];
   }
 }
+
+export const PHYSICS_LAB_PROGRESS_STORAGE_KEY = "cic_physics_lab_completed_v1";
+export const PHYSICS_LAB_EXPERIMENTS_TOTAL = 4;
+
+export function loadPhysicsLabCompletedIds(): string[] {
+  try {
+    const raw = localStorage.getItem(PHYSICS_LAB_PROGRESS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function savePhysicsLabCompletedIds(ids: string[]): void {
+  try {
+    localStorage.setItem(PHYSICS_LAB_PROGRESS_STORAGE_KEY, JSON.stringify(ids));
+  } catch {}
+}

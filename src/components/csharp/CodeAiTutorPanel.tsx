@@ -12,12 +12,16 @@ interface ChatMsg {
 }
 
 interface CodeAiTutorPanelProps {
-  /** Programming language context ("c" for Year 1 CS 101, "csharp" for Year 2 CS 210, "assembly" for Year 2 CS 220) */
-  language: "c" | "csharp" | "assembly";
+  /** Subject context ("c" CS 101, "csharp" CS 210, "assembly" CS 220, "physics" BS 121 Practical) */
+  language: "c" | "csharp" | "assembly" | "physics";
   /** Current active lesson (gives the AI exact context!) */
   lesson?: W3Lesson | null;
   /** Optional Arabic conceptual summary for richer context */
   lessonSummaryAr?: string;
+  /** Optional custom context text (e.g. for Physics Practical experiments) */
+  customContext?: string;
+  /** Optional custom title shown in the AI drawer header */
+  customTitleAr?: string;
   /** Optional current code snippet in the playground/lesson */
   currentCode?: string;
   /** Optional last execution output/error */
@@ -113,6 +117,8 @@ export function CodeAiTutorPanel({
   language,
   lesson,
   lessonSummaryAr,
+  customContext,
+  customTitleAr,
   currentCode,
   lastOutput,
 }: CodeAiTutorPanelProps) {
@@ -123,11 +129,13 @@ export function CodeAiTutorPanel({
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const langLabel =
-    language === "assembly"
-      ? "تنظيم الحاسب ولغة التجميع 8086 (CS 220)"
-      : language === "c"
-        ? "لغة C (CS 101)"
-        : "لغة C# و OOP (CS 210)";
+    language === "physics"
+      ? "عملي الفيزياء (BS 121)"
+      : language === "assembly"
+        ? "تنظيم الحاسب ولغة التجميع 8086 (CS 220)"
+        : language === "c"
+          ? "لغة C (CS 101)"
+          : "لغة C# و OOP (CS 210)";
 
   // Reset conversation subtly only when user clicks clear; keep scroll pinned to latest message
   useEffect(() => {
@@ -147,25 +155,32 @@ export function CodeAiTutorPanel({
   }, [open]);
 
   const quickPrompts =
-    language === "assembly"
+    language === "physics"
       ? [
-          "اشرحلي الدرس ده والـ Registers / Flags ببساطة",
-          "تتبّع قيم AX و BX و CX والأعلام خطوة بخطوة في أمثلة الدرس",
-          "اديني سؤال امتحان على نفس مستوى سكاشن CS 220 مع الحل",
-          "إيه أشهر الأخطاء اللي الطلبة بيقعوا فيها في الموضوع ده؟",
+          "اشرحلي فكرة التجربة دي والدايرة بتاعتها ببساطة قبل امتحان العملي",
+          "إيه أهم أسئلة الشفوي والمناقشة اللي المعيد بيسألها في التجربة دي؟",
+          "ازاي أرسم الرسم البياني وأحسب الميل أو التقاطع من غير غلط؟",
+          "إيه أكتر الأخطاء اللي الطلبة بتقع فيها في التجربة دي؟",
         ]
-      : language === "c"
+      : language === "assembly"
         ? [
-            "اشرحلي الدرس ده بأسلوب مبسّط وأمثلة سهلة",
-            "إيه أكتر أخطاء بيغلط فيها الطلبة في الدرس ده في الامتحان؟",
-            "اديني سؤال تدريب عملي على الدرس ده مع الحل خطوة بخطوة",
-            "ايه الفرق بين المفاهيم اللي في الدرس ده بمثال C واضح؟",
+            "اشرحلي الدرس ده والـ Registers / Flags ببساطة",
+            "تتبّع قيم AX و BX و CX والأعلام خطوة بخطوة في أمثلة الدرس",
+            "اديني سؤال امتحان على نفس مستوى سكاشن CS 220 مع الحل",
+            "إيه أشهر الأخطاء اللي الطلبة بيقعوا فيها في الموضوع ده؟",
           ]
-        : [
-            "اشرحلي الدرس ده بأمثلة أبسط",
-            "إيه أشهر أسئلة امتحان CS 210 على الموضوع ده؟",
-            "اديني تحدي كود C# صغير على الدرس ده",
-          ];
+        : language === "c"
+          ? [
+              "اشرحلي الدرس ده بأسلوب مبسّط وأمثلة سهلة",
+              "إيه أكتر أخطاء بيغلط فيها الطلبة في الدرس ده في الامتحان؟",
+              "اديني سؤال تدريب عملي على الدرس ده مع الحل خطوة بخطوة",
+              "ايه الفرق بين المفاهيم اللي في الدرس ده بمثال C واضح؟",
+            ]
+          : [
+              "اشرحلي الدرس ده بأمثلة أبسط",
+              "إيه أشهر أسئلة امتحان CS 210 على الموضوع ده؟",
+              "اديني تحدي كود C# صغير على الدرس ده",
+            ];
 
   const handleSend = async (customPrompt?: string) => {
     const q = (customPrompt ?? input).trim();
@@ -178,14 +193,21 @@ export function CodeAiTutorPanel({
     setLoading(true);
 
     try {
-      const lessonContext = buildLessonPlainContext(lesson, lessonSummaryAr);
+      const lessonContext = customContext || buildLessonPlainContext(lesson, lessonSummaryAr);
       const extraCodeCtx = currentCode?.trim()
         ? `\n\nكود الطالب الحالي في المحرر:\n\`\`\`${language}\n${currentCode.slice(0, 1500)}\n\`\`\`${
             lastOutput ? `\nآخر ناتج/خطأ:\n${lastOutput.slice(0, 400)}` : ""
           }`
         : "";
 
-      const systemInstruction = `أنت معيد برمجة ذكي وودود في منصة CIC Cloud تشرح ${langLabel} لطلاب حاسبات.
+      const systemInstruction =
+        language === "physics"
+          ? `أنت معيد فيزياء عملية ذكي وودود في منصة CIC Cloud تشرح ${langLabel} لطلاب الفرقة الأولى حاسبات.
+القواعد:
+1. أجب باللغة العربية الواضحة والسلسة مع الحفاظ على الرموز والقوانين ووحدات القياس بالإنجليزية بشكل مرتب وواضح.
+2. اربط إجابتك مباشرة بالتجربة الحالية المرفقة (توصيل الدائرة، الاشتقاق، المحاور، الميل، التقاطع، وأسئلة الشفوي) بدون إطالة مملة.
+3. لو الطالب أعطاك قراءات جدول، احسبها بدقة ووضح الخطوات والوحدة النهائية.`
+          : `أنت معيد برمجة ذكي وودود في منصة CIC Cloud تشرح ${langLabel} لطلاب حاسبات.
 القواعد:
 1. أجب باللغة العربية الواضحة والسلسة (ترجمة وفهم ومعنى)، مع إبقاء الأكواد والمصطلحات البرمجية بالإنجليزية داخل \`code\` أو بلوكات \`\`\`${language}.
 2. اربط إجابتك مباشرة بسياق الدرس الحالي المرفق بدون حشو أو إطالة مملة.
@@ -233,7 +255,7 @@ export function CodeAiTutorPanel({
           aria-label="اسأل المساعد الذكي AI"
         >
           <Sparkles className="w-4 h-4 shrink-0" />
-          <span>اسأل الـ AI عن الدرس</span>
+          <span>{language === "physics" ? "اسأل الـ AI عن التجربة" : "اسأل الـ AI عن الدرس"}</span>
         </button>
       )}
 
@@ -255,7 +277,7 @@ export function CodeAiTutorPanel({
               <div className="min-w-0">
                 <div className="font-bold text-sm truncate">مساعد CIC الذكي — {langLabel}</div>
                 <div className="text-[11px] text-emerald-50/90 truncate">
-                  {lesson ? `الدرس: ${lesson.titleAr}` : "جاهز للإجابة على أي سؤال برمجي"}
+                  {customTitleAr || (lesson ? `الدرس: ${lesson.titleAr}` : "جاهز للإجابة على أي سؤال")}
                 </div>
               </div>
             </div>
@@ -295,9 +317,11 @@ export function CodeAiTutorPanel({
                 <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3 text-xs text-foreground/90 leading-relaxed flex items-start gap-2">
                   <MessageSquare className="w-4 h-4 text-[#04AA6D] shrink-0 mt-0.5" />
                   <div>
-                    أهلاً بيك! أنا مرتبط مباشرة بدرس{" "}
-                    <strong className="text-foreground">{lesson?.titleAr || langLabel}</strong>{" "}
-                    وأقدر أشرحلك أي سطر كود، أصلحلك خطأ، أو أعملك سؤال تدريب على نفس مستوى السكاشن.
+                    أهلاً بيك! أنا مرتبط مباشرة بـ{" "}
+                    <strong className="text-foreground">{customTitleAr || lesson?.titleAr || langLabel}</strong>{" "}
+                    {language === "physics"
+                      ? "وأقدر أشرحلك توصيل الدايرة، الاشتقاق، الرسم البياني، أو أراجعلك قراءات المعمل وأسئلة الشفوي."
+                      : "وأقدر أشرحلك أي سطر كود، أصلحلك خطأ، أو أعملك سؤال تدريب على نفس مستوى السكاشن."}
                   </div>
                 </div>
                 <div className="space-y-1.5">
@@ -356,7 +380,7 @@ export function CodeAiTutorPanel({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={`اسأل عن ${lesson?.titleAr || langLabel}...`}
+              placeholder={`اسأل عن ${customTitleAr || lesson?.titleAr || langLabel}...`}
               disabled={loading}
               className="flex-1 h-9 px-3 rounded-xl bg-secondary/60 border border-border/60 text-xs sm:text-sm focus:outline-none focus:border-[#04AA6D]"
             />

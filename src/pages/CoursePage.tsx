@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import MaterialCard from "@/components/MaterialCard";
 import { BulkOfflineDownloadButton } from "@/components/BulkOfflineDownloadButton";
 import { DhikrTopPill } from "@/components/DhikrBanner";
-import { ArrowRight, ArrowLeft, ChevronLeft, ChevronRight, FolderDown, Share2, Code2, Cpu, Sparkles, Terminal, Trophy } from "lucide-react";
+import { ArrowRight, ArrowLeft, ChevronLeft, ChevronRight, FolderDown, Share2, Code2, Cpu, FlaskConical, Sparkles, Terminal, Trophy } from "lucide-react";
 import {
   loadCSharpCompletedIds,
   CSHARP_W3_LESSONS_TOTAL,
@@ -17,6 +17,8 @@ import {
   C_LESSONS_TOTAL,
   loadAsmCompletedIds,
   ASM_LESSONS_TOTAL,
+  loadPhysicsLabCompletedIds,
+  PHYSICS_LAB_EXPERIMENTS_TOTAL,
 } from "@/lib/csharp-progress";
 import { toast } from "sonner";
 import { playBackSfx, playClickSfx } from "@/hooks/use-sfx";
@@ -594,6 +596,80 @@ const CoursePage = () => {
                       {doneCount > 0
                         ? (lang === "ar" ? "أكمل التعلم الآن" : "Continue Learning")
                         : (lang === "ar" ? "ابدأ تعلم Assembly الآن" : "Start Learning Assembly")}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          );
+        })()}
+
+        {/* Interactive "Year 1 Physics Practical Lab (BS 121)" Card inside Physics */}
+        {(course.id === "44fef7f7-f0a1-49af-b861-2407d3c9a6bd" ||
+          /\bphysics\b|bs\s*121|فيزياء/i.test(`${course.name} ${course.code}`)) && (() => {
+          const doneCount = loadPhysicsLabCompletedIds().length;
+          const totalCount = PHYSICS_LAB_EXPERIMENTS_TOTAL;
+          const pct = Math.min(100, Math.round((doneCount / totalCount) * 100));
+          return (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-8 rounded-2xl p-5 sm:p-6 border border-emerald-500/30 bg-gradient-to-l from-emerald-500/12 via-teal-500/[0.06] to-primary/[0.08] shadow-md backdrop-blur-sm relative overflow-hidden"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
+                      <Sparkles className="w-3 h-3" />
+                      {lang === "ar" ? "معمل عملي تفاعلي — سنة أولى" : "Interactive Practical Lab — Year 1"}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <FlaskConical className="w-3 h-3" />
+                      {lang === "ar" ? "4 تجارب + محاكيات حية + PhET + حاسبة رسم بياني" : "4 Experiments + Live Simulators + PhET + Graph Calc"}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                      <Trophy className="w-3 h-3" />
+                      {lang === "ar" ? "20 سؤال شفوي وعملي" : "20-Q Viva & Lab Quiz"}
+                    </span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-display font-extrabold text-foreground flex items-center gap-2.5">
+                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow shrink-0">
+                      <FlaskConical className="w-5 h-5" />
+                    </span>
+                    {lang === "ar" ? "معمل عملي الفيزياء مع CIC! (BS 121)" : "CIC Physics Practical Lab! (BS 121)"}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
+                    {lang === "ar"
+                      ? "كل تجارب عملي الفيزياء الأربع (المقاومة الداخلية للفولتميتر، القنطرة المترية، حساسية الجلفانوميتر، وقانون أوم) مع محاكيات تفاعلية حية بالجدول والرسم البياني، محاكيات PhET الجاهزة، ورقة ليلة الامتحان، حاسبة قراءاتك، وبنك أسئلة الشفوي + مساعد AI."
+                      : "All 4 Physics practical experiments (Voltmeter Rv, Meter Bridge, Galvanometer Sensitivity, Ohm's Law) with dedicated interactive bench simulators, embedded PhET HTML5 labs, exam cheat sheet, custom graph calculator, 20-Q viva quiz, and AI lab tutor."}
+                  </p>
+                  {doneCount > 0 && (
+                    <div className="pt-1 max-w-xs space-y-1">
+                      <div className="flex justify-between text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                        <span>{lang === "ar" ? "تقدمك في التجارب" : "Lab Progress"}</span>
+                        <span>{doneCount} / {totalCount} ({pct}%)</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-background/80 overflow-hidden">
+                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClickSfx();
+                      navigate("/learn/physics-lab");
+                    }}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] cursor-pointer"
+                  >
+                    <FlaskConical className="w-4 h-4" />
+                    <span>
+                      {doneCount > 0
+                        ? (lang === "ar" ? "أكمل تجارب العملي" : "Continue Physics Lab")
+                        : (lang === "ar" ? "ادخل معمل الفيزياء الآن" : "Enter Physics Lab")}
                     </span>
                   </button>
                 </div>
