@@ -2,9 +2,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { I18nProvider } from "@/lib/i18n";
-import { lazy, Suspense, useEffect } from "react";
+import { Component, lazy, Suspense, useEffect, type ReactNode } from "react";
+import { getStoredYear } from "@/lib/year-context";
+import { forceRefreshPwaApp, isChunkOrMimeLoadError, triggerGuardedChunkRecovery } from "@/lib/pwa-recovery";
 import Navbar from "./components/Navbar";
 import InstallPrompt from "./components/InstallPrompt";
 import AnnouncementBanner from "./components/AnnouncementBanner";
@@ -61,30 +63,93 @@ const queryClient = new QueryClient({
   },
 });
 
+const LearnRedirect = () => {
+  const year = getStoredYear();
+  return <Navigate to={year === "2" ? "/learn/csharp" : "/learn/c"} replace />;
+};
+
+class AppErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean; recovering: boolean }
+> {
+  state = { hasError: false, recovering: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    if (isChunkOrMimeLoadError(error)) {
+      const triggered = triggerGuardedChunkRecovery();
+      if (triggered) {
+        this.setState({ recovering: true });
+      }
+    }
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children;
+    return (
+      <div className="min-h-screen pt-28 pb-16 px-4 flex items-center justify-center" dir="rtl">
+        <div className="glass-card rounded-2xl p-6 sm:p-8 max-w-md w-full text-center space-y-4 border border-border/60 shadow-xl">
+          <h2 className="text-xl font-display font-bold text-foreground">
+            {this.state.recovering ? "جاري تحديث التطبيق تلقائياً..." : "تحتاج الصفحة إلى تحديث سريع"}
+          </h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            {this.state.recovering
+              ? "يوجد تحديث جديد لمنصة CIC Cloud — جاري تحميل النسخة الأحدث الآن."
+              : "صدر تحديث جديد للتطبيق أو حدث خطأ مؤقت في الكاش. اضغط الزر بالأسفل لتحديث النسخة مع الحفاظ على محاضراتك الأوفلاين."}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => void forceRefreshPwaApp({ preserveUrl: true })}
+              className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              تحديث التطبيق وإصلاح الكاش
+            </button>
+            <button
+              type="button"
+              onClick={() => void forceRefreshPwaApp({ preserveUrl: false })}
+              className="px-4 py-2.5 rounded-xl bg-secondary text-foreground font-semibold text-sm hover:bg-secondary/80 transition-colors cursor-pointer"
+            >
+              الصفحة الرئيسية
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
 const AppRoutes = () => {
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <Routes>
-        <Route path="/" element={<Index />} />
-        <Route path="/year/:yearId/departments" element={<YearDepartmentsPage />} />
-        <Route path="/year/:yearId/semesters" element={<YearSemestersPage />} />
-        <Route path="/year/:yearId/courses" element={<YearCoursesPage />} />
-        <Route path="/learn/csharp" element={<LearnCSharpPage />} />
-        <Route path="/learn/csharp/:lessonId" element={<LearnCSharpPage />} />
-        <Route path="/learn/c" element={<LearnCPage />} />
-        <Route path="/learn/c/:lessonId" element={<LearnCPage />} />
-        <Route path="/course/:id" element={<CoursePage />} />
-        <Route path="/:yearId/:semesterId/:courseSlug" element={<CoursePage />} />
-        <Route path="/:yearId/:semesterId/:courseSlug/:categorySlug" element={<CoursePage />} />
-        <Route path="/calendar" element={<CalendarPage />} />
-        <Route path="/links" element={<LinksPage />} />
-        <Route path="/schedule" element={<SchedulePage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/bachelor-tech" element={<BachelorTechPage />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Suspense>
+    <AppErrorBoundary>
+      <Suspense fallback={<PageSkeleton />}>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/year/:yearId/departments" element={<YearDepartmentsPage />} />
+          <Route path="/year/:yearId/semesters" element={<YearSemestersPage />} />
+          <Route path="/year/:yearId/courses" element={<YearCoursesPage />} />
+          <Route path="/learn" element={<LearnRedirect />} />
+          <Route path="/learn/" element={<LearnRedirect />} />
+          <Route path="/learn/csharp" element={<LearnCSharpPage />} />
+          <Route path="/learn/csharp/:lessonId" element={<LearnCSharpPage />} />
+          <Route path="/learn/c" element={<LearnCPage />} />
+          <Route path="/learn/c/:lessonId" element={<LearnCPage />} />
+          <Route path="/course/:id" element={<CoursePage />} />
+          <Route path="/:yearId/:semesterId/:courseSlug" element={<CoursePage />} />
+          <Route path="/:yearId/:semesterId/:courseSlug/:categorySlug" element={<CoursePage />} />
+          <Route path="/calendar" element={<CalendarPage />} />
+          <Route path="/links" element={<LinksPage />} />
+          <Route path="/schedule" element={<SchedulePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/bachelor-tech" element={<BachelorTechPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </AppErrorBoundary>
   );
 };
 

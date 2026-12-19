@@ -15,6 +15,7 @@ import {
   Columns2,
   Menu,
   X,
+  RefreshCw,
 } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import NotificationBell from "./NotificationBell";
@@ -25,6 +26,7 @@ import { useI18n } from "@/lib/i18n";
 import { useOfflineStorage } from "@/hooks/use-offline-storage";
 import { getStudentHomeRoute, yearLabel } from "@/lib/year-context";
 import { useDesign } from "@/hooks/use-design";
+import { forceRefreshPwaApp } from "@/lib/pwa-recovery";
 
 const OfflineFilesModal = lazy(() =>
   import("./OfflineFilesModal").then((m) => ({ default: m.OfflineFilesModal }))
@@ -154,10 +156,11 @@ const Navbar = () => {
               }
             />
             <span
+              translate="no"
               className={
                 isApple
-                  ? "font-bold text-[15px] sm:text-[16px] tracking-tight text-foreground"
-                  : "font-display font-bold text-[15px] sm:text-lg text-foreground"
+                  ? "notranslate font-bold text-[15px] sm:text-[16px] tracking-tight text-foreground"
+                  : "notranslate font-display font-bold text-[15px] sm:text-lg text-foreground"
               }
             >
               CIC
@@ -359,7 +362,7 @@ const Navbar = () => {
               title={lang === "ar" ? "الملفات المحفوظة بدون إنترنت" : "Offline downloaded files"}
             >
               <HardDrive className="w-3.5 h-3.5 shrink-0" />
-              <span className="font-mono text-[11px]">{formatSize(totalSize)}</span>
+              <span translate="no" className="notranslate font-mono text-[11px]">{formatSize(totalSize)}</span>
             </button>
           )}
 
@@ -387,19 +390,20 @@ const Navbar = () => {
 
           <button
             type="button"
+            translate="no"
             onClick={() => {
               playClickSfx();
               setLang(lang === "ar" ? "en" : "ar");
             }}
             className={
               isApple
-                ? "icloud-icon-btn !h-8 !min-w-8 !px-2 gap-1 text-xs font-semibold cursor-pointer"
-                : "hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 text-xs font-bold transition-colors cursor-pointer"
+                ? "notranslate icloud-icon-btn !h-8 !min-w-8 !px-2 gap-1 text-xs font-semibold cursor-pointer"
+                : "notranslate hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 text-xs font-bold transition-colors cursor-pointer"
             }
             aria-label="Toggle language"
           >
             <Globe className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">{lang === "ar" ? "EN" : "AR"}</span>
+            <span translate="no" className="notranslate hidden md:inline">{lang === "ar" ? "EN" : "AR"}</span>
           </button>
 
           {!isLoginPage && <NotificationBell />}
@@ -510,9 +514,24 @@ const Navbar = () => {
                   <HardDrive className="w-4 h-4" />
                   {lang === "ar" ? "الملفات المحفوظة أوفلاين" : "Offline Files"}
                 </span>
-                <span className="font-mono text-xs font-bold">{formatSize(totalSize)}</span>
+                <span translate="no" className="notranslate font-mono text-xs font-bold">{formatSize(totalSize)}</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => {
+                playClickSfx();
+                setMobileMenuOpen(false);
+                void forceRefreshPwaApp({ preserveUrl: true });
+              }}
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground bg-secondary/50 hover:bg-secondary transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5">
+                <RefreshCw className="w-4 h-4 text-primary" />
+                <span>{lang === "ar" ? "تحديث التطبيق ومسح الكاش" : "Update App & Clear Cache"}</span>
+              </span>
+              <span className="text-[11px] text-primary font-semibold">PWA</span>
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

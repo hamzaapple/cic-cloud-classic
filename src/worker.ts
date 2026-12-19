@@ -3434,6 +3434,46 @@ self.addEventListener("activate", (event) => {
       return jsonResponse({ error: "Not found" }, 404, request);
     }
 
+    // Self-destructing legacy /sw.js endpoint: rescues any ancient PWA device still registered on /sw.js
+    // (otherwise Cloudflare SPA fallback returns text/html and Chrome refuses to update/unregister /sw.js!)
+    if (url.pathname === "/sw.js" && (request.method === "GET" || request.method === "HEAD")) {
+      const killerSw = `
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k !== "cic-offline-materials-v2").map((k) => caches.delete(k)));
+    } catch {}
+    try { await self.registration.unregister(); } catch {}
+    try {
+      const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const c of clients) {
+        if (c.navigate) c.navigate(c.url).catch(() => undefined);
+      }
+    } catch {}
+  })());
+});
+`.trim();
+      return new Response(request.method === "HEAD" ? null : killerSw, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/javascript; charset=utf-8",
+          "Cache-Control": "no-cache, no-store, must-revalidate",
+          "Service-Worker-Allowed": "/",
+        },
+      });
+    }
+
+    // Always serve /sw-push.js uncached so Android/iOS PWAs pick up updates immediately
+    if (url.pathname === "/sw-push.js" && (request.method === "GET" || request.method === "HEAD")) {
+      const assetRes = await env.ASSETS.fetch(request);
+      const headers = new Headers(assetRes.headers);
+      headers.set("Cache-Control", "no-cache, no-store, must-revalidate");
+      headers.set("Service-Worker-Allowed", "/");
+      return new Response(assetRes.body, { status: assetRes.status, headers });
+    }
+
     return env.ASSETS.fetch(request);
   },
 

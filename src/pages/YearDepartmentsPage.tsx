@@ -42,17 +42,29 @@ const YearDepartmentsPage = () => {
       setStoredClassRoute(`/year/${yearId}/departments`);
     }
   }, [yearId]);
-  const { data: allDepartments = [] } = useQuery({
+  const { data: rawDepartments } = useQuery({
     queryKey: ["departments"],
     queryFn: db.getDepartments,
+    initialData: fallbackDepartments,
     placeholderData: fallbackDepartments,
   });
 
-  const { data: allCourses = [] } = useQuery({
+  const { data: rawCourses } = useQuery({
     queryKey: ["courses"],
     queryFn: db.getCourses,
+    initialData: fallbackCourses,
     placeholderData: fallbackCourses,
   });
+
+  // Never render an empty departments grid on flaky/offline PWA boot
+  const allDepartments =
+    Array.isArray(rawDepartments) && rawDepartments.length > 0
+      ? rawDepartments
+      : fallbackDepartments;
+  const allCourses =
+    Array.isArray(rawCourses) && rawCourses.length > 0
+      ? rawCourses
+      : fallbackCourses;
 
   const yearCourses = allCourses.filter(
     c =>

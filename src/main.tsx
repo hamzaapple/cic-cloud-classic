@@ -2,12 +2,29 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import "./styles/apple-icloud.css";
+import { isChunkOrMimeLoadError, triggerGuardedChunkRecovery } from "./lib/pwa-recovery";
+
+// Auto-recover cleanly if a stale PWA tab attempts to load a replaced Vite chunk
+window.addEventListener("vite:preloadError", (event) => {
+  event.preventDefault();
+  triggerGuardedChunkRecovery();
+});
+
+window.addEventListener("unhandledrejection", (event) => {
+  if (isChunkOrMimeLoadError(event.reason)) {
+    event.preventDefault();
+    triggerGuardedChunkRecovery();
+  }
+});
 
 createRoot(document.getElementById("root")!).render(<App />);
 
 // Service Worker: only /sw-push.js on canonical host (cic-cloud.com or localhost).
 // On any alias host (e.g. www.cic-cloud.com), unregister SWs and bounce to https://cic-cloud.com.
 if ("serviceWorker" in navigator) {
+  // Capture whether a SW ALREADY controlled this page before registration (prevents reload on first claim!)
+  const hadInitialController = Boolean(navigator.serviceWorker.controller);
+
   (async () => {
     try {
       const host = window.location.hostname;
@@ -23,7 +40,7 @@ if ("serviceWorker" in navigator) {
         return;
       }
 
-      // 1) Unregister any legacy service workers that aren't our push SW
+      // 1) Unregister any legacy service workers (e.g. old /sw.js) that aren't /sw-push.js
       const regs = await navigator.serviceWorker.getRegistrations();
       for (const reg of regs) {
         const url = reg.active?.scriptURL || reg.installing?.scriptURL || reg.waiting?.scriptURL || "";
@@ -33,20 +50,23 @@ if ("serviceWorker" in navigator) {
         }
       }
 
-      // 2) Register our push-capable SW
-      const reg = await navigator.serviceWorker.register("/sw-push.js", { scope: "/" });
+      // 2) Register our push-capable SW with updateViaCache: "none" so Android PWAs ALWAYS check fresh SW!
+      const reg = await navigator.serviceWorker.register("/sw-push.js", {
+        scope: "/",
+        updateViaCache: "none",
+      });
       reg.update().catch(() => undefined);
 
-      // Check for SW updates sparingly on visibility change (not every window focus!)
+      // Check for SW updates when user returns to the PWA after >5 minutes
       let lastUpdateCheck = Date.now();
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && Date.now() - lastUpdateCheck > 15 * 60 * 1000) {
+        if (document.visibilityState === "visible" && Date.now() - lastUpdateCheck > 5 * 60 * 1000) {
           lastUpdateCheck = Date.now();
           reg.update().catch(() => undefined);
         }
       });
 
-      // If a worker is waiting, activate it immediately
+      // Activate waiting SW immediately
       if (reg.waiting) {
         reg.waiting.postMessage({ type: "SKIP_WAITING" });
       }
@@ -73,15 +93,30 @@ if ("serviceWorker" in navigator) {
     }
   })();
 
-  // Reload when a new Service Worker takes control (only when online and never mid-edit in /admin!)
+  // Safe reload when an EXISTING Service Worker upgrades to a newer version:
+  // - Never reload on first-ever SW claim (prevents ERR_CONNECTION_ABORTED mid-boot!)
+  // - Wait until document is loaded before reloading (never abort in-flight requests!)
+  // - Guarded with a 20s cooldown in sessionStorage (zero reload loops!)
   let refreshing = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadInitialController || refreshing || !navigator.onLine) return;
     const path = window.location.pathname;
     const activeTag = document.activeElement?.tagName;
     const isEditing = activeTag === "INPUT" || activeTag === "TEXTAREA" || path.startsWith("/admin");
-    if (!refreshing && navigator.onLine && !isEditing) {
-      refreshing = true;
-      window.location.reload();
+    if (isEditing) return;
+
+    try {
+      const last = Number(sessionStorage.getItem("cic_sw_controller_reload_ts") || "0");
+      if (Date.now() - last < 20_000) return;
+      sessionStorage.setItem("cic_sw_controller_reload_ts", String(Date.now()));
+    } catch {}
+
+    refreshing = true;
+    const doReload = () => window.location.reload();
+    if (document.readyState === "complete") {
+      setTimeout(doReload, 150);
+    } else {
+      window.addEventListener("load", () => setTimeout(doReload, 150), { once: true });
     }
   });
 
