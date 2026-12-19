@@ -44,5 +44,7 @@ describe("PWA Service Worker Resilience & Stale-Cache Self-Healing", () => {
     expect(sw).toContain("ACTIVE_CACHES_TO_KEEP");
     expect(sw).toContain("isLegacyCacheName");
     expect(sw).toContain("FORCE_CACHE_CLEAR");
+    // Ensure extensionless HTML pages like /pdfjs-viewer/web/viewer are NOT falsely flagged as non-HTML assets
+    expect(sw).toContain("NON_HTML_ASSET_EXT_RE");
   });
 });

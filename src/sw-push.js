@@ -170,15 +170,16 @@ registerRoute(
 
 // ─── 3.1) Static assets (/assets/*, /fonts/*, /pdfjs-viewer/*) with ANTI-POISONING
 // CRITICAL: Cloudflare SPA fallback returns 200 OK text/html for missing old JS hashes!
-// Never cache a text/html response as JS/CSS/font, and convert it to a clean 404 so
-// Vite's vite:preloadError immediately triggers a seamless refresh to the new build.
+// ONLY reject text/html when the requested file is explicitly a non-HTML asset (.js/.mjs/.css/.woff2/.json/etc.)
+// so clean-URL HTML pages like /pdfjs-viewer/web/viewer (Cloudflare 307 redirect from viewer.html) work 100%!
+const NON_HTML_ASSET_EXT_RE = /\.(m?js|css|woff2?|ttf|otf|wasm|json|svg|png|jpe?g|webp|gif|ico|bcmap|pfb)$/i;
+
 const antiHtmlPoisonPlugin = {
   cacheWillUpdate: async ({ request, response }) => {
     if (!response || response.status !== 200) return null;
     const url = new URL(request.url);
     const ct = (response.headers.get('content-type') || '').toLowerCase();
-    const isHtmlDoc = url.pathname.endsWith('.html') || url.pathname.endsWith('.htm');
-    if (!isHtmlDoc && ct.includes('text/html')) {
+    if (NON_HTML_ASSET_EXT_RE.test(url.pathname) && ct.includes('text/html')) {
       return null;
     }
     return response;
@@ -192,12 +193,12 @@ registerRoute(
       url.pathname.startsWith('/fonts/') ||
       url.pathname.startsWith('/pdfjs-viewer/')),
   async ({ request, url }) => {
+    const expectsNonHtml = NON_HTML_ASSET_EXT_RE.test(url.pathname);
     const cache = await caches.open(ASSETS_CACHE);
     const cached = await cache.match(request);
     if (cached) {
       const ct = (cached.headers.get('content-type') || '').toLowerCase();
-      const isHtmlDoc = url.pathname.endsWith('.html') || url.pathname.endsWith('.htm');
-      if (isHtmlDoc || !ct.includes('text/html')) {
+      if (!expectsNonHtml || !ct.includes('text/html')) {
         return cached;
       }
       // Self-heal if a poisoned HTML entry ever slipped into cache
@@ -207,8 +208,7 @@ registerRoute(
     const res = await fetch(request);
     if (res && res.status === 200) {
       const ct = (res.headers.get('content-type') || '').toLowerCase();
-      const isHtmlDoc = url.pathname.endsWith('.html') || url.pathname.endsWith('.htm');
-      if (!isHtmlDoc && ct.includes('text/html')) {
+      if (expectsNonHtml && ct.includes('text/html')) {
         // Missing hashed chunk returned SPA index.html — return 404 instead of corrupting JS loader!
         return new Response('Chunk expired', {
           status: 404,

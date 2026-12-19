@@ -191,10 +191,11 @@ const PdfViewerModal = ({
       : resolvedNetworkUrl
         ? new URL(resolvedNetworkUrl, window.location.origin).toString()
         : "";
+  const isAndroid = typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
   const viewerUrl = isOfficeDoc
     ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(publicHttpsForOffice)}`
     : usesPdfJs
-      ? `/pdfjs-viewer/web/viewer.html?file=${encodeURIComponent(finalPdfUrl)}`
+      ? `/pdfjs-viewer/web/viewer?file=${encodeURIComponent(finalPdfUrl)}`
       : finalPdfUrl;
   const directDownloadHref = pdfUrl ? toR2DownloadUrl(pdfUrl, fileName) : "#";
 
@@ -214,7 +215,7 @@ const PdfViewerModal = ({
         setIsLoading(true);
         return;
       }
-      if (navigator.onLine) {
+      if (navigator.onLine && !isAndroid) {
         setUseNativeViewer(true);
         setIsLoading(false);
       } else {
@@ -222,7 +223,7 @@ const PdfViewerModal = ({
         setIsLoading(false);
       }
     },
-    [sourceKind, removeFromOffline, pdfUrl, objectUrl]
+    [sourceKind, removeFromOffline, pdfUrl, objectUrl, isAndroid]
   );
 
   const handleIframeLoad = useCallback(() => {
@@ -408,10 +409,18 @@ const PdfViewerModal = ({
               <p className="text-sm text-muted-foreground max-w-md mb-4">
                 حدث خطأ أثناء تحميل الملف. تأكد من اتصالك بالإنترنت ثم أعد المحاولة.
               </p>
-              <Button size="sm" onClick={handleRetry} className="gap-1.5">
-                <RotateCw className="w-4 h-4" />
-                إعادة المحاولة
-              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Button size="sm" onClick={handleRetry} className="gap-1.5">
+                  <RotateCw className="w-4 h-4" />
+                  إعادة المحاولة
+                </Button>
+                <Button size="sm" variant="outline" asChild className="gap-1.5">
+                  <a href={directDownloadHref} download={fileName} rel="noopener noreferrer">
+                    <Download className="w-4 h-4" />
+                    تحميل / فتح بالجهاز
+                  </a>
+                </Button>
+              </div>
             </div>
           )}
           {open && cacheChecked && !isOfflineButNotCached && !loadError && (
