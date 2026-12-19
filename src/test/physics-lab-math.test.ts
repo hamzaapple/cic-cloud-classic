@@ -19,6 +19,7 @@ import {
   validateExperimentCircuit,
   getModelCircuitPreset,
 } from "../lib/physics-circuit-validator";
+import { buildExamScenario, isCloseEnough } from "../lib/physics-exam-scenarios";
 
 describe("Year 1 Physics Practical (BS 121) Data & Bilingual Integrity", () => {
   it("contains all 4 official experiments with complete bilingual content and PhET URLs", () => {
@@ -215,5 +216,28 @@ describe("BS 121 Interactive Circuit Netlist Validator & Model Presets", () => {
     expect(raw).not.toContain("أكاديمية");
     expect(raw).not.toContain("شفوي");
     expect(raw).not.toMatch(/w3schools/i);
+  });
+
+  it("generates valid randomized comprehensive exam scenarios across all 4 experiments & 4 seeds", () => {
+    for (const id of allExpIds) {
+      for (let seed = 0; seed < 4; seed++) {
+        const sc = buildExamScenario(id, seed);
+        expect(sc.expId).toBe(id);
+        expect(sc.tableRows.length).toBeGreaterThanOrEqual(3);
+        expect(Number.isFinite(sc.expectedFinal)).toBe(true);
+        expect(isCloseEnough(String(sc.expectedFinal), sc.expectedFinal)).toBe(true);
+        expect(isCloseEnough(String(sc.expectedFinal * 1.02), sc.expectedFinal)).toBe(true);
+        expect(isCloseEnough("999999", sc.expectedFinal)).toBe(false);
+        if (id === "meter-bridge") {
+          expect(sc.graphConfig).toBeUndefined();
+          expect(sc.tableRows[0].expected2).toBeDefined();
+        } else {
+          expect(sc.graphConfig?.points.length).toBeGreaterThanOrEqual(4);
+        }
+        const raw = JSON.stringify(sc);
+        expect(raw).not.toContain("شفوي");
+        expect(raw).not.toContain("أكاديمية");
+      }
+    }
   });
 });

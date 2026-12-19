@@ -20,9 +20,6 @@ import {
   Layers,
   Menu,
   PanelRightOpen,
-  RotateCcw,
-  Award,
-  XCircle,
   Zap,
   Wrench,
   LineChart,
@@ -34,7 +31,6 @@ import { toast } from "sonner";
 import { playClickSfx } from "@/hooks/use-sfx";
 import {
   PHYSICS_EXPERIMENTS,
-  PHYSICS_LAB_QUIZ,
   type PhysicsExperiment,
   type PhysicsExperimentId,
 } from "@/data/physics-lab-data";
@@ -55,6 +51,7 @@ import { PhysicsCircuitDiagram } from "@/components/physics/PhysicsCircuitDiagra
 import { PhysicsCustomCalculator } from "@/components/physics/PhysicsCustomCalculator";
 import { PhysicsExamPaperTrainer } from "@/components/physics/PhysicsExamPaperTrainer";
 import { PhysicsCircuitBuilder } from "@/components/physics/PhysicsCircuitBuilder";
+import { PhysicsComprehensiveExam } from "@/components/physics/PhysicsComprehensiveExam";
 
 const PHYSICS_COURSE_ID = "44fef7f7-f0a1-49af-b861-2407d3c9a6bd";
 const SIDEBAR_COLLAPSED_KEY = "cic_physics_lab_sidebar_collapsed_v1";
@@ -96,10 +93,16 @@ export default function LearnPhysicsLabPage() {
   const [completedIds, setCompletedIds] = useState<string[]>(() => loadPhysicsLabCompletedIds());
   const [openVivaIdx, setOpenVivaIdx] = useState<number | null>(0);
   const [builderExpId, setBuilderExpId] = useState<PhysicsExperimentId>("voltmeter-rv");
-
-  // Quiz state
-  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
-  const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [compExamTotal, setCompExamTotal] = useState<number>(() => {
+    try {
+      const raw = localStorage.getItem("cic_physics_comp_exam_scores_v1");
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw) as Record<string, number>;
+      return Object.values(parsed).reduce((a, b) => a + (Number(b) || 0), 0);
+    } catch {
+      return 0;
+    }
+  });
 
   const isAr = contentLang === "ar";
 
@@ -167,27 +170,19 @@ export default function LearnPhysicsLabPage() {
       toast.success(
         nextExp
           ? "عاش يا بطل! +25 XP — خلصت التجربة وانتقلت للتجربة التالية 🎉"
-          : "ممتاز! +25 XP — أتممت الـ 4 تجارب، جرّب دلوقتي نموذج ورقة الامتحان 🏆"
+          : "ممتاز! +25 XP — أتممت الـ 4 تجارب، ادخل دلوقتي الامتحان العملي الشامل 🏆"
       );
     }
     if (nextExp) {
       goToExperiment(nextExp.id);
     } else {
-      setMode("exampaper");
+      setMode("quiz");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
-  const quizScore = useMemo(() => {
-    let correct = 0;
-    for (const q of PHYSICS_LAB_QUIZ) {
-      if (quizAnswers[q.id] === q.correctIndex) correct++;
-    }
-    return correct;
-  }, [quizAnswers]);
-
   const progressPct = Math.round((completedIds.length / PHYSICS_EXPERIMENTS.length) * 100);
-  const xpPoints = completedIds.length * 25 + (quizSubmitted ? quizScore * 5 : 0);
+  const xpPoints = completedIds.length * 25 + Math.round(compExamTotal * 2.5);
 
   const sidebarNode = (
     <div className="flex flex-col h-full">
@@ -346,7 +341,7 @@ export default function LearnPhysicsLabPage() {
             }`}
           >
             <Trophy className="w-4 h-4 shrink-0" />
-            <span>أسئلة على التجارب (20 سؤال)</span>
+            <span>امتحان عملي شامل (4 نماذج)</span>
           </button>
         </div>
       </div>
@@ -380,7 +375,7 @@ export default function LearnPhysicsLabPage() {
               معمل عملي الفيزياء مع CIC! (BS 121)
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              التجارب الأربع كاملة مع محاكيات تفاعلية حية بالجدول والرسم البياني + ورشة تركيب ورسم الدوائر بنفسك بالأسلاك والقلم + محاكي ورقة امتحان العملي (أكمل الرسمة والجدول والنواتج) + ملخص ليلة الامتحان + حاسبة قراءاتك + 20 سؤال على التجارب ومساعد AI
+              التجارب الأربع كاملة مع محاكيات تفاعلية حية بالجدول والرسم البياني + ورشة تركيب ورسم الدوائر بنفسك بالأسلاك والقلم + امتحان عملي شامل (4 نماذج ترسم كل تجربة وتستخرج نواتجها من 40 درجة) + ملخص ليلة الامتحان + حاسبة قراءاتك ومساعد AI
             </p>
           </div>
 
@@ -491,12 +486,12 @@ export default function LearnPhysicsLabPage() {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "quiz"
-                    ? "bg-background text-foreground shadow-sm"
+                    ? "bg-amber-500 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <Trophy className="w-3.5 h-3.5 text-amber-500" />
-                أسئلة على التجارب (20)
+                <Trophy className={`w-3.5 h-3.5 ${mode === "quiz" ? "text-white" : "text-amber-500"}`} />
+                امتحان عملي شامل (4 نماذج)
               </button>
             </div>
           </div>
@@ -885,7 +880,7 @@ export default function LearnPhysicsLabPage() {
                     ? completedSet.has(experiment.id)
                       ? `التالي: ${nextExp.shortTitleAr}`
                       : `أكمل وانتقل: ${nextExp.shortTitleAr}`
-                    : "تدرّب على ورقة امتحان العملي (10/10)"}
+                    : "ابدأ الامتحان العملي الشامل (4 نماذج — 40 درجة)"}
                 </span>
                 <ChevronLeft className="w-4 h-4" />
               </Button>
@@ -1021,145 +1016,12 @@ export default function LearnPhysicsLabPage() {
         {/* ==================== CUSTOM LAB DATA & GRAPH CALCULATOR MODE ==================== */}
         {mode === "calculator" && <PhysicsCustomCalculator isAr={isAr} />}
 
-        {/* ==================== 20-QUESTION EXPERIMENTS QUIZ MODE ==================== */}
+        {/* ==================== COMPREHENSIVE 4-MODEL PRACTICAL EXAM MODE ==================== */}
         {mode === "quiz" && (
-          <div className="space-y-5">
-            <div className="glass-card rounded-2xl p-5 sm:p-6 border border-amber-500/30 bg-gradient-to-l from-amber-500/[0.08] to-background">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-xl font-display font-bold flex items-center gap-2">
-                    <Trophy className="w-5 h-5 text-amber-500" />
-                    أسئلة تدريبية على تجارب عملي الفيزياء (BS 121)
-                  </h2>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                    20 سؤالاً على التجارب الأربع (توصيل الدوائر، القوانين، المحاور، وحسابات الفولتميتر والقنطرة المترية والجلفانوميتر وقانون أوم)!
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-secondary">
-                    تمت الإجابة: {Object.keys(quizAnswers).length} / {PHYSICS_LAB_QUIZ.length}
-                  </span>
-                  {quizSubmitted && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        playClickSfx();
-                        setQuizAnswers({});
-                        setQuizSubmitted(false);
-                      }}
-                      className="gap-1.5 text-xs"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      إعادة الاختبار
-                    </Button>
-                  )}
-                </div>
-              </div>
-
-              {quizSubmitted && (
-                <div className="mt-4 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <Award className="w-10 h-10 text-amber-500 shrink-0" />
-                    <div>
-                      <div className="text-base font-extrabold text-foreground">
-                        نتيجتك: {quizScore} / {PHYSICS_LAB_QUIZ.length} (
-                        {Math.round((quizScore / PHYSICS_LAB_QUIZ.length) * 100)}%)
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        {quizScore >= 15
-                          ? "🎓 عاش! جاهز تدخل امتحان عملي الفيزياء وتقفل الـ 10/10 في الرسمة والجدول والنواتج!"
-                          : "مجهود ممتاز! راجع الشرح تحت كل سؤال وحاول تاني لتقفيل الدرجة."}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-3.5">
-              {PHYSICS_LAB_QUIZ.map((q) => {
-                const picked = quizAnswers[q.id];
-                return (
-                  <div key={q.id} className="glass-card rounded-2xl p-4 sm:p-5 border border-border/60 space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-bold text-foreground leading-relaxed">
-                        <span className="text-primary me-1.5">س{q.id}.</span>
-                        {q.question}
-                      </h3>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-secondary text-muted-foreground shrink-0">
-                        {q.topic}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {q.options.map((opt, idx) => {
-                        const isSelected = picked === idx;
-                        const isRight = idx === q.correctIndex;
-                        let styleCls = "border-border/70 bg-background/70 hover:border-primary/40";
-                        if (!quizSubmitted && isSelected) {
-                          styleCls = "border-primary bg-primary/12 text-primary font-semibold";
-                        } else if (quizSubmitted) {
-                          if (isRight) {
-                            styleCls =
-                              "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold";
-                          } else if (isSelected) {
-                            styleCls = "border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300";
-                          } else {
-                            styleCls = "border-border/40 opacity-65";
-                          }
-                        }
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            disabled={quizSubmitted}
-                            onClick={() => {
-                              playClickSfx();
-                              setQuizAnswers((prev) => ({ ...prev, [q.id]: idx }));
-                            }}
-                            className={`text-start px-3 py-2 rounded-xl border text-xs sm:text-sm transition-all flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${styleCls}`}
-                          >
-                            <span>{opt}</span>
-                            {quizSubmitted && isRight && (
-                              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                            )}
-                            {quizSubmitted && isSelected && !isRight && (
-                              <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {quizSubmitted && (
-                      <div className="text-xs text-muted-foreground bg-secondary/50 rounded-lg px-3 py-2">
-                        <strong className="text-foreground">الشرح: </strong>
-                        {q.explanation}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            {!quizSubmitted && (
-              <div className="flex justify-center pt-2">
-                <Button
-                  size="lg"
-                  onClick={() => {
-                    playClickSfx();
-                    setQuizSubmitted(true);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  className="gap-2 bg-[#04AA6D] hover:bg-[#059862] text-white px-8"
-                >
-                  <CheckCircle2 className="w-5 h-5" />
-                  تصحيح الاختبار وعرض النتيجة
-                </Button>
-              </div>
-            )}
-          </div>
+          <PhysicsComprehensiveExam
+            isAr={isAr}
+            onScoresChange={(total) => setCompExamTotal(total)}
+          />
         )}
       </SlideableRightSidebar>
 

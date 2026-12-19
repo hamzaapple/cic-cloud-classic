@@ -31,12 +31,25 @@ import {
   type PinId,
   type PlacedComponent,
   type WireConnection,
+  type CircuitValidationResult,
 } from "@/lib/physics-circuit-validator";
 import { PhysicsCircuitDiagram } from "./PhysicsCircuitDiagram";
 
 interface PhysicsCircuitBuilderProps {
   isAr: boolean;
   initialExpId?: PhysicsExperimentId;
+  /** When embedded inside the Comprehensive Exam, hides experiment selector & hides model solution until submitted */
+  embeddedExamMode?: boolean;
+  /** Whether model solution & trace guide are allowed (true in sandbox mode, or after exam submission) */
+  allowModelReveal?: boolean;
+  /** Optional incrementable token to clear the active board/canvas when resetting an exam model */
+  resetToken?: number;
+  /** Notifies parent exam grader whenever the electrical netlist validation changes */
+  onValidationChange?: (result: CircuitValidationResult) => void;
+  /** Notifies parent exam grader whenever freehand sketch strokes change */
+  onSketchStrokeCountChange?: (count: number) => void;
+  /** Notifies parent when switching between wire and draw tabs */
+  onModeTabChange?: (tab: "wire" | "draw") => void;
 }
 
 type BuilderTab = "wire" | "draw";
@@ -380,6 +393,12 @@ function renderComponentSymbol(comp: PlacedComponent, isSelected: boolean, isEne
 export function PhysicsCircuitBuilder({
   isAr,
   initialExpId = "voltmeter-rv",
+  embeddedExamMode = false,
+  allowModelReveal = true,
+  resetToken = 0,
+  onValidationChange,
+  onSketchStrokeCountChange,
+  onModeTabChange,
 }: PhysicsCircuitBuilderProps) {
   const [expId, setExpId] = useState<PhysicsExperimentId>(initialExpId);
   const [activeTab, setActiveTab] = useState<BuilderTab>("wire");
@@ -416,7 +435,7 @@ export function PhysicsCircuitBuilder({
   const [drawTool, setDrawTool] = useState<DrawTool>("pen");
   const [penColor, setPenColor] = useState<string>("#34d399");
   const [penWidth, setPenWidth] = useState<number>(4.5);
-  const [showGhostGuide, setShowGhostGuide] = useState<boolean>(true);
+  const [showGhostGuide, setShowGhostGuide] = useState<boolean>(!embeddedExamMode);
   const [strokesByExp, setStrokesByExp] = useState<Record<PhysicsExperimentId, DrawStroke[]>>({
     "voltmeter-rv": [],
     "meter-bridge": [],
@@ -427,7 +446,24 @@ export function PhysicsCircuitBuilder({
 
   useEffect(() => {
     setExpId(initialExpId);
+    setPendingPin(null);
+    setSelectedCompId(null);
   }, [initialExpId]);
+
+  useEffect(() => {
+    if (embeddedExamMode && !allowModelReveal) {
+      setShowGhostGuide(false);
+    }
+  }, [embeddedExamMode, allowModelReveal]);
+
+  useEffect(() => {
+    if (resetToken <= 0) return;
+    setBoards((all) => ({ ...all, [expId]: { components: [], wires: [] } }));
+    setHistory((h) => ({ ...h, [expId]: [] }));
+    setStrokesByExp((all) => ({ ...all, [expId]: [] }));
+    setPendingPin(null);
+    setSelectedCompId(null);
+  }, [resetToken, expId]);
 
   const currentBoard = boards[expId];
   const currentHistory = history[expId];
@@ -438,6 +474,18 @@ export function PhysicsCircuitBuilder({
     () => validateExperimentCircuit(expId, currentBoard.components, currentBoard.wires),
     [expId, currentBoard.components, currentBoard.wires]
   );
+
+  useEffect(() => {
+    onValidationChange?.(validation);
+  }, [validation, onValidationChange]);
+
+  useEffect(() => {
+    onSketchStrokeCountChange?.(strokesByExp[expId].length);
+  }, [strokesByExp, expId, onSketchStrokeCountChange]);
+
+  useEffect(() => {
+    onModeTabChange?.(activeTab);
+  }, [activeTab, onModeTabChange]);
 
   const commitBoardUpdate = useCallback(
     (updater: (prev: BoardSnapshot) => BoardSnapshot, recordHistory = true) => {
@@ -902,27 +950,100 @@ export function PhysicsCircuitBuilder({
 
   return (
     <div className="space-y-4">
-      {/* Header & Experiment Selector */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5 border border-[#04AA6D]/35 bg-gradient-to-l from-[#04AA6D]/[0.08] via-background to-cyan-500/[0.04] space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400 text-[11px] font-bold mb-1">
-              <Sparkles className="w-3.5 h-3.5" />
-              {isAr ? "ورشة تركيب ورسم الدوائر بنفسك" : "Hands-On Circuit Builder & Exam Sketch Pad"}
+      {/* Header & Experiment Selector (hidden or compact in embedded Exam Mode) */}
+      {!embeddedExamMode ? (
+        <div className="glass-card rounded-2xl p-4 sm:p-5 border border-[#04AA6D]/35 bg-gradient-to-l from-[#04AA6D]/[0.08] via-background to-cyan-500/[0.04] space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400 text-[11px] font-bold mb-1">
+                <Sparkles className="w-3.5 h-3.5" />
+                {isAr ? "ورشة تركيب ورسم الدوائر بنفسك" : "Hands-On Circuit Builder & Exam Sketch Pad"}
+              </div>
+              <h2 className="text-lg sm:text-xl font-display font-extrabold text-foreground">
+                {isAr
+                  ? "ركّب المكوّنات ووصّل الأسلاك — أو ارسم الدائرة بإيدك!"
+                  : "Place Components, Wire Them Up — or Freehand Sketch Your Circuit!"}
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                {isAr
+                  ? "اختر التجربة، حط المكوّنات وحرّكها على اللوحة ووصّل الأسلاك والنظام هيفحص توصيلتك فوراً (توالي / توازي / مجزئ جهد / قنطرة مترية)، أو بدّل للرسم الحر بالقلم زي ورقة الامتحان."
+                  : "Pick an experiment, place & drag components, wire terminal pins with real electrical topology verification, or switch to the Freehand Sketch Pad to practice drawing Figure (1)."}
+              </p>
             </div>
-            <h2 className="text-lg sm:text-xl font-display font-extrabold text-foreground">
-              {isAr
-                ? "ركّب المكوّنات ووصّل الأسلاك — أو ارسم الدائرة بإيدك!"
-                : "Place Components, Wire Them Up — or Freehand Sketch Your Circuit!"}
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-              {isAr
-                ? "اختر التجربة، حط المكوّنات وحرّكها على اللوحة ووصّل الأسلاك والنظام هيفحص توصيلتك فوراً (توالي / توازي / مجزئ جهد / قنطرة مترية)، أو بدّل للرسم الحر بالقلم زي ورقة الامتحان."
-                : "Pick an experiment, place & drag components, wire terminal pins with real electrical topology verification, or switch to the Freehand Sketch Pad to practice drawing Figure (1)."}
-            </p>
+
+            {/* Sub-mode Switcher: Drag & Wire vs Freehand Sketch */}
+            <div className="inline-flex rounded-xl bg-secondary/80 p-1 border border-border/60 gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  setActiveTab("wire");
+                }}
+                className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === "wire"
+                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Cable className="w-4 h-4" />
+                {isAr ? "تركيب وتوصيل بالأسلاك" : "Drag & Wire Circuit"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  setActiveTab("draw");
+                }}
+                className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === "draw"
+                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <PenTool className="w-4 h-4" />
+                {isAr ? "رسم حر بالقلم (ورقة الامتحان)" : "Freehand Exam Sketch"}
+              </button>
+            </div>
           </div>
 
-          {/* Sub-mode Switcher: Drag & Wire vs Freehand Sketch */}
+          {/* 4 Experiment Selector Pills */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+            {PHYSICS_EXPERIMENTS.map((exp) => {
+              const active = exp.id === expId;
+              return (
+                <button
+                  key={exp.id}
+                  type="button"
+                  onClick={() => {
+                    playClickSfx();
+                    setExpId(exp.id);
+                    setPendingPin(null);
+                    setSelectedCompId(null);
+                  }}
+                  className={`px-3 py-2.5 rounded-xl border text-start transition-all cursor-pointer ${
+                    active
+                      ? "bg-[#04AA6D] text-white border-[#04AA6D] shadow-md shadow-emerald-600/20"
+                      : "bg-secondary/40 hover:bg-secondary border-border/60 text-foreground"
+                  }`}
+                >
+                  <div className="text-xs font-bold leading-snug">
+                    {exp.number}. {isAr ? exp.shortTitleAr : exp.shortTitleEn}
+                  </div>
+                  <div
+                    dir="ltr"
+                    className={`text-[10px] font-mono truncate mt-0.5 ${
+                      active ? "text-emerald-100" : "text-muted-foreground"
+                    }`}
+                  >
+                    {exp.shortTitleEn}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex rounded-xl bg-secondary/80 p-1 border border-border/60 gap-1">
             <button
               type="button"
@@ -930,14 +1051,14 @@ export function PhysicsCircuitBuilder({
                 playClickSfx();
                 setActiveTab("wire");
               }}
-              className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeTab === "wire"
                   ? "bg-[#04AA6D] text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <Cable className="w-4 h-4" />
-              {isAr ? "تركيب وتوصيل بالأسلاك" : "Drag & Wire Circuit"}
+              <Cable className="w-3.5 h-3.5" />
+              {isAr ? "تركيب وتوصيل بالأسلاك (تصحيح تلقائي 4/4)" : "Wire Circuit (Auto-Graded 4/4)"}
             </button>
             <button
               type="button"
@@ -945,54 +1066,18 @@ export function PhysicsCircuitBuilder({
                 playClickSfx();
                 setActiveTab("draw");
               }}
-              className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeTab === "draw"
                   ? "bg-[#04AA6D] text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <PenTool className="w-4 h-4" />
-              {isAr ? "رسم حر بالقلم (ورقة الامتحان)" : "Freehand Exam Sketch"}
+              <PenTool className="w-3.5 h-3.5" />
+              {isAr ? "رسم حر بالقلم (ورقة الامتحان)" : "Freehand Sketch"}
             </button>
           </div>
         </div>
-
-        {/* 4 Experiment Selector Pills */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-          {PHYSICS_EXPERIMENTS.map((exp) => {
-            const active = exp.id === expId;
-            return (
-              <button
-                key={exp.id}
-                type="button"
-                onClick={() => {
-                  playClickSfx();
-                  setExpId(exp.id);
-                  setPendingPin(null);
-                  setSelectedCompId(null);
-                }}
-                className={`px-3 py-2.5 rounded-xl border text-start transition-all cursor-pointer ${
-                  active
-                    ? "bg-[#04AA6D] text-white border-[#04AA6D] shadow-md shadow-emerald-600/20"
-                    : "bg-secondary/40 hover:bg-secondary border-border/60 text-foreground"
-                }`}
-              >
-                <div className="text-xs font-bold leading-snug">
-                  {exp.number}. {isAr ? exp.shortTitleAr : exp.shortTitleEn}
-                </div>
-                <div
-                  dir="ltr"
-                  className={`text-[10px] font-mono truncate mt-0.5 ${
-                    active ? "text-emerald-100" : "text-muted-foreground"
-                  }`}
-                >
-                  {exp.shortTitleEn}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      )}
 
       {/* ==================== TAB A: INTERACTIVE DRAG & WIRE WORKBENCH ==================== */}
       {activeTab === "wire" && (
@@ -1067,14 +1152,16 @@ export function PhysicsCircuitBuilder({
             <div className="glass-card rounded-2xl p-3.5 border border-border/60 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <Button
-                    size="sm"
-                    onClick={handleValidateClick}
-                    className="gap-1.5 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white shadow-sm"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    {isAr ? "افحص توصيلتي" : "Check My Circuit"}
-                  </Button>
+                  {(!embeddedExamMode || allowModelReveal) && (
+                    <Button
+                      size="sm"
+                      onClick={handleValidateClick}
+                      className="gap-1.5 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white shadow-sm"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      {isAr ? "افحص توصيلتي" : "Check My Circuit"}
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     variant="outline"
@@ -1084,15 +1171,17 @@ export function PhysicsCircuitBuilder({
                     <Cable className="w-3.5 h-3.5" />
                     {isAr ? "ضع المكوّنات ووصّل أنت الأسلاك" : "Place Parts (Wire Yourself)"}
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={handleLoadModelSolution}
-                    className="gap-1.5 text-xs border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    {isAr ? "عرض التوصيلة النموذجية (الحل)" : "Show Model Solution"}
-                  </Button>
+                  {allowModelReveal && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={handleLoadModelSolution}
+                      className="gap-1.5 text-xs border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      {isAr ? "عرض التوصيلة النموذجية (الحل)" : "Show Model Solution"}
+                    </Button>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -1135,7 +1224,7 @@ export function PhysicsCircuitBuilder({
                 className={`rounded-xl px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border ${
                   pendingPin
                     ? "bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-200 font-bold"
-                    : validation.valid
+                    : validation.valid && (!embeddedExamMode || allowModelReveal)
                       ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold"
                       : "bg-secondary/50 border-border/60 text-muted-foreground"
                 }`}
@@ -1148,7 +1237,7 @@ export function PhysicsCircuitBuilder({
                         ? "اضغط الآن على الدائرة (●) في المكوّن الآخر لتوصيل السلك — أو اضغط في الفراغ للإلغاء."
                         : "Now tap a terminal pin (●) on another component to connect the wire — or click empty space to cancel."}
                     </>
-                  ) : validation.valid ? (
+                  ) : validation.valid && (!embeddedExamMode || allowModelReveal) ? (
                     <>
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                       {isAr ? validation.hintAr : validation.hintEn}
@@ -1162,16 +1251,22 @@ export function PhysicsCircuitBuilder({
                     </>
                   )}
                 </span>
-                <span
-                  dir="ltr"
-                  className={`font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
-                    validation.valid
-                      ? "bg-emerald-500 text-white"
-                      : "bg-background/80 text-foreground border border-border"
-                  }`}
-                >
-                  {validation.score}% {validation.valid ? "✓ LIVE" : ""}
-                </span>
+                {(!embeddedExamMode || allowModelReveal) ? (
+                  <span
+                    dir="ltr"
+                    className={`font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+                      validation.valid
+                        ? "bg-emerald-500 text-white"
+                        : "bg-background/80 text-foreground border border-border"
+                    }`}
+                  >
+                    {validation.score}% {validation.valid ? "✓ LIVE" : ""}
+                  </span>
+                ) : (
+                  <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-background/80 text-muted-foreground border border-border">
+                    {currentBoard.components.length} {isAr ? "مكوّن" : "parts"} • {currentBoard.wires.length} {isAr ? "سلك" : "wires"}
+                  </span>
+                )}
               </div>
 
               {/* Interactive SVG Circuit Breadboard */}
@@ -1402,14 +1497,15 @@ export function PhysicsCircuitBuilder({
               </div>
             </div>
 
-            {/* Live Electrical Netlist Verification Checklist */}
-            <div
-              className={`glass-card rounded-2xl p-4 sm:p-5 border space-y-3 ${
-                validation.valid
-                  ? "border-emerald-500/50 bg-emerald-500/[0.06]"
-                  : "border-border/60"
-              }`}
-            >
+            {/* Live Electrical Netlist Verification Checklist (hidden during active exam until submitted) */}
+            {(!embeddedExamMode || allowModelReveal) && (
+              <div
+                className={`glass-card rounded-2xl p-4 sm:p-5 border space-y-3 ${
+                  validation.valid
+                    ? "border-emerald-500/50 bg-emerald-500/[0.06]"
+                    : "border-border/60"
+                }`}
+              >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-bold flex items-center gap-2 text-foreground">
                   {validation.valid ? (
@@ -1454,7 +1550,8 @@ export function PhysicsCircuitBuilder({
                   </div>
                 ))}
               </div>
-            </div>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1556,26 +1653,28 @@ export function PhysicsCircuitBuilder({
 
             {/* Ghost Template Toggle + Undo / Clear / Export */}
             <div className="flex flex-wrap items-center gap-1.5">
-              <Button
-                size="sm"
-                variant={showGhostGuide ? "default" : "outline"}
-                onClick={() => {
-                  playClickSfx();
-                  setShowGhostGuide((v) => !v);
-                }}
-                className={`gap-1.5 text-xs ${
-                  showGhostGuide ? "bg-[#04AA6D] hover:bg-[#059862] text-white" : ""
-                }`}
-              >
-                {showGhostGuide ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                {isAr
-                  ? showGhostGuide
-                    ? "إخفاء المساعدة الشفافة"
-                    : "إظهار مساعدة شفافة للرسم"
-                  : showGhostGuide
-                    ? "Hide Trace Guide"
-                    : "Show Trace Guide"}
-              </Button>
+              {allowModelReveal && (
+                <Button
+                  size="sm"
+                  variant={showGhostGuide ? "default" : "outline"}
+                  onClick={() => {
+                    playClickSfx();
+                    setShowGhostGuide((v) => !v);
+                  }}
+                  className={`gap-1.5 text-xs ${
+                    showGhostGuide ? "bg-[#04AA6D] hover:bg-[#059862] text-white" : ""
+                  }`}
+                >
+                  {showGhostGuide ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                  {isAr
+                    ? showGhostGuide
+                      ? "إخفاء المساعدة الشفافة"
+                      : "إظهار مساعدة شفافة للرسم"
+                    : showGhostGuide
+                      ? "Hide Trace Guide"
+                      : "Show Trace Guide"}
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="outline"
