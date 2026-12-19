@@ -1,6 +1,5 @@
 import { useState, useMemo } from "react";
 import {
-  Play,
   RotateCcw,
   PlusCircle,
   Trash2,
@@ -12,7 +11,6 @@ import {
   AlertTriangle,
   ExternalLink,
   Sliders,
-  ChevronDown,
   FlaskConical,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -153,9 +151,6 @@ function AnalogDialGauge({
  * + collapsible embedded PhET Colorado HTML5 simulation.
  */
 export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) {
-  const [showPhet, setShowPhet] = useState(false);
-
-  // ---------------- EXP 1: VOLTMETER Rv STATE ----------------
   const [exp1KeyOn, setExp1KeyOn] = useState(true);
   const [exp1E, setExp1E] = useState(3.0);
   const [exp1TrueRv, setExp1TrueRv] = useState(2800);
@@ -969,8 +964,8 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                           ? "تحذير! مقاومة صغيرة (500 Ω) ⇒ تيار عالي يحرق الجلفانوميتر!"
                           : "Danger! Small R (500 Ω) pegs/burns the galvanometer!"
                         : isAr
-                          ? "جرّب سؤال الشفوي: ماذا يحدث لو وضعنا مقاومة صغيرة بدل كبيرة؟"
-                          : "Test Viva Q: What happens if we use a SMALL resistor?"}
+                          ? "جرّب سؤال التجربة: ماذا يحدث لو وضعنا مقاومة صغيرة بدل كبيرة؟"
+                          : "Test Lab Question: What happens if we use a SMALL resistor?"}
                     </span>
                     <span className="text-[10px] underline shrink-0">{exp3SmallRDemo ? "إرجاع R" : "جرّب"}</span>
                   </button>
@@ -1349,70 +1344,35 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
         )}
       </div>
 
-      {/* ==================== BONUS: OFFICIAL PHET COLORADO HTML5 SIMULATOR ==================== */}
-      <div className="glass-card rounded-2xl border border-border/70 overflow-hidden">
-        <button
-          type="button"
-          onClick={() => {
-            playClickSfx();
-            setShowPhet((v) => !v);
-          }}
-          className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-start hover:bg-secondary/40 transition-colors cursor-pointer"
+      {/* ==================== BONUS: OFFICIAL PHET COLORADO DIRECT LAUNCH CARD ==================== */}
+      <div className="glass-card rounded-2xl border border-sky-500/25 bg-sky-500/[0.04] px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <ExternalLink className="w-4 h-4" />
+          </span>
+          <div className="min-w-0">
+            <div className="text-xs sm:text-sm font-bold text-foreground">
+              {isAr
+                ? `محاكي خارجي إضافي جاهز: ${experiment.phetSim.titleAr}`
+                : `Bonus External Simulator: ${experiment.phetSim.titleEn}`}
+            </div>
+            <div className="text-[11px] text-muted-foreground">
+              {isAr
+                ? `${experiment.phetSim.noteAr} (يُفتح مباشرة بملء الشاشة في نافذة مستقلة)`
+                : `${experiment.phetSim.noteEn} (opens fullscreen in a new tab)`}
+            </div>
+          </div>
+        </div>
+        <a
+          href={phetUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => playClickSfx()}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-sm transition-colors shrink-0"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-              <Play className="w-4 h-4 fill-current" />
-            </span>
-            <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-bold text-foreground">
-                {isAr
-                  ? `محاكي خارجي إضافي جاهز: ${experiment.phetSim.titleAr}`
-                  : `Bonus Ready-Made Simulator: ${experiment.phetSim.titleEn}`}
-              </div>
-              <div className="text-[11px] text-muted-foreground truncate">
-                {isAr ? experiment.phetSim.noteAr : experiment.phetSim.noteEn}
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[11px] font-bold">
-              {showPhet ? (isAr ? "إخفاء PhET" : "Hide PhET") : (isAr ? "فتح محاكي PhET" : "Launch PhET")}
-            </span>
-            <ChevronDown
-              className={`w-4 h-4 text-muted-foreground transition-transform ${showPhet ? "rotate-180" : ""}`}
-            />
-          </div>
-        </button>
-
-        {showPhet && (
-          <div className="p-3 sm:p-4 border-t border-border/60 space-y-2.5 bg-secondary/20">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-muted-foreground">
-                {isAr
-                  ? "محاكي PhET Colorado التفاعلي (HTML5) — يعمل مباشرة باللغتين داخل الصفحة:"
-                  : "University of Colorado PhET HTML5 Interactive Simulation:"}
-              </span>
-              <a
-                href={phetUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-primary font-bold hover:underline"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                {isAr ? "فتح بملء الشاشة" : "Open Fullscreen"}
-              </a>
-            </div>
-            <div className="rounded-xl overflow-hidden border border-border/70 bg-black aspect-[16/10] w-full">
-              <iframe
-                src={phetUrl}
-                title={experiment.phetSim.titleEn}
-                className="w-full h-full border-0"
-                allowFullScreen
-                loading="lazy"
-              />
-            </div>
-          </div>
-        )}
+          <ExternalLink className="w-3.5 h-3.5" />
+          {isAr ? "افتح محاكي PhET الآن" : "Launch PhET Sim"}
+        </a>
       </div>
     </div>
   );

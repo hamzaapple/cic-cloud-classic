@@ -736,8 +736,8 @@ export const PHYSICS_EXPERIMENTS: PhysicsExperiment[] = [
         titleEn: "2. Definition of Resistance & Unit",
         titleAr: "2. تعريف المقاومة ووحدتها",
         formula: "R = V / I   [1 Ω = 1 Volt / Ampere]",
-        noteEn: "Ohm (Ω) is strictly Volt/Ampere — a frequent MCQ/viva question!",
-        noteAr: "الأوم (Ω) يكافئ فولت / أمبير (Volt/Ampere) — سؤال متكرر جداً في الشفوي!",
+        noteEn: "Ohm (Ω) is strictly Volt/Ampere — a frequent exam question!",
+        noteAr: "الأوم (Ω) يكافئ فولت / أمبير (Volt/Ampere) — سؤال متكرر جداً في الامتحان!",
       },
       {
         titleEn: "3. Graphical Verification & Slope",
@@ -1043,7 +1043,7 @@ export function analyzeOhmsLawExperiment(rows: Array<{ v: number; iMa: number }>
 }
 
 // ============================================================================
-// 20-QUESTION PRACTICAL & VIVA EXAM QUIZ (COVERS ALL 4 EXPERIMENTS + TRAPS)
+// 20-QUESTION PRACTICAL EXPERIMENTS QUIZ (COVERS ALL 4 EXPERIMENTS + TRAPS)
 // ============================================================================
 
 export const PHYSICS_LAB_QUIZ: PhysicsQuizQuestion[] = [

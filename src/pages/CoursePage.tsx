@@ -631,7 +631,7 @@ const CoursePage = () => {
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                       <Trophy className="w-3 h-3" />
-                      {lang === "ar" ? "20 سؤال شفوي وعملي" : "20-Q Viva & Lab Quiz"}
+                      {lang === "ar" ? "محاكي ورقة الامتحان + 20 سؤال" : "Exam Sheet Trainer + 20-Q Quiz"}
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-display font-extrabold text-foreground flex items-center gap-2.5">
@@ -642,8 +642,8 @@ const CoursePage = () => {
                   </h2>
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
                     {lang === "ar"
-                      ? "كل تجارب عملي الفيزياء الأربع (المقاومة الداخلية للفولتميتر، القنطرة المترية، حساسية الجلفانوميتر، وقانون أوم) مع محاكيات تفاعلية حية بالجدول والرسم البياني، محاكيات PhET الجاهزة، ورقة ليلة الامتحان، حاسبة قراءاتك، وبنك أسئلة الشفوي + مساعد AI."
-                      : "All 4 Physics practical experiments (Voltmeter Rv, Meter Bridge, Galvanometer Sensitivity, Ohm's Law) with dedicated interactive bench simulators, embedded PhET HTML5 labs, exam cheat sheet, custom graph calculator, 20-Q viva quiz, and AI lab tutor."}
+                      ? "كل تجارب عملي الفيزياء الأربع (المقاومة الداخلية للفولتميتر، القنطرة المترية، حساسية الجلفانوميتر، وقانون أوم) مع محاكيات تفاعلية حية بالجدول والرسم البياني، محاكي ورقة الامتحان (أكمل الرسمة + الجدول + النواتج)، ورقة ليلة الامتحان، حاسبة قراءاتك، وأسئلة على التجارب + مساعد AI."
+                      : "All 4 Physics practical experiments (Voltmeter Rv, Meter Bridge, Galvanometer Sensitivity, Ohm's Law) with interactive bench simulators, Practical Exam Sheet trainer (complete the circuit, table & results), exam cheat sheet, graph calculator, 20 experiment questions, and AI tutor."}
                   </p>
                   {doneCount > 0 && (
                     <div className="pt-1 max-w-xs space-y-1">

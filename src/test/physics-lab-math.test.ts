@@ -43,9 +43,10 @@ describe("Year 1 Physics Practical (BS 121) Data & Bilingual Integrity", () => {
     expect(mb.graphSpec.hasGraph).toBe(false);
   });
 
-  it("contains zero forbidden 'أكاديمية' or W3Schools branding", () => {
+  it("contains zero forbidden 'أكاديمية', 'شفوي', or W3Schools branding", () => {
     const raw = JSON.stringify({ PHYSICS_EXPERIMENTS, PHYSICS_LAB_QUIZ });
     expect(raw).not.toContain("أكاديمية");
+    expect(raw).not.toContain("شفوي");
     expect(raw).not.toMatch(/w3schools/i);
   });
 

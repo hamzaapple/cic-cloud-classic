@@ -6,6 +6,7 @@ import {
   Sparkles,
   BookOpen,
   FileSpreadsheet,
+  FileCheck2,
   Calculator,
   Trophy,
   CheckCircle2,
@@ -50,16 +51,17 @@ import { CodeAiTutorPanel } from "@/components/csharp/CodeAiTutorPanel";
 import { PhysicsVirtualLab } from "@/components/physics/PhysicsVirtualLab";
 import { PhysicsCircuitDiagram } from "@/components/physics/PhysicsCircuitDiagram";
 import { PhysicsCustomCalculator } from "@/components/physics/PhysicsCustomCalculator";
+import { PhysicsExamPaperTrainer } from "@/components/physics/PhysicsExamPaperTrainer";
 
 const PHYSICS_COURSE_ID = "44fef7f7-f0a1-49af-b861-2407d3c9a6bd";
 const SIDEBAR_COLLAPSED_KEY = "cic_physics_lab_sidebar_collapsed_v1";
 
-type PageMode = "experiment" | "cheatsheet" | "calculator" | "quiz";
+type PageMode = "experiment" | "exampaper" | "cheatsheet" | "calculator" | "quiz";
 
 function buildExperimentAiContext(exp: PhysicsExperiment): string {
   const eqs = exp.keyEquations.map((e) => `- ${e.labelEn}: ${e.formula} [${e.unit}]`).join("\n");
   const steps = exp.theorySteps.map((s) => `${s.titleEn}: ${s.formula} — ${s.noteEn}`).join("\n");
-  const vivas = exp.vivaQuestions.map((v) => `Q: ${v.qEn}\nA: ${v.aEn}`).join("\n");
+  const qaList = exp.vivaQuestions.map((v) => `Q: ${v.qEn}\nA: ${v.aEn}`).join("\n");
   return `التجربة الحالية (${exp.number}): ${exp.titleAr} (${exp.titleEn})
 الهدف: ${exp.objectiveAr}
 الفكرة: ${exp.conceptSummaryAr}
@@ -69,8 +71,8 @@ ${steps}
 القوانين:
 ${eqs}
 الرسم البياني: ${exp.graphSpec.hasGraph ? `Y=${exp.graphSpec.yAxisEn}, X=${exp.graphSpec.xAxisEn}, Slope=${exp.graphSpec.slopeEn}` : "لا يوجد رسم بياني (حساب X_av فقط)"}
-أسئلة الشفوي الرسمية:
-${vivas}`;
+أسئلة الكراسة على التجربة:
+${qaList}`;
 }
 
 export default function LearnPhysicsLabPage() {
@@ -153,13 +155,13 @@ export default function LearnPhysicsLabPage() {
       toast.success(
         nextExp
           ? "عاش يا بطل! +25 XP — خلصت التجربة وانتقلت للتجربة التالية 🎉"
-          : "ممتاز! +25 XP — أتممت الـ 4 تجارب، اختبر نفسك دلوقتي في الشفوي 🏆"
+          : "ممتاز! +25 XP — أتممت الـ 4 تجارب، جرّب دلوقتي نموذج ورقة الامتحان 🏆"
       );
     }
     if (nextExp) {
       goToExperiment(nextExp.id);
     } else {
-      setMode("quiz");
+      setMode("exampaper");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
@@ -258,6 +260,23 @@ export default function LearnPhysicsLabPage() {
             type="button"
             onClick={() => {
               playClickSfx();
+              setMode("exampaper");
+              setSidebarOpen(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className={`w-full text-start px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+              mode === "exampaper"
+                ? "bg-[#04AA6D] text-white"
+                : "bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+            }`}
+          >
+            <FileCheck2 className="w-4 h-4 shrink-0" />
+            <span>ورقة امتحان العملي (أكمل الرسمة + الجدول)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              playClickSfx();
               setMode("cheatsheet");
               setSidebarOpen(false);
               window.scrollTo({ top: 0, behavior: "smooth" });
@@ -269,7 +288,7 @@ export default function LearnPhysicsLabPage() {
             }`}
           >
             <FileSpreadsheet className="w-4 h-4 shrink-0" />
-            <span>ورقة ليلة الامتحان (كل التجارب)</span>
+            <span>ملخص ليلة الامتحان (كل التجارب)</span>
           </button>
           <button
             type="button"
@@ -303,7 +322,7 @@ export default function LearnPhysicsLabPage() {
             }`}
           >
             <Trophy className="w-4 h-4 shrink-0" />
-            <span>اختبار الشفوي والعملي (20 سؤال)</span>
+            <span>أسئلة على التجارب (20 سؤال)</span>
           </button>
         </div>
       </div>
@@ -337,7 +356,7 @@ export default function LearnPhysicsLabPage() {
               معمل عملي الفيزياء مع CIC! (BS 121)
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              التجارب الأربع كاملة مع محاكيات تفاعلية حية بالجدول والرسم البياني + محاكيات PhET الجاهزة + ورقة ليلة الامتحان + حاسبة قراءاتك + 20 سؤال شفوي ومساعد AI
+              التجارب الأربع كاملة مع محاكيات تفاعلية حية بالجدول والرسم البياني + محاكي ورقة امتحان العملي (أكمل الرسمة والجدول والنواتج) + ملخص ليلة الامتحان + حاسبة قراءاتك + 20 سؤال على التجارب ومساعد AI
             </p>
           </div>
 
@@ -387,6 +406,21 @@ export default function LearnPhysicsLabPage() {
                 type="button"
                 onClick={() => {
                   playClickSfx();
+                  setMode("exampaper");
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  mode === "exampaper"
+                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <FileCheck2 className="w-3.5 h-3.5" />
+                امتحان العملي (أكمل الرسمة)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSfx();
                   setMode("cheatsheet");
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
@@ -396,7 +430,7 @@ export default function LearnPhysicsLabPage() {
                 }`}
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" />
-                ورقة الامتحان
+                ملخص الامتحان
               </button>
               <button
                 type="button"
@@ -426,7 +460,7 @@ export default function LearnPhysicsLabPage() {
                 }`}
               >
                 <Trophy className="w-3.5 h-3.5 text-amber-500" />
-                اختبار الشفوي (20)
+                أسئلة على التجارب (20)
               </button>
             </div>
           </div>
@@ -714,14 +748,14 @@ export default function LearnPhysicsLabPage() {
               </div>
             </div>
 
-            {/* MANUAL DISCUSSION & VIVA Q&A */}
+            {/* MANUAL QUESTIONS ON THE EXPERIMENT */}
             <div className="glass-card rounded-2xl p-5 sm:p-6 border border-border/60 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-base sm:text-lg font-bold flex items-center gap-2 text-foreground">
                   <HelpCircle className="w-5 h-5 text-[#04AA6D]" />
                   {isAr
-                    ? "أسئلة المناقشة والشفوي الرسمية من الكراسة (مع الإجابات النموذجية)"
-                    : "Official Lab Manual Discussion & Viva Questions"}
+                    ? "أسئلة على التجربة من الكراسة (مع الإجابات النموذجية)"
+                    : "Lab Manual Questions on This Experiment (with Model Answers)"}
                 </h3>
                 <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-secondary text-muted-foreground">
                   {experiment.vivaQuestions.length} {isAr ? "أسئلة" : "questions"}
@@ -804,13 +838,16 @@ export default function LearnPhysicsLabPage() {
                     ? completedSet.has(experiment.id)
                       ? `التالي: ${nextExp.shortTitleAr}`
                       : `أكمل وانتقل: ${nextExp.shortTitleAr}`
-                    : "تقدّم لاختبار الشفوي (20 سؤال)"}
+                    : "تدرّب على ورقة امتحان العملي (10/10)"}
                 </span>
                 <ChevronLeft className="w-4 h-4" />
               </Button>
             </div>
           </div>
         )}
+
+        {/* ==================== INTERACTIVE EXAM PAPER SIMULATOR MODE ==================== */}
+        {mode === "exampaper" && <PhysicsExamPaperTrainer isAr={isAr} />}
 
         {/* ==================== ONE-PAGE EXAM NIGHT CHEAT SHEET MODE ==================== */}
         {mode === "cheatsheet" && (
@@ -923,7 +960,7 @@ export default function LearnPhysicsLabPage() {
         {/* ==================== CUSTOM LAB DATA & GRAPH CALCULATOR MODE ==================== */}
         {mode === "calculator" && <PhysicsCustomCalculator isAr={isAr} />}
 
-        {/* ==================== 20-QUESTION VIVA & PRACTICAL QUIZ MODE ==================== */}
+        {/* ==================== 20-QUESTION EXPERIMENTS QUIZ MODE ==================== */}
         {mode === "quiz" && (
           <div className="space-y-5">
             <div className="glass-card rounded-2xl p-5 sm:p-6 border border-amber-500/30 bg-gradient-to-l from-amber-500/[0.08] to-background">
@@ -931,10 +968,10 @@ export default function LearnPhysicsLabPage() {
                 <div>
                   <h2 className="text-xl font-display font-bold flex items-center gap-2">
                     <Trophy className="w-5 h-5 text-amber-500" />
-                    اختبار الشفوي والعملي الشامل: الفيزياء (BS 121)
+                    أسئلة تدريبية على تجارب عملي الفيزياء (BS 121)
                   </h2>
                   <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                    20 سؤالاً تغطي جميع أسئلة المناقشة في الكراسة + حسابات القنطرة المترية، الفولتميتر، الجلفانوميتر، وقانون أوم!
+                    20 سؤالاً على التجارب الأربع (توصيل الدوائر، القوانين، المحاور، وحسابات الفولتميتر والقنطرة المترية والجلفانوميتر وقانون أوم)!
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -970,7 +1007,7 @@ export default function LearnPhysicsLabPage() {
                       </div>
                       <div className="text-xs text-muted-foreground">
                         {quizScore >= 15
-                          ? "🎓 عاش! جاهز تدخل امتحان عملي الفيزياء وتقفل الـ 10/10 في المعمل والشفوي!"
+                          ? "🎓 عاش! جاهز تدخل امتحان عملي الفيزياء وتقفل الـ 10/10 في الرسمة والجدول والنواتج!"
                           : "مجهود ممتاز! راجع الشرح تحت كل سؤال وحاول تاني لتقفيل الدرجة."}
                       </div>
                     </div>
