@@ -16,7 +16,7 @@ export interface AsmBundle {
   demos: Record<string, string>;
 }
 
-const ASM_DATA_VERSION = "1";
+const ASM_DATA_VERSION = "2";
 
 let cachedAsmBundlePromise: Promise<AsmBundle> | null = null;
 let cachedAsmArabicLessonsPromise: Promise<ArabicLessonsMap> | null = null;

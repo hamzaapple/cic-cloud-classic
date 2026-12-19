@@ -557,7 +557,56 @@
         "title": "Your First Runnable 8086 Program",
         "descriptionHtml": "Click <strong>Quick Run</strong> or <strong>Try it Yourself</strong> to execute this 8086 program and inspect the live CPU registers and variables!",
         "code": ".model small\n.data\n  num1 dw 10h\n  num2 dw 25h\n  res  dw ?\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, num1\n  add ax, num2\n  mov res, ax      ; res = 35h (53 decimal)\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_hello_skeleton"
+        "demoId": "asm_hello_skeleton",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "titleEn": "Define Variables in .data (16-bit DW)",
+            "titleAr": "تعريف المتغيرات في .data (حجم DW = 2 بايت)",
+            "explainEn": "Reserves num1 = 10h, num2 = 25h, and uninitialized result variable res (?).",
+            "explainAr": "يحجز num1 = 10h و num2 = 25h والمتغير الفارغ res (?) لتخزين الناتج."
+          },
+          {
+            "lines": [
+              6,
+              7,
+              8,
+              9
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              11,
+              12,
+              13
+            ],
+            "titleEn": "Add Two Numbers & Save to res",
+            "titleAr": "جمع الرقمين وحفظ النتيجة في res",
+            "explainEn": "Loads num1 into AX, adds num2 (10h + 25h = 35h = 53 dec), and saves AX into res.",
+            "explainAr": "يحمل num1 في AX ثم يجمع عليه num2 ليصبح الناتج 35h (53 عشري) ويخزنه في res."
+          },
+          {
+            "lines": [
+              15,
+              16,
+              17
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -593,7 +642,63 @@
         "title": "Section 3 Example 1: Exchange a = 223h and b = 253h",
         "descriptionHtml": "Loads <code>a</code> into <code>AX</code> and <code>b</code> into <code>BX</code>, then swaps them with <code>xchg ax, bx</code>.",
         "code": ".model small\n.data\n  a dw 223h\n  b dw 253h\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; ax = 0223h\n  mov bx, b        ; bx = 0253h\n  xchg ax, bx      ; ax = 0253h, bx = 0223h\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec3_xchg"
+        "demoId": "asm_sec3_xchg",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "titleEn": "Declare Two Word Variables (a & b)",
+            "titleAr": "تعريف المتغيرين a = 223h و b = 253h",
+            "explainEn": "Defines a = 223h and b = 253h as 16-bit words (DW) in memory.",
+            "explainAr": "يعرّف a = 223h و b = 253h كمتغيرات 16-bit (DW) داخل قسم البيانات."
+          },
+          {
+            "lines": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              10,
+              11
+            ],
+            "titleEn": "Load a into AX & b into BX",
+            "titleAr": "تحميل a في AX و b في BX",
+            "explainEn": "Copies both memory variables into registers first (because XCHG cannot swap two memory variables directly!).",
+            "explainAr": "ينقل القيمتين إلى المسجّلات أولاً (لأن XCHG لا تسمح بتبديل متغيرين في الذاكرة مباشرة!)."
+          },
+          {
+            "lines": [
+              12
+            ],
+            "titleEn": "Swap AX and BX with XCHG",
+            "titleAr": "تبديل قيمتي AX و BX بأمر XCHG",
+            "explainEn": "Exchanges AX and BX in a single instruction: AX becomes 0253h and BX becomes 0223h!",
+            "explainAr": "يبدّل AX و BX في خطوة واحدة: يصبح AX = 0253h و BX = 0223h بدون الحاجة لمتغير ثالث!"
+          },
+          {
+            "lines": [
+              14,
+              15,
+              16
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -773,14 +878,131 @@
         "title": "Section 3 Example 2: AND, OR, XOR in Binary",
         "descriptionHtml": "Given <code>a = 00000001b</code> and <code>b = 00000101b</code>, notice how each instruction updates <code>AX</code> sequentially.",
         "code": ".model small\n.data\n  a dw 00000001b\n  b dw 00000101b\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; ax = 00000001b (0001h)\n  mov bx, b        ; bx = 00000101b (0005h)\n  and ax, bx       ; ax = 00000001b (0001h)\n  or  ax, bx       ; ax = 00000101b (0005h)\n  xor ax, bx       ; ax = 00000000b (0000h)\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec3_logic_bin"
+        "demoId": "asm_sec3_logic_bin",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "titleEn": "Define Binary Inputs a & b",
+            "titleAr": "تعريف القيمتين بالنظام الثنائي (Binary)",
+            "explainEn": "Sets a = 00000001b (1) and b = 00000101b (5) in .data.",
+            "explainAr": "يعرّف a = 00000001b (1) و b = 00000101b (5) داخل قسم البيانات."
+          },
+          {
+            "lines": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              10,
+              11
+            ],
+            "titleEn": "Load Operands into AX and BX",
+            "titleAr": "تحميل القيمتين في المسجّلين AX و BX",
+            "explainEn": "Moves a into AX (0001h) and b into BX (0005h).",
+            "explainAr": "ينقل a إلى AX (0001h) و b إلى BX (0005h) تمهيداً للعمليات المنطقية."
+          },
+          {
+            "lines": [
+              12,
+              13,
+              14
+            ],
+            "titleEn": "Apply AND → OR → XOR Step by Step",
+            "titleAr": "تنفيذ AND ثم OR ثم XOR على البتّات",
+            "explainEn": "AND keeps shared 1-bits (0001h), OR combines all 1-bits (0005h), and XOR of identical values (0005h ^ 0005h) zeroes AX!",
+            "explainAr": "AND تُبقي البتّات المشتركة (0001h)، ثم OR تجمّع الواحدات (0005h)، ثم XOR لقيمتين متساويتين تصفر AX إلى 0000h!"
+          },
+          {
+            "lines": [
+              16,
+              17,
+              18
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       },
       {
         "type": "example",
         "title": "Section 3 Assignment: AND, OR, XOR, NOT on 24C5h & 3455h",
         "descriptionHtml": "After <code>or ax, bx</code> makes <code>AX = BX</code>, <code>xor ax, bx</code> clears <code>AX</code> to <code>0000h</code>, and <code>not ax</code> flips all 16 bits to <code>FFFFh</code>!",
         "code": ".model small\n.data\n  a dw 24c5h\n  b dw 3455h\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; ax = 24C5h\n  mov bx, b        ; bx = 3455h\n  and ax, bx       ; ax = 2445h\n  or  ax, bx       ; ax = 3455h\n  xor ax, bx       ; ax = 0000h\n  not ax           ; ax = FFFFh (1111 1111 1111 1111)\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec3_logic_hex"
+        "demoId": "asm_sec3_logic_hex",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "titleEn": "Define Hex Operands 24C5h & 3455h",
+            "titleAr": "تعريف القيمتين بالنظام السداسي عشري",
+            "explainEn": "Reserves a = 24C5h and b = 3455h as 16-bit words.",
+            "explainAr": "يعرّف a = 24C5h و b = 3455h كمتغيرات 16-bit."
+          },
+          {
+            "lines": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              10,
+              11
+            ],
+            "titleEn": "Load a → AX & b → BX",
+            "titleAr": "تحميل a في AX و b في BX",
+            "explainEn": "Prepares both 16-bit hex numbers inside AX and BX.",
+            "explainAr": "يحمّل الرقمين السداسي عشري في AX و BX."
+          },
+          {
+            "lines": [
+              12,
+              13,
+              14,
+              15
+            ],
+            "titleEn": "Chain AND → OR → XOR → NOT",
+            "titleAr": "سلسلة AND ثم OR ثم XOR ثم NOT",
+            "explainEn": "AND gives 2445h, OR gives 3455h, XOR gives 0000h, and NOT flips every 0 bit to 1 → FFFFh!",
+            "explainAr": "ناتج AND هو 2445h، ثم OR يعطي 3455h، ثم XOR يصفر AX لـ 0000h، وأخيراً NOT يقلب كل بتّ ليعطي FFFFh!"
+          },
+          {
+            "lines": [
+              17,
+              18,
+              19
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -818,14 +1040,138 @@
         "title": "Section 3 Example: SHL, SHR, ROR, ROL on 23C5h",
         "descriptionHtml": "Trace every single bit of <code>23C5h = 0010 0011 1100 0101</code> across all 4 operations with <code>CL = 1</code>.",
         "code": ".model small\n.data\n  a dw 23c5h\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; 0010 0011 1100 0101 (23C5h)\n  mov cl, 1h\n  shl ax, cl       ; 0100 0111 1000 1010 (478Ah)\n  shr ax, cl       ; 0010 0011 1100 0101 (23C5h)\n  ror ax, cl       ; 1001 0001 1110 0010 (91E2h)\n  rol ax, cl       ; 0010 0011 1100 0101 (23C5h)\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec3_shift_23c5"
+        "demoId": "asm_sec3_shift_23c5",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3
+            ],
+            "titleEn": "Define 16-bit Hex Value a = 23C5h",
+            "titleAr": "تعريف القيمة a = 23C5h",
+            "explainEn": "Stores 23C5h (0010 0011 1100 0101 in binary) in .data.",
+            "explainAr": "يخزّن القيمة 23C5h في الذاكرة كمتغير 16-bit."
+          },
+          {
+            "lines": [
+              4,
+              5,
+              6,
+              7
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              9,
+              10
+            ],
+            "titleEn": "Load Value into AX & Shift Count into CL",
+            "titleAr": "تحميل القيمة في AX وعدد الإزاحات في CL",
+            "explainEn": "Moves a into AX and sets shift count CL = 1 (in 8086, variable shift counts MUST use CL).",
+            "explainAr": "يحمل a في AX ويضع عدد مرات الإزاحة في CL = 1 (معالج 8086 يشترط استخدام CL لعداد الإزاحة)."
+          },
+          {
+            "lines": [
+              11,
+              12
+            ],
+            "titleEn": "Shift Left (SHL) & Shift Right (SHR)",
+            "titleAr": "الإزاحة لليسار (SHL) ثم لليمين (SHR)",
+            "explainEn": "SHL shifts bits left and fills 0 on right (478Ah); SHR shifts back right (23C5h).",
+            "explainAr": "SHL تزيح البتّات لليسار وتدخل 0 من اليمين (478Ah)، و SHR تعيدها لليمين (23C5h)."
+          },
+          {
+            "lines": [
+              13,
+              14
+            ],
+            "titleEn": "Rotate Right (ROR) & Rotate Left (ROL)",
+            "titleAr": "التدوير لليمين (ROR) ثم لليسار (ROL)",
+            "explainEn": "ROR wraps the rightmost 1-bit around to the MSB (91E2h — no bits lost!); ROL rotates it back to 23C5h.",
+            "explainAr": "ROR تدوّر البت الخارج من اليمين ليدخل في أقصى اليسار (91E2h بدون ضياع بتّات)، و ROL تعيده إلى 23C5h."
+          },
+          {
+            "lines": [
+              16,
+              17,
+              18
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       },
       {
         "type": "example",
         "title": "Section 3 Assignment: Shift & Rotate on 25C5h",
         "descriptionHtml": "Same sequence applied to <code>25C5h</code> — try changing <code>cl</code> to <code>2h</code> and re-running!",
         "code": ".model small\n.data\n  a dw 25c5h\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; 0010 0101 1100 0101 (25C5h)\n  mov cl, 1h\n  shl ax, cl       ; 4B8Ah\n  shr ax, cl       ; 25C5h\n  ror ax, cl       ; 92E2h\n  rol ax, cl       ; 25C5h\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec3_shift_25c5"
+        "demoId": "asm_sec3_shift_25c5",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3
+            ],
+            "titleEn": "Define Assignment Value a = 25C5h",
+            "titleAr": "تعريف قيمة الواجب a = 25C5h",
+            "explainEn": "Stores 25C5h (0010 0101 1100 0101) in memory.",
+            "explainAr": "يخزّن القيمة 25C5h في الذاكرة لتجربة الإزاحة والتدوير عليها."
+          },
+          {
+            "lines": [
+              4,
+              5,
+              6,
+              7
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              9,
+              10
+            ],
+            "titleEn": "Load AX = 25C5h & CL = 1",
+            "titleAr": "تجهيز AX = 25C5h وعداد الإزاحة CL = 1",
+            "explainEn": "Loads operand into AX and sets 1-bit count in CL.",
+            "explainAr": "يحمّل الرقم في AX ويضبط CL = 1."
+          },
+          {
+            "lines": [
+              11,
+              12,
+              13,
+              14
+            ],
+            "titleEn": "Trace SHL → SHR → ROR → ROL",
+            "titleAr": "تتبّع نواتج SHL و SHR و ROR و ROL",
+            "explainEn": "Produces 4B8Ah (SHL), 25C5h (SHR), 92E2h (ROR wraps LSB 1 to MSB), and 25C5h (ROL).",
+            "explainAr": "النواتج بالترتيب: 4B8Ah ثم 25C5h ثم 92E2h (التدوير ينقل البت 1 لأقصى اليسار) ثم تعود 25C5h."
+          },
+          {
+            "lines": [
+              16,
+              17,
+              18
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -975,7 +1321,45 @@
         "title": "Corrected Section 3 Program (Runnable)",
         "descriptionHtml": "Run the corrected program and confirm <code>AX = 1234h</code> and <code>BX = 0000h</code> after <code>xchg</code>.",
         "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, 0000h\n  mov bx, 1234h\n  xchg ax, bx      ; AX = 1234h, BX = 0000h\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec3_debug_fixed"
+        "demoId": "asm_sec3_debug_fixed",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              8,
+              9,
+              10
+            ],
+            "titleEn": "Valid 16-bit Register Move & Exchange",
+            "titleAr": "نقل وتبديل صحيح بمسجّلات متطابقة الحجم (16-bit)",
+            "explainEn": "Loads 0000h into AX and 1234h into BX (both 16-bit, valid hex syntax), then swaps cleanly with XCHG.",
+            "explainAr": "يضع 0000h في AX و 1234h في BX (كلاهما 16-bit وصيغة Hex سليمة) ثم يبدّلهما بنجاح عبر XCHG."
+          },
+          {
+            "lines": [
+              12,
+              13,
+              14
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -1073,14 +1457,126 @@
         "title": "Section 4 Example 1: Multiply Byte a = 5h and b = 10h",
         "descriptionHtml": "8-bit multiplication: <code>AL (5h) × BL (10h) → AX = 0050h</code> (80 decimal).",
         "code": ".model small\n.data\n  a db 5h\n  b db 10h\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov al, a        ; al = 05h\n  mov bl, b        ; bl = 10h\n  mul bl           ; ax = 0050h (80 decimal)\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec4_mul_byte"
+        "demoId": "asm_sec4_mul_byte",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "titleEn": "Declare Two 8-bit Bytes (DB)",
+            "titleAr": "تعريف متغيرين بحجم بايت (8-bit DB)",
+            "explainEn": "Defines a = 5h and b = 10h as 8-bit bytes (DB).",
+            "explainAr": "يعرّف a = 5h و b = 10h كمتغيرات بايت (8-bit DB)."
+          },
+          {
+            "lines": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              10,
+              11
+            ],
+            "titleEn": "Load AL = a & BL = b (8-bit Rule!)",
+            "titleAr": "تحميل a في AL و b في BL (قاعدة الضرب 8-bit!)",
+            "explainEn": "8-bit MUL always multiplies implicitly by AL, so the first operand MUST go in AL!",
+            "explainAr": "أمر MUL لـ 8-bit يضرب دائماً في AL تلقائياً، لذلك لازم نضع الرقم الأول في AL!"
+          },
+          {
+            "lines": [
+              12
+            ],
+            "titleEn": "Execute 8-bit MUL BL → Result in AX",
+            "titleAr": "تنفيذ MUL BL ← الناتج الكامل يُحفظ في AX",
+            "explainEn": "Computes AL × BL (5h × 10h = 50h = 80 decimal) and stores the 16-bit product in AX.",
+            "explainAr": "يحسب AL × BL (5h × 10h = 50h = 80 عشري) ويحفظ الناتج ذي الـ 16-bit داخل AX."
+          },
+          {
+            "lines": [
+              14,
+              15,
+              16
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       },
       {
         "type": "example",
         "title": "Section 4 Example 2: Multiply Word a = 500h and b = 100h",
         "descriptionHtml": "16-bit multiplication overflows 16 bits: <code>500h × 100h = 50000h</code> → <code>DX = 0005h</code>, <code>AX = 0000h</code>!",
         "code": ".model small\n.data\n  a dw 500h\n  b dw 100h\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; ax = 0500h\n  mov bx, b        ; bx = 0100h\n  mul bx           ; dx = 0005h, ax = 0000h\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec4_mul_word"
+        "demoId": "asm_sec4_mul_word",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "titleEn": "Declare Two 16-bit Words (DW)",
+            "titleAr": "تعريف متغيرين بحجم كلمة (16-bit DW)",
+            "explainEn": "Defines a = 500h and b = 100h as 16-bit words (DW).",
+            "explainAr": "يعرّف a = 500h و b = 100h بحجم 16-bit (DW)."
+          },
+          {
+            "lines": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              10,
+              11
+            ],
+            "titleEn": "Load AX = a & BX = b (16-bit Rule!)",
+            "titleAr": "تحميل a في AX و b في BX (قاعدة الضرب 16-bit!)",
+            "explainEn": "16-bit MUL always multiplies implicitly by AX.",
+            "explainAr": "أمر MUL لـ 16-bit يضرب دائماً في AX تلقائياً."
+          },
+          {
+            "lines": [
+              12
+            ],
+            "titleEn": "Execute 16-bit MUL BX → 32-bit Result in DX:AX",
+            "titleAr": "تنفيذ MUL BX ← الناتج 32-bit ينقسم بين DX:AX",
+            "explainEn": "500h × 100h = 50000h (exceeds 16 bits!), so high word DX = 0005h and low word AX = 0000h!",
+            "explainAr": "ناتج 500h × 100h هو 50000h (أكبر من 16-bit!) فالمعالج يضع الجزء العلوي DX = 0005h والسفلي AX = 0000h!"
+          },
+          {
+            "lines": [
+              14,
+              15,
+              16
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -1171,14 +1667,107 @@
         "title": "Section 4 Example 3: Divide 0080h by 2 (8-bit Divisor BL)",
         "descriptionHtml": "<code>AX = 0080h</code> divided by <code>BL = 2</code> gives Quotient <code>AL = 40h</code> and Remainder <code>AH = 00h</code>.",
         "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, 0080h    ; dividend\n  mov bl, 2        ; 8-bit divisor\n  div bl           ; AL = 40h (64), AH = 00h\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec4_div_byte"
+        "demoId": "asm_sec4_div_byte",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              8,
+              9
+            ],
+            "titleEn": "Prepare 16-bit Dividend AX & 8-bit Divisor BL",
+            "titleAr": "تجهيز المقسوم في AX والمقسوم عليه 8-bit في BL",
+            "explainEn": "For an 8-bit divisor (BL = 2), 8086 ALWAYS divides the 16-bit value inside AX (0080h = 128).",
+            "explainAr": "مع مقسوم عليه 8-bit (BL = 2)، المعالج يقسم دائماً القيمة الموجودة في AX (0080h = 128)."
+          },
+          {
+            "lines": [
+              10
+            ],
+            "titleEn": "Execute DIV BL → Quotient AL, Remainder AH",
+            "titleAr": "تنفيذ DIV BL ← خارج القسمة في AL والباقي في AH",
+            "explainEn": "128 / 2 = 64 remainder 0 → AL = 40h (quotient) and AH = 00h (remainder).",
+            "explainAr": "128 ÷ 2 = 64 والباقي 0 ← يُحفظ الناتج في AL = 40h والباقي في AH = 00h."
+          },
+          {
+            "lines": [
+              12,
+              13,
+              14
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       },
       {
         "type": "example",
         "title": "Section 4 Example 4: Divide 0080h by 2 (16-bit Divisor BX)",
         "descriptionHtml": "<code>DX:AX = 0000:0080h</code> divided by <code>BX = 2</code> gives Quotient <code>AX = 0040h</code> and Remainder <code>DX = 0000h</code>.",
         "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov dx, 0        ; clear high word of dividend\n  mov ax, 0080h    ; dividend\n  mov bx, 2        ; 16-bit divisor\n  div bx           ; AX = 0040h (64), DX = 0000h\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec4_div_word"
+        "demoId": "asm_sec4_div_word",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              8,
+              9,
+              10
+            ],
+            "titleEn": "Clear DX = 0! Prepare DX:AX ÷ BX",
+            "titleAr": "تصفير DX = 0 (خطوة إجبارية!) وتجهيز AX و BX",
+            "explainEn": "16-bit DIV divides the 32-bit pair DX:AX by BX — ALWAYS set DX = 0 first or you get wrong results / overflow!",
+            "explainAr": "قسمة 16-bit تقسم الرقم المزدوج DX:AX على BX — لازم تصفّر DX = 0 الأول عشان ميحصلش Overflow أو ناتج غلط!"
+          },
+          {
+            "lines": [
+              11
+            ],
+            "titleEn": "Execute DIV BX → Quotient AX, Remainder DX",
+            "titleAr": "تنفيذ DIV BX ← خارج القسمة في AX والباقي في DX",
+            "explainEn": "0000:0080h ÷ 2 → AX = 0040h (64 quotient) and DX = 0000h (remainder).",
+            "explainAr": "الناتج يُحفظ في AX = 0040h (64) والباقي في DX = 0000h."
+          },
+          {
+            "lines": [
+              13,
+              14,
+              15
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -1210,7 +1799,68 @@
         "title": "Compute (25 × 5) / 4 → Quotient & Remainder",
         "descriptionHtml": "<code>25 × 5 = 125</code>, then <code>125 / 4</code> → <code>quot = 31 (001Fh)</code>, <code>rem = 1 (0001h)</code>.",
         "code": ".model small\n.data\n  a    dw 25\n  b    dw 5\n  c    dw 4\n  quot dw ?\n  rem  dw ?\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a        ; AX = 25\n  mul b            ; DX:AX = 125 (007Dh)\n  div c            ; AX = 31 (001Fh), DX = 1\n  mov quot, ax\n  mov rem, dx\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec4_expr_lab"
+        "demoId": "asm_sec4_expr_lab",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "titleEn": "Declare Inputs (25, 5, 4) & Outputs (quot, rem)",
+            "titleAr": "تعريف المدخلات (25, 5, 4) ومتغيري الناتج والباقي",
+            "explainEn": "Reserves a = 25, b = 5, c = 4, plus quot and rem to store final answers.",
+            "explainAr": "يحجز القيم 25 و 5 و 4 بالإضافة لمتغيري quot (خارج القسمة) و rem (الباقي)."
+          },
+          {
+            "lines": [
+              8,
+              9,
+              10,
+              11
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              13,
+              14
+            ],
+            "titleEn": "Step 1: Multiply a × b → DX:AX = 125",
+            "titleAr": "خطوة 1: ضرب 25 × 5 في DX:AX = 125",
+            "explainEn": "Loads a = 25 into AX, then MUL b stores 125 across DX:AX (DX = 0, AX = 7Dh) — already ready for 16-bit DIV!",
+            "explainAr": "يضع 25 في AX ويضربها في b فتنتج 125 داخل DX:AX (حيث DX = 0 جاهزة مباشرة للقسمة!)."
+          },
+          {
+            "lines": [
+              15,
+              16,
+              17
+            ],
+            "titleEn": "Step 2: Divide by c = 4 & Store quot / rem",
+            "titleAr": "خطوة 2: القسمة على 4 وحفظ الناتج والباقي",
+            "explainEn": "DIV c gives AX = 31 (001Fh) quotient and DX = 1 remainder, then saves both to memory.",
+            "explainAr": "DIV c تعطي الناتج AX = 31 والباقي DX = 1، ثم نخزنهما في المتغيرين quot و rem."
+          },
+          {
+            "lines": [
+              19,
+              20,
+              21
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -1304,7 +1954,44 @@
         "title": "Section 5 Example: Testing CMP Flags Live",
         "descriptionHtml": "Runs <code>CMP AX, 15</code> when <code>AX = 10</code>: notice <code>AX</code> stays <code>10 (000Ah)</code> while <code>CF = 1</code>, <code>SF = 1</code>, <code>ZF = 0</code>!",
         "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, 10\n  cmp ax, 15       ; 10 - 15 = -5 -> CF=1, SF=1, ZF=0 (AX stays 10!)\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec5_cmp_demo"
+        "demoId": "asm_sec5_cmp_demo",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              8,
+              9
+            ],
+            "titleEn": "Compare AX (10) vs 15 Without Modifying AX",
+            "titleAr": "مقارنة AX (10) مع 15 وضبط الأعلام (Flags)",
+            "explainEn": "CMP computes 10 - 15 = -5 internally to set CF=1 (borrow), SF=1 (negative), ZF=0 (not equal) — while AX stays 10!",
+            "explainAr": "CMP تحسب 10 - 15 = -5 داخلياً لضبط الأعلام CF=1 و SF=1 و ZF=0 — مع بقاء AX = 10 بدون تغيير!"
+          },
+          {
+            "lines": [
+              11,
+              12,
+              13
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -1553,7 +2240,63 @@
         "title": "Section 5 Trace Example: Final Values of AX and BX",
         "descriptionHtml": "Trace the jumps: <code>AX=5, BX=2</code> → <code>JMP S1</code> → <code>SUB AX, BX (AX=3)</code> → <code>JMP Back</code> → <code>INC AX (AX=4)</code> → <code>JMP S2</code> → <code>DEC BX (BX=1)</code>!",
         "code": ".model small\n.data\n.code\nstart:\n  mov ax, 5\n  mov bx, 2\n  jmp s1\nback:\n  inc ax           ; AX = 3 + 1 = 0004h\n  jmp s2\ns1:\n  sub ax, bx       ; AX = 5 - 2 = 0003h\n  jmp back\ns2:\n  dec bx           ; BX = 2 - 1 = 0001h\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec5_jmp_trace"
+        "demoId": "asm_sec5_jmp_trace",
+        "steps": [
+          {
+            "lines": [
+              5,
+              6,
+              7
+            ],
+            "titleEn": "Start: AX = 5, BX = 2 → Jump Straight to s1",
+            "titleAr": "البداية: AX = 5 و BX = 2 ثم القفز مباشرة إلى s1",
+            "explainEn": "Skips over the 'back:' label for now and jumps unconditionally to s1.",
+            "explainAr": "يتجاوز العنوان back حالياً ويقفز فوراً إلى العنوان s1."
+          },
+          {
+            "lines": [
+              11,
+              12,
+              13
+            ],
+            "titleEn": "At s1: AX = 5 - 2 = 3 → Jump Back to back",
+            "titleAr": "عند s1: طرح AX - BX ليصبح 3 ثم القفز إلى back",
+            "explainEn": "Subtracts BX (2) from AX (5) giving AX = 3, then jumps upward to label 'back'.",
+            "explainAr": "يطرح BX من AX فيصبح AX = 3 ثم يقفز للأعلى نحو العنوان back."
+          },
+          {
+            "lines": [
+              8,
+              9,
+              10
+            ],
+            "titleEn": "At back: INC AX → 4, Then Jump to s2",
+            "titleAr": "عند back: زيادة AX بـ 1 ليصبح 4 ثم القفز إلى s2",
+            "explainEn": "Increments AX from 3 to 4, then skips s1 by jumping straight to s2.",
+            "explainAr": "يزيد AX بمقدار 1 ليصبح 4، ثم يقفز فوق s1 مباشرة إلى s2."
+          },
+          {
+            "lines": [
+              14,
+              15
+            ],
+            "titleEn": "At s2: DEC BX → 1 (Final Trace Result!)",
+            "titleAr": "عند s2: إنقاص BX بـ 1 ليصبح 1 (الناتج النهائي!)",
+            "explainEn": "Decrements BX from 2 to 1; final registers are AX = 0004h, BX = 0001h.",
+            "explainAr": "ينقص BX ليصبح 1؛ فتكون القيم النهائية AX = 0004h و BX = 0001h."
+          },
+          {
+            "lines": [
+              17,
+              18,
+              19
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -1583,7 +2326,70 @@
         "title": "Find Minimum of a = 06h and b = 04h",
         "descriptionHtml": "Compares <code>AX</code> and <code>BX</code> using <code>JL</code> and stores the smaller value in <code>min</code> (<code>0004h</code>).",
         "code": ".model small\n.data\n  a   dw 06h\n  b   dw 04h\n  min dw ?\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, a\n  mov bx, b\n  cmp ax, bx\n  jl  less\n  mov min, bx      ; b is smaller -> min = 0004h\n  jmp finish\nless:\n  mov min, ax\nfinish:\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec5_min2"
+        "demoId": "asm_sec5_min2",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "titleEn": "Declare a = 06h, b = 04h & min",
+            "titleAr": "تعريف الرقمين a = 06h و b = 04h ومتغير min",
+            "explainEn": "Reserves the two numbers to compare and min to hold the smaller value.",
+            "explainAr": "يحجز الرقمين للمقارنة والمتغير min لتخزين الأصغر بينهما."
+          },
+          {
+            "lines": [
+              6,
+              7,
+              8,
+              9
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              11,
+              12,
+              13,
+              14
+            ],
+            "titleEn": "Compare AX vs BX & Jump if Less (JL)",
+            "titleAr": "مقارنة AX مع BX والقفز لو أصغر (JL)",
+            "explainEn": "Loads a & b, compares them, and jumps to 'less' ONLY if AX < BX (6 < 4 is FALSE).",
+            "explainAr": "يقارن AX مع BX ويقفز إلى less فقط لو AX < BX (هنا 6 < 4 خطأ فلا يقفز)."
+          },
+          {
+            "lines": [
+              15,
+              16,
+              17,
+              18
+            ],
+            "titleEn": "Store Smaller Value & Skip Other Branch",
+            "titleAr": "تخزين القيمة الأصغر وتجاوز الفرع الآخر",
+            "explainEn": "Stores BX (04h) in min and executes JMP finish so it doesn't fall through into 'less:'.",
+            "explainAr": "يخزّن BX (04h) في min ثم يقفز إلى finish حتى لا ينفّذ فرع less بالخطأ."
+          },
+          {
+            "lines": [
+              19,
+              20,
+              21,
+              22
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       },
       {
         "type": "h2",
@@ -1594,14 +2400,143 @@
         "title": "Unsigned Compare (JA): 7Fh (127) vs 80h (128)",
         "descriptionHtml": "With <code>JA</code>, <code>80h</code> (128) is higher than <code>7Fh</code> (127) → <code>high = 80h</code>, <code>low = 7Fh</code>!",
         "code": ".model small\n.data\n  var1 db 7fh\n  var2 db 80h\n  low  db ?\n  high db ?\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov al, var1\n  mov bl, var2\n  cmp al, bl\n  ja  larger       ; unsigned: 127 > 128 is FALSE!\n  mov low, al      ; low = 7Fh\n  mov high, bl     ; high = 80h\n  jmp stop\nlarger:\n  mov high, al\n  mov low, bl\nstop:\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec5_unsigned_7f80"
+        "demoId": "asm_sec5_unsigned_7f80",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "titleEn": "Declare var1 = 7Fh & var2 = 80h",
+            "titleAr": "تعريف var1 = 7Fh (127) و var2 = 80h (128 بدون إشارة)",
+            "explainEn": "Both bytes differ dramatically under Unsigned vs Signed comparison!",
+            "explainAr": "القيمتان 7Fh و 80h هما أشهر مثال في الامتحان للفرق بين المقارنة بإشارة وبدون إشارة!"
+          },
+          {
+            "lines": [
+              7,
+              8,
+              9,
+              10
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              12,
+              13,
+              14,
+              15
+            ],
+            "titleEn": "Unsigned Compare (JA = Jump if Above)",
+            "titleAr": "المقارنة بدون إشارة (JA = أكبر بدون إشارة)",
+            "explainEn": "Treats 7Fh = 127 and 80h = 128 → 127 > 128 is FALSE, so JA does NOT jump!",
+            "explainAr": "يعامل 7Fh كـ 127 و 80h كـ 128 ← هل 127 > 128؟ خطأ! لذلك JA لا يقفز!"
+          },
+          {
+            "lines": [
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "titleEn": "Assign low = 7Fh & high = 80h",
+            "titleAr": "النتيجة: low = 7Fh و high = 80h",
+            "explainEn": "Falls into the false branch setting low = 7Fh (127) and high = 80h (128), then jumps to stop.",
+            "explainAr": "يدخل في الفرع الافتراضي فيضع low = 7Fh و high = 80h ثم يقفز لـ stop."
+          },
+          {
+            "lines": [
+              22,
+              23,
+              24,
+              25
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       },
       {
         "type": "example",
         "title": "Signed Compare (JG): 7Fh (+127) vs 80h (-128)",
         "descriptionHtml": "Change ONLY <code>JA</code> to <code>JG</code> — now <code>7Fh</code> (+127) is greater than <code>80h</code> (-128) → <code>high = 7Fh</code>, <code>low = 80h</code>!",
         "code": ".model small\n.data\n  var1 db 7fh\n  var2 db 80h\n  low  db ?\n  high db ?\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov al, var1\n  mov bl, var2\n  cmp al, bl\n  jg  larger       ; signed: +127 > -128 is TRUE!\n  mov low, al\n  mov high, bl\n  jmp stop\nlarger:\n  mov high, al     ; high = 7Fh\n  mov low, bl      ; low = 80h\nstop:\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec5_signed_7f80"
+        "demoId": "asm_sec5_signed_7f80",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "titleEn": "Same Bytes: var1 = 7Fh (+127) & var2 = 80h (-128)",
+            "titleAr": "نفس القيمتين: 7Fh (+127) و 80h (-128 بإشارة!)",
+            "explainEn": "In two's complement signed bytes, MSB=1 makes 80h equal to -128!",
+            "explainAr": "في الأعداد ذات الإشارة (Signed)، البت الأخير 1 يجعل 80h يساوي -128!"
+          },
+          {
+            "lines": [
+              7,
+              8,
+              9,
+              10
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              12,
+              13,
+              14,
+              15
+            ],
+            "titleEn": "Signed Compare (JG = Jump if Greater)",
+            "titleAr": "المقارنة بإشارة (JG = أكبر بإشارة)",
+            "explainEn": "Treats +127 > -128 as TRUE, so JG JUMPS to label 'larger:'!",
+            "explainAr": "هنا +127 > -128 صحيح! لذلك JG يقفز مباشرة إلى العنوان larger!"
+          },
+          {
+            "lines": [
+              19,
+              20,
+              21
+            ],
+            "titleEn": "At larger: high = 7Fh (+127) & low = 80h (-128)",
+            "titleAr": "النتيجة المعكوسة: high = 7Fh و low = 80h",
+            "explainEn": "Notice the exact opposite assignment compared to JA — that's why JA vs JG is a classic exam question!",
+            "explainAr": "لاحظ إن النتيجة اتعكست تماماً مقارنة بـ JA — وده سر أهمية الفرق بين JA و JG في الامتحان!"
+          },
+          {
+            "lines": [
+              22,
+              23,
+              24,
+              25
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -1659,7 +2594,57 @@
         "title": "Section 6 Trace Example: Final Values of AL and BL",
         "descriptionHtml": "<code>AL = 4h</code>, <code>BL = 8h</code>, <code>CX = 3</code>. Each iteration adds <code>2h</code> to <code>AL</code> and increments <code>BL</code> → after 3 loops: <code>AL = 0Ah</code>, <code>BL = 0Bh</code>!",
         "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov al, 4h\n  mov bl, 8h\n  mov cx, 3\nL1:\n  add al, 2h       ; 4h -> 6h -> 8h -> 0Ah\n  inc bl           ; 8h -> 9h -> 0Ah -> 0Bh\n  loop L1\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec6_trace"
+        "demoId": "asm_sec6_trace",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              8,
+              9,
+              10
+            ],
+            "titleEn": "Initialize AL = 4h, BL = 8h & Counter CX = 3",
+            "titleAr": "تهيئة القيم الأولية والعداد CX = 3",
+            "explainEn": "Sets starting values and tells LOOP to run the body exactly 3 times using CX.",
+            "explainAr": "يضع القيم الأولية في AL و BL ويضبط العداد CX = 3 لتكرار الحلقة 3 مرات."
+          },
+          {
+            "lines": [
+              11,
+              12,
+              13,
+              14
+            ],
+            "titleEn": "Run Loop Body 3 Times (LOOP Decrements CX)",
+            "titleAr": "تنفيذ جسم الحلقة 3 مرات (LOOP ينقص CX تلقائياً)",
+            "explainEn": "Each pass adds +2 to AL (4→6→8→0Ah) and +1 to BL (8→9→0Ah→0Bh) until CX hits 0.",
+            "explainAr": "في كل لفة يزيد AL بمقدار 2 (4←6←8←0Ah) ويزيد BL بـ 1 (8←9←0Ah←0Bh) حتى يصل CX للصفر."
+          },
+          {
+            "lines": [
+              16,
+              17,
+              18
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -1689,7 +2674,55 @@
         "title": "Section 6 Example 1: Factorial 5!",
         "descriptionHtml": "Starts with <code>AX = 1</code> and <code>CX = 5</code>; each iteration runs <code>mul cx</code> while <code>LOOP</code> decrements <code>CX</code> (5→4→3→2→1) → <code>AX = 0078h (120)</code>!",
         "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, 1\n  mov cx, 5\nfact:\n  mul cx           ; 1*5 -> 5*4 -> 20*3 -> 60*2 -> 120*1 = 0078h\n  loop fact\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec6_fact5"
+        "demoId": "asm_sec6_fact5",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              8,
+              9
+            ],
+            "titleEn": "Init Product AX = 1 & Counter CX = 5 (for 5!)",
+            "titleAr": "تهيئة الناتج AX = 1 والعداد CX = 5 لحساب !5",
+            "explainEn": "Starts accumulator AX at 1 (multiplicative identity) and CX at 5.",
+            "explainAr": "نبدأ بـ AX = 1 (المحايد الضربي) و CX = 5 لكي نضرب 5 × 4 × 3 × 2 × 1."
+          },
+          {
+            "lines": [
+              10,
+              11,
+              12
+            ],
+            "titleEn": "Multiply AX × CX Each Pass (5→4→3→2→1)",
+            "titleAr": "ضرب AX في CX في كل لفة حتى يصل لصفر",
+            "explainEn": "Computes 1×5=5 → 5×4=20 → 20×3=60 → 60×2=120 → 120×1=120 (0078h)!",
+            "explainAr": "يحسب 1×5=5 ← 20 ← 60 ← 120 ← 120×1=120 (0078h بالنظام السداسي عشري)!"
+          },
+          {
+            "lines": [
+              14,
+              15,
+              16
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       },
       {
         "type": "h2",
@@ -1700,7 +2733,56 @@
         "title": "Section 6 Example 2: Power 3^4",
         "descriptionHtml": "Initialize <code>AX = 3</code>, <code>BX = 3</code>, and <code>CX = 3</code> (3 multiplications: <code>3×3×3×3 = 81 = 0051h</code>).",
         "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov cx, 3        ; power - 1 (3 multiplications)\n  mov ax, 3        ; initial value\n  mov bx, 3        ; base\npow:\n  mul bx           ; 9 -> 27 -> 81 (0051h)\n  loop pow\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec6_pow34"
+        "demoId": "asm_sec6_pow34",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              8,
+              9,
+              10
+            ],
+            "titleEn": "Init CX = Power−1 (3), AX = 3, BX = Base (3)",
+            "titleAr": "تهيئة CX = الأس − 1 (3)، و AX = 3، و BX = الأساس (3)",
+            "explainEn": "Since AX already holds 3¹ = 3, we only need 3 more multiplications (CX = 4 - 1 = 3) to reach 3⁴!",
+            "explainAr": "بما إن AX فيه 3 أصلاً، نحتاج 3 عمليات ضرب فقط (CX = 3) للوصول إلى 3⁴ = 81!"
+          },
+          {
+            "lines": [
+              11,
+              12,
+              13
+            ],
+            "titleEn": "Multiply AX by Base BX Three Times",
+            "titleAr": "ضرب AX في الأساس BX ثلاث مرات متتالية",
+            "explainEn": "Traces AX: 3×3=9 → 9×3=27 → 27×3=81 (0051h)!",
+            "explainAr": "يتتبع الناتج: 9 ← 27 ← 81 (0051h) داخل المسجّل AX!"
+          },
+          {
+            "lines": [
+              15,
+              16,
+              17
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       },
       {
         "type": "h2",
@@ -1711,7 +2793,57 @@
         "title": "Section 6 Example 3: Sum 1 to 10",
         "descriptionHtml": "Accumulates <code>1 + 2 + ... + 10</code> into <code>AX</code> → <code>0037h (55 decimal)</code>.",
         "code": ".model small\n.data\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  mov ax, 0\n  mov bx, 1\n  mov cx, 10\nsumloop:\n  add ax, bx       ; AX += 1..10 -> 0037h (55)\n  inc bx\n  loop sumloop\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec6_sum10"
+        "demoId": "asm_sec6_sum10",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              8,
+              9,
+              10
+            ],
+            "titleEn": "Init Sum AX = 0, Current Number BX = 1, CX = 10",
+            "titleAr": "تهيئة المجموع AX = 0، الرقم الحالي BX = 1، والعداد CX = 10",
+            "explainEn": "Sets sum accumulator AX to 0, starts counting from BX = 1, and repeats 10 times.",
+            "explainAr": "يصفّر المجموع في AX، ويبدأ بالرقم 1 في BX، ويضبط عدد اللفات CX = 10."
+          },
+          {
+            "lines": [
+              11,
+              12,
+              13,
+              14
+            ],
+            "titleEn": "Accumulate AX += BX & Increment BX (1..10)",
+            "titleAr": "جمع BX على AX ثم زيادة BX في كل لفة",
+            "explainEn": "Adds 1 + 2 + ... + 10 = 55 (0037h) into AX.",
+            "explainAr": "يجمع 1 + 2 + ... + 10 ليصبح المجموع النهائي في AX يساوي 55 (0037h)."
+          },
+          {
+            "lines": [
+              16,
+              17,
+              18
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -1817,7 +2949,67 @@
         "title": "Testing DUP Array & LEA Indexing",
         "descriptionHtml": "Creates <code>arr db 3 dup(7)</code> and sums its 3 bytes into <code>AX</code> (<code>21 = 0015h</code>).",
         "code": ".model small\n.data\n  arr db 3 dup(7)  ; [7, 7, 7]\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  lea bx, arr\n  mov ax, 0\n  mov si, 0\n  mov cx, 3\nL1:\n  add al, [bx][si] ; 7 + 7 + 7 = 21 (15h)\n  inc si           ; +1 byte for DB\n  loop L1\n\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec7_dup_demo"
+        "demoId": "asm_sec7_dup_demo",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3
+            ],
+            "titleEn": "Create Array with DUP: [7, 7, 7]",
+            "titleAr": "إنشاء مصفوفة متكررة بـ DUP: [7, 7, 7]",
+            "explainEn": "3 dup(7) reserves 3 consecutive bytes all initialized to 7.",
+            "explainAr": "تعبير 3 dup(7) يحجز 3 بايت متتالية قيمة كل منها 7."
+          },
+          {
+            "lines": [
+              4,
+              5,
+              6,
+              7
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              9,
+              10,
+              11,
+              12
+            ],
+            "titleEn": "Point BX to Array Start (LEA) & Reset Index SI = 0",
+            "titleAr": "توجيه BX لبداية المصفوفة بـ LEA وتصفير المؤشر SI",
+            "explainEn": "LEA BX, arr loads the starting offset of arr; AX = 0 holds sum, SI = 0 is index, CX = 3 is length.",
+            "explainAr": "أمر LEA يضع عنوان بداية المصفوفة في BX، و SI = 0 للفهرس، و AX = 0 للمجموع، و CX = 3 للطول."
+          },
+          {
+            "lines": [
+              13,
+              14,
+              15,
+              16
+            ],
+            "titleEn": "Sum Each DB Element & Advance SI by +1",
+            "titleAr": "جمع كل عنصر [bx][si] وزيادة SI بمقدار 1 (لأنها DB)",
+            "explainEn": "Adds arr[0]+arr[1]+arr[2] = 21 (15h) into AL; uses INC SI (+1 byte) because array is DB.",
+            "explainAr": "يجمع العناصر الثلاثة (7+7+7 = 21 = 15h) في AL؛ لاحظ زيادة SI بـ 1 فقط لأن المصفوفة DB."
+          },
+          {
+            "lines": [
+              18,
+              19,
+              20
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },
@@ -1846,7 +3038,71 @@
         "title": "Section 7 Example 1: Sum of DB Array [2, 3, 4, 1]",
         "descriptionHtml": "Since <code>arr</code> is <code>db</code> (1 byte each), we load each element into <code>AL</code> (with <code>AH=0</code>), add to <code>CX</code>, and increment <code>SI</code> by 1 → <code>sum = 000Ah (10)</code>.",
         "code": ".model small\n.data\n  arr db 2, 3, 4, 1\n  sum dw 0\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  lea bx, arr\n  mov cx, 0\n  mov si, 0\nloop1:\n  mov ah, 0\n  mov al, [bx][si] ; read 1 byte (DB)\n  add cx, ax\n  inc si           ; +1 byte for DB\n  cmp si, 4\n  jl  loop1\n\n  mov sum, cx      ; sum = 000Ah (10)\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec7_sum_arr"
+        "demoId": "asm_sec7_sum_arr",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "titleEn": "Define DB Byte Array [2, 3, 4, 1] & Word sum",
+            "titleAr": "تعريف مصفوفة بايت DB [2, 3, 4, 1] ومتغير sum",
+            "explainEn": "Stores 4 byte elements in arr and reserves a 16-bit word sum = 0.",
+            "explainAr": "يخزّن 4 عناصر بايت في arr ومتغير 16-bit باسم sum لحفظ المجموع."
+          },
+          {
+            "lines": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              10,
+              11,
+              12
+            ],
+            "titleEn": "Setup Base Address BX, Sum CX = 0, Index SI = 0",
+            "titleAr": "تجهيز عنوان البداية BX والمجموع CX والفهرس SI",
+            "explainEn": "LEA loads array address into BX, initializes accumulator CX = 0 and byte index SI = 0.",
+            "explainAr": "LEA يحمل عنوان بداية المصفوفة في BX، ونبدأ بالمجموع CX = 0 والمؤشر SI = 0."
+          },
+          {
+            "lines": [
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "titleEn": "Loop 4 Bytes: Zero-Extend AH=0, Add & INC SI (+1)",
+            "titleAr": "جمع البايتات الأربعة: تصفير AH ثم الجمع وزيادة SI بـ 1",
+            "explainEn": "Reads 1 byte into AL (with AH=0 so AX = byte value), adds AX to CX, increments SI (+1 for DB), repeats while SI < 4.",
+            "explainAr": "يقرأ بايت واحد في AL (ويصفّر AH لتحويله لـ 16-bit)، يضيفه لـ CX، ويزيد SI بـ 1 حتى ينتهي من 4 عناصر."
+          },
+          {
+            "lines": [
+              21,
+              22,
+              23,
+              24
+            ],
+            "titleEn": "Save Final Sum (10 = 000Ah) & Exit",
+            "titleAr": "حفظ المجموع النهائي (10 = 000Ah) وإنهاء البرنامج",
+            "explainEn": "Stores CX = 10 into sum and exits cleanly via INT 21h.",
+            "explainAr": "يخزّن المجموع 10 في المتغير sum ثم ينهي البرنامج بأمان."
+          }
+        ]
       },
       {
         "type": "h2",
@@ -1857,7 +3113,86 @@
         "title": "Section 7 Example 2: Linear Search on DW Array",
         "descriptionHtml": "Because <code>arr</code> is <code>dw</code> (7 elements × 2 bytes = 14 bytes), we step <code>add si, 2</code> and stop at <code>cmp si, 14</code>. Key <code>5</code> is the 4th element → <code>count = 0004h</code>! Try changing <code>key</code> to <code>99</code> to see <code>count = 0</code>.",
         "code": ".model small\n.data\n  arr   dw 2, 4, 3, 5, 1, 6, 7\n  key   dw 5\n  count dw ?\n.code\nstart:\n  mov ax, @data\n  mov ds, ax\n\n  lea bx, arr\n  mov cx, 1        ; 1-based position counter\n  mov si, 0\n  mov dx, key\nloop1:\n  cmp [bx][si], dx\n  je  found\n  add si, 2        ; +2 bytes for DW\n  inc cx\n  cmp si, 14       ; 7 elements * 2 bytes = 14\n  jl  loop1\n\nnotfound:\n  mov count, 0\n  jmp finish\nfound:\n  mov count, cx    ; count = 0004h (4th element)\nfinish:\n  mov ah, 4ch\n  int 21h\nend start",
-        "demoId": "asm_sec7_search_arr"
+        "demoId": "asm_sec7_search_arr",
+        "steps": [
+          {
+            "lines": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "titleEn": "Declare 7-Element DW Array, key = 5 & count",
+            "titleAr": "تعريف مصفوفة DW من 7 عناصر، والمفتاح key = 5",
+            "explainEn": "Each DW element takes 2 bytes (total 7 × 2 = 14 bytes!); count will hold the 1-based found position.",
+            "explainAr": "كل عنصر DW يأخذ 2 بايت (إجمالي 14 بايت!)، والمتغير count سيحفظ ترتيب العنصر عند إيجاده."
+          },
+          {
+            "lines": [
+              6,
+              7,
+              8,
+              9
+            ],
+            "titleEn": "Initialize Data Segment (DS)",
+            "titleAr": "تهيئة مسجّل البيانات (DS)",
+            "explainEn": "Loads @data into AX then moves AX into DS so the CPU can access variables in .data.",
+            "explainAr": "ينقل عنوان قسم البيانات @data إلى AX ثم إلى DS لكي يستطيع المعالج قراءة المتغيرات."
+          },
+          {
+            "lines": [
+              11,
+              12,
+              13,
+              14
+            ],
+            "titleEn": "Init Base BX, Position CX = 1, Offset SI = 0, Target DX = 5",
+            "titleAr": "تجهيز BX وعداد الترتيب CX = 1 والمؤشر SI = 0 والهدف DX = 5",
+            "explainEn": "Prepares array pointer, 1-based position counter CX, byte offset SI, and key in DX.",
+            "explainAr": "يجهّز عنوان المصفوفة في BX، وعداد الترتيب CX = 1، وإزاحة البايت SI = 0، والرقم المطلوب في DX."
+          },
+          {
+            "lines": [
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "titleEn": "Linear Search Loop (ADD SI, 2 for DW!)",
+            "titleAr": "حلقة البحث الخطي (لاحظ ADD SI, 2 لأنها DW!)",
+            "explainEn": "Compares [bx][si] with DX; jumps to 'found' on match, otherwise advances SI by +2 bytes (DW!) and CX++ while SI < 14.",
+            "explainAr": "يقارن [bx][si] مع DX: لو تساويا يقفز لـ found، وإلا يزيد SI بمقدار 2 بايت (DW!) ويزيد CX طالما SI < 14."
+          },
+          {
+            "lines": [
+              23,
+              24,
+              25,
+              26,
+              27
+            ],
+            "titleEn": "Save Position (count = 4) or 0 if Not Found",
+            "titleAr": "حفظ الترتيب (count = 4) أو 0 لو غير موجود",
+            "explainEn": "Key 5 is the 4th element, so 'found:' saves count = 4 (0004h); 'notfound:' handles missing keys.",
+            "explainAr": "الرقم 5 هو العنصر الرابع، ففرع found يحفظ count = 4؛ أما لو انتهت المصفوفة بدون نتيجة ففرع notfound يضع 0."
+          },
+          {
+            "lines": [
+              28,
+              29,
+              30,
+              31
+            ],
+            "titleEn": "Exit Program Safely (INT 21h / 4Ch)",
+            "titleAr": "إنهاء البرنامج والعودة لنظام التشغيل",
+            "explainEn": "Places 4Ch in AH and calls INT 21h to cleanly terminate the 8086 program.",
+            "explainAr": "يضع 4Ch في AH ويستدعي INT 21h لإنهاء البرنامج بأمان (و end start تنهي الملف)."
+          }
+        ]
       }
     ]
   },

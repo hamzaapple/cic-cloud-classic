@@ -27,7 +27,7 @@ export interface FpFinalQuizQuestion {
 }
 
 const FP_EXERCISES_STORAGE_KEY = "cic_fp_completed_exercises_v1";
-const FP_DATA_VERSION = "1";
+const FP_DATA_VERSION = "2";
 
 let cachedBundlePromise: Promise<FpBundle> | null = null;
 let cachedArLessonsPromise: Promise<ArabicLessonsMap> | null = null;

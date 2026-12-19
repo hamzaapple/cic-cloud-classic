@@ -10,7 +10,6 @@ import {
   X,
   Zap,
   Clock,
-  Code2,
   Sparkles,
   ChevronDown,
   BookMarked,
@@ -21,7 +20,6 @@ import { playClickSfx } from "@/hooks/use-sfx";
 import { runCSharpCode, type CSharpRunResult } from "@/lib/csharp-runner";
 import { runCCode, ensureRunnableC, suggestDefaultCStdin } from "@/lib/c-runner";
 import { runAsmCode, ensureRunnableAsm } from "@/lib/asm-runner";
-import { HighlightedCodeBlock } from "@/lib/code-highlight";
 import {
   type W3Lesson,
   type W3LessonBlock,
@@ -33,6 +31,7 @@ import {
 import type { CSharpLesson } from "@/data/csharp-curriculum";
 import type { Cs210LessonMeta } from "@/data/csharp-cs210-syllabus";
 import { ContentLangToggle } from "./ContentLangToggle";
+import { InteractiveCodeCard } from "./InteractiveCodeCard";
 
 interface W3LessonCanvasProps {
   lesson: W3Lesson;
@@ -462,18 +461,45 @@ export function W3LessonCanvas({
       );
     }
 
+    // Check whether the next block already provides prose "Example explained"
+    const nextBlk = lesson.blocks[idx + 1];
+    const nextNextBlk = lesson.blocks[idx + 2];
+    const hasFollowingProseExplanation = Boolean(
+      (nextBlk?.type === "h3" && /explain|breakdown|شرح/i.test(nextBlk.text)) ||
+        (nextNextBlk?.type === "h3" && /explain|breakdown|شرح/i.test(nextNextBlk.text)) ||
+        (nextBlk?.type === "p" && /each line|example explained|line 1/i.test(nextBlk.html))
+    );
+
     if (blk.type === "code") {
+      const codeTitle =
+        (isAr && arBlk?.title) ||
+        blk.title ||
+        (isAr ? "مثال الكود (شرح منسّق)" : "Code Example");
+      const codeDescHtml =
+        isAr && arBlk?.descriptionHtml ? arBlk.descriptionHtml : blk.descriptionHtml;
       return (
-        <HighlightedCodeBlock
+        <InteractiveCodeCard
           key={key}
-          code={blk.code}
+          blockKey={key}
           language={language}
-          className="border border-slate-700/80"
+          isAr={isAr}
+          textDir={isAr ? "rtl" : "ltr"}
+          title={codeTitle}
+          descriptionHtml={codeDescHtml}
+          descriptionDir={isAr && arBlk?.descriptionHtml ? "rtl" : "ltr"}
+          code={blk.code}
+          copied={copiedBlockKey === key}
+          onCopy={() => handleCopy(blk.code, key)}
+          runnable={false}
+          explicitSteps={blk.steps}
+          hasFollowingProseExplanation={hasFollowingProseExplanation}
+          onRichHtmlClick={handleRichHtmlClick}
+          inlineCodeCls={inlineCodeCls}
         />
       );
     }
 
-    // "example" block (interactive example card with Syntax Highlighting + 1-click Quick Run + Try it Yourself modal)
+    // "example" block (interactive example card with Syntax Highlighting + Step-by-Step + 1-click Quick Run + Try it Yourself modal)
     const fullCode = blk.demoId && demos[blk.demoId] ? demos[blk.demoId] : blk.code;
     const displayCode = blk.code || fullCode;
     const exampleTitle = isAr && arBlk?.title ? arBlk.title : blk.title || (isAr ? "مثال عملي" : "Example");
@@ -481,133 +507,46 @@ export function W3LessonCanvas({
     const inlineRun = inlineRuns[key];
 
     return (
-      <div
+      <InteractiveCodeCard
         key={key}
-        dir={textDir}
-        className="rounded-2xl bg-secondary/40 border border-border/70 p-4 space-y-3 hover:border-[#04AA6D]/40 transition-colors"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="font-bold text-sm text-foreground flex items-center gap-1.5">
-            <Code2 className="w-4 h-4 text-[#04AA6D] shrink-0" />
-            <span>{exampleTitle}</span>
-          </h4>
-          <div className="flex items-center gap-1.5" dir="ltr">
-            {displayCode && (
-              <button
-                type="button"
-                onClick={() => handleCopy(fullCode || displayCode, key)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-background hover:bg-secondary text-xs font-medium border border-border/60 transition-colors cursor-pointer"
-              >
-                {copiedBlockKey === key ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-500" />
-                    {isAr ? "تم النسخ" : "Copied"}
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" />
-                    {isAr ? "نسخ الكود" : "Copy"}
-                  </>
-                )}
-              </button>
-            )}
-          </div>
-        </div>
-
-        {exampleDescHtml && (
-          <p
-            dir={isAr && arBlk?.descriptionHtml ? "rtl" : "ltr"}
-            onClick={handleRichHtmlClick}
-            className={`text-xs sm:text-sm text-muted-foreground leading-relaxed ${inlineCodeCls}`}
-            dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(exampleDescHtml) }}
-          />
-        )}
-
-        {displayCode && (
-          <HighlightedCodeBlock
-            code={displayCode}
-            language={language}
-            className="border border-slate-700/80 border-s-4 border-s-[#04AA6D]"
-          />
-        )}
-
-        {(blk.demoId || displayCode) && (
-          <div className="flex flex-wrap items-center gap-2" dir="ltr">
-            <button
-              type="button"
-              onClick={() =>
-                openTryIt({
-                  demoId: blk.demoId,
-                  code: displayCode,
-                  title: `${lesson.titleEn} — ${blk.title || "Example"}`,
-                })
-              }
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold shadow-sm transition-all hover:scale-[1.01] cursor-pointer"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              {isAr ? "جرّب وعدّل » (Try it)" : "Try it Yourself »"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                handleQuickRunInline(key, {
-                  demoId: blk.demoId,
-                  code: displayCode,
-                })
-              }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-background hover:bg-emerald-500/10 text-foreground hover:text-[#04AA6D] border border-border/70 hover:border-[#04AA6D]/50 text-xs font-bold transition-all cursor-pointer"
-            >
-              <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500/30" />
-              {isAr ? "تشغيل سريع هنا" : "Quick Run"}
-            </button>
-          </div>
-        )}
-
-        {/* Instant Inline Output Strip */}
-        {inlineRun && (
-          <div
-            dir="ltr"
-            className="rounded-xl overflow-hidden border border-slate-700/80 bg-[#0d1117] shadow-inner"
-          >
-            <div className="px-3 py-1.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between gap-2 text-[11px]">
-              <span className="flex items-center gap-1.5 font-semibold text-slate-300">
-                <Terminal className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Output</span>
-                <span className="text-slate-500 font-mono">({inlineRun.result.durationMs}ms)</span>
-                {inlineRun.stdinUsed && (
-                  <span className="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono text-[10px]">
-                    stdin: {inlineRun.stdinUsed.replace(/\n/g, " ")}
-                  </span>
-                )}
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  setInlineRuns((prev) => {
-                    const next = { ...prev };
-                    delete next[key];
-                    return next;
-                  })
-                }
-                aria-label="إغلاق الناتج"
-                className="text-slate-400 hover:text-white p-0.5 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <div className="p-3 font-mono text-xs sm:text-[13px] whitespace-pre-wrap leading-relaxed">
-              {inlineRun.result.ok ? (
-                <span className="text-emerald-300">
-                  {inlineRun.result.output || "(لا يوجد مخرجات نصية — تم التنفيذ بنجاح)"}
-                </span>
-              ) : (
-                <span className="text-rose-400">{inlineRun.result.error}</span>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+        blockKey={key}
+        language={language}
+        isAr={isAr}
+        textDir={textDir}
+        title={exampleTitle}
+        descriptionHtml={exampleDescHtml}
+        descriptionDir={isAr && arBlk?.descriptionHtml ? "rtl" : "ltr"}
+        code={displayCode}
+        copyCode={fullCode || displayCode}
+        copied={copiedBlockKey === key}
+        onCopy={() => handleCopy(fullCode || displayCode, key)}
+        runnable={Boolean(blk.demoId || displayCode)}
+        onTryIt={() =>
+          openTryIt({
+            demoId: blk.demoId,
+            code: displayCode,
+            title: `${lesson.titleEn} — ${blk.title || "Example"}`,
+          })
+        }
+        onQuickRun={() =>
+          handleQuickRunInline(key, {
+            demoId: blk.demoId,
+            code: displayCode,
+          })
+        }
+        inlineRun={inlineRun}
+        onCloseInlineRun={() =>
+          setInlineRuns((prev) => {
+            const next = { ...prev };
+            delete next[key];
+            return next;
+          })
+        }
+        explicitSteps={blk.steps}
+        hasFollowingProseExplanation={hasFollowingProseExplanation}
+        onRichHtmlClick={handleRichHtmlClick}
+        inlineCodeCls={inlineCodeCls}
+      />
     );
   };
 

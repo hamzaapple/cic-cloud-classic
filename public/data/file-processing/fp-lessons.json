@@ -93,7 +93,40 @@
         "title": "Example: Representing a Structured Record in Memory vs File",
         "descriptionHtml": "See how a student/bank record in C# is formatted as a human-readable CSV text line vs its byte length:",
         "demoId": "fp_lab1_record_bytes",
-        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        int id = 101;\n        string name = \"Ahmed\";\n        double balance = 4500.5;\n        string textRecord = id + \",\" + name + \",\" + balance;\n        Console.WriteLine(\"Text Record: \" + textRecord);\n        Console.WriteLine(\"Record Length (chars/bytes): \" + textRecord.Length);\n        Console.WriteLine(\"With Windows CRLF (\\r\\n): \" + (textRecord.Length + 2) + \" bytes\");\n    }\n}"
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        int id = 101;\n        string name = \"Ahmed\";\n        double balance = 4500.5;\n        string textRecord = id + \",\" + name + \",\" + balance;\n        Console.WriteLine(\"Text Record: \" + textRecord);\n        Console.WriteLine(\"Record Length (chars/bytes): \" + textRecord.Length);\n        Console.WriteLine(\"With Windows CRLF (\\r\\n): \" + (textRecord.Length + 2) + \" bytes\");\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              7,
+              8,
+              9
+            ],
+            "titleEn": "Prepare Record Fields in RAM",
+            "titleAr": "تجهيز حقول السجل في الذاكرة (RAM)",
+            "explainEn": "Stores the student/account fields (id, name, balance) as typed variables in memory.",
+            "explainAr": "يخزّن بيانات السجل (الرقم والاسم والرصيد) في متغيرات عادية داخل الذاكرة المؤقتة RAM."
+          },
+          {
+            "lines": [
+              10
+            ],
+            "titleEn": "Combine Fields with Comma Delimiter",
+            "titleAr": "دمج الحقول بفاصلة (Delimiter)",
+            "explainEn": "Joins the 3 fields into one CSV text line: \"101,Ahmed,4500.5\" ready for writing to disk.",
+            "explainAr": "يدمج الحقول الثلاثة في سطر نصي واحد مفصول بفاصلة مثل \"101,Ahmed,4500.5\" ليصبح جاهزاً للحفظ في الملف."
+          },
+          {
+            "lines": [
+              11,
+              12,
+              13
+            ],
+            "titleEn": "Calculate Exact Byte Size (+2 for \\r\\n)",
+            "titleAr": "حساب طول السجل بالبايت (+2 لـ \\r\\n في ويندوز)",
+            "explainEn": "Prints text length and adds +2 bytes for Windows CRLF (\\r\\n) — critical for Seek() in Labs 6–8!",
+            "explainAr": "يحسب عدد الحروف ويضيف +2 بايت لعلامة السطر الجديد \\r\\n في ويندوز — وده أساسي لحساب Seek في Lab 6–8!"
+          }
+        ]
       }
     ],
     "demoIds": [
@@ -213,14 +246,84 @@
         "title": "Lab 1 Example: Increment Counter (button1_Click)",
         "descriptionHtml": "Reads a number from <code>textBox1.Text</code>, parses it to <code>int</code>, adds 1, and converts back with <code>.ToString()</code>:",
         "demoId": "fp_lab1_counter",
-        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        // Simulated Lab 1 Form1: button1_Click\n        string textBox1_Text = \"5\";\n        for (int click = 1; click <= 3; click++)\n        {\n            int number = int.Parse(textBox1_Text) + 1;\n            textBox1_Text = number.ToString();\n            Console.WriteLine(\"After Click \" + click + \" -> textBox1.Text = \" + textBox1_Text);\n        }\n    }\n}"
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        // Simulated Lab 1 Form1: button1_Click\n        string textBox1_Text = \"5\";\n        for (int click = 1; click <= 3; click++)\n        {\n            int number = int.Parse(textBox1_Text) + 1;\n            textBox1_Text = number.ToString();\n            Console.WriteLine(\"After Click \" + click + \" -> textBox1.Text = \" + textBox1_Text);\n        }\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              8,
+              9
+            ],
+            "titleEn": "Simulate TextBox Value & 3 Button Clicks",
+            "titleAr": "محاكاة قيمة TextBox و3 ضغطات على الزر",
+            "explainEn": "Starts with textBox1.Text = \"5\" and simulates clicking button1 three times in a loop.",
+            "explainAr": "نبدأ بنص \"5\" داخل مربع النص ونحاكي ضغط المستخدم على الزر 3 مرات متتالية."
+          },
+          {
+            "lines": [
+              11
+            ],
+            "titleEn": "Convert Text to int & Add 1",
+            "titleAr": "تحويل النص لرقم صحيح ثم جمع 1",
+            "explainEn": "int.Parse() converts the TextBox string into an integer so we can safely add +1.",
+            "explainAr": "دالة int.Parse تحوّل النص داخل TextBox لرقم صحيح حتى نستطيع جمعه مع 1 (بدل لصق النصوص!)."
+          },
+          {
+            "lines": [
+              12,
+              13
+            ],
+            "titleEn": "Convert Back to String & Update UI",
+            "titleAr": "إرجاع الرقم لنص وعرضه في مربع النص",
+            "explainEn": "number.ToString() converts the result back to text so it can be assigned to textBox1.Text.",
+            "explainAr": "دالة ToString() تعيد الرقم إلى نص لتحديث textBox1.Text وعرض النتيجة الجديدة."
+          }
+        ]
       },
       {
         "type": "example",
         "title": "Lab 2 Example: RadioButton & 4-Button Calculator (with Divide-by-Zero Guard)",
         "descriptionHtml": "Notice the explicit <code>(double)no1 / no2</code> cast to prevent integer truncation AND the <code>if (num2 == 0)</code> check before division!",
         "demoId": "fp_lab2_calc",
-        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        double num1 = double.Parse(\"15\");\n        double num2 = double.Parse(\"4\");\n\n        Console.WriteLine(\"Add: \" + (num1 + num2));\n        Console.WriteLine(\"Sub: \" + (num1 - num2));\n        Console.WriteLine(\"Mul: \" + (num1 * num2));\n\n        if (num2 == 0)\n        {\n            Console.WriteLine(\"MessageBox: Can't divide by zero\");\n        }\n        else\n        {\n            Console.WriteLine(\"Div: \" + (num1 / num2));\n        }\n    }\n}"
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        double num1 = double.Parse(\"15\");\n        double num2 = double.Parse(\"4\");\n\n        Console.WriteLine(\"Add: \" + (num1 + num2));\n        Console.WriteLine(\"Sub: \" + (num1 - num2));\n        Console.WriteLine(\"Mul: \" + (num1 * num2));\n\n        if (num2 == 0)\n        {\n            Console.WriteLine(\"MessageBox: Can't divide by zero\");\n        }\n        else\n        {\n            Console.WriteLine(\"Div: \" + (num1 / num2));\n        }\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              7,
+              8
+            ],
+            "titleEn": "Parse Both Numbers as double",
+            "titleAr": "تحويل الرقمين إلى double لحفظ الكسور",
+            "explainEn": "Uses double.Parse() so division produces 3.75 instead of truncating to 3.",
+            "explainAr": "نستخدم double.Parse عشان القسمة تطلع كسور دقيقة (3.75) وميحصلش قص للأرقام العشرية."
+          },
+          {
+            "lines": [
+              10,
+              11,
+              12
+            ],
+            "titleEn": "Compute Add, Subtract & Multiply",
+            "titleAr": "تنفيذ الجمع والطرح والضرب",
+            "explainEn": "Performs the 3 basic arithmetic operations safely without needing zero checks.",
+            "explainAr": "ينفّذ عمليات الجمع والطرح والضرب مباشرة ويعرض ناتج كل عملية."
+          },
+          {
+            "lines": [
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "titleEn": "Divide-by-Zero Safety Guard",
+            "titleAr": "حماية القسمة على صفر قبل التنفيذ",
+            "explainEn": "Checks if (num2 == 0) before dividing to show a friendly MessageBox instead of crashing!",
+            "explainAr": "شرط if (num2 == 0) ضروري جداً قبل القسمة لعرض رسالة تحذير بدل ما البرنامج ينهار أو يطبع Infinity."
+          }
+        ]
       }
     ],
     "demoIds": [
@@ -250,7 +353,41 @@
       },
       {
         "type": "code",
-        "code": "private void open_file_Click(object sender, EventArgs e)\n{\n    OpenFileDialog ofd = new OpenFileDialog();\n    DialogResult res = ofd.ShowDialog();\n    if (res == DialogResult.Cancel)\n        return;\n\n    string fileName = ofd.FileName;\n    textBox1.Text = fileName;\n}"
+        "code": "private void open_file_Click(object sender, EventArgs e)\n{\n    OpenFileDialog ofd = new OpenFileDialog();\n    DialogResult res = ofd.ShowDialog();\n    if (res == DialogResult.Cancel)\n        return;\n\n    string fileName = ofd.FileName;\n    textBox1.Text = fileName;\n}",
+        "title": "Lab 2 WinForms Code: OpenFileDialog Button Handler",
+        "descriptionHtml": "Follow these <strong>3 simple steps</strong> inside <code>open_file_Click</code>: create the dialog, guard against <code>Cancel</code>, then copy <code>ofd.FileName</code> into the TextBox:",
+        "steps": [
+          {
+            "lines": [
+              3,
+              4
+            ],
+            "titleEn": "Create & Show Windows File Dialog",
+            "titleAr": "إنشاء وإظهار نافذة اختيار الملفات",
+            "explainEn": "Instantiates OpenFileDialog and pauses via ShowDialog() until the user picks a file or clicks Cancel.",
+            "explainAr": "ينشئ كائن OpenFileDialog ويعرض نافذة اختيار الملفات في ويندوز عبر ShowDialog() ويحفظ قرار المستخدم في res."
+          },
+          {
+            "lines": [
+              5,
+              6
+            ],
+            "titleEn": "Stop Early if User Clicked Cancel",
+            "titleAr": "الخروج بأمان لو المستخدم ضغط Cancel",
+            "explainEn": "Crucial guard! If res == DialogResult.Cancel, return immediately so we don't use an empty path.",
+            "explainAr": "شرط أمان مهم جداً: لو المستخدم قفل النافذة من غير ما يختار ملف، نخرج بـ return عشان ميتعاملش مع مسار فاضي."
+          },
+          {
+            "lines": [
+              8,
+              9
+            ],
+            "titleEn": "Save Selected Path to TextBox",
+            "titleAr": "قراءة المسار المختار وعرضه في TextBox",
+            "explainEn": "Reads the full path (e.g. D:\\data.txt) from ofd.FileName and displays it inside textBox1.Text.",
+            "explainAr": "يقرأ المسار الكامل للملف من الخاصية ofd.FileName ويعرضه داخل textBox1.Text لاستخدامه لاحقاً."
+          }
+        ]
       },
       {
         "type": "note",
@@ -263,7 +400,41 @@
         "title": "Example: Parsing a File Path Selected by OpenFileDialog",
         "descriptionHtml": "See how a chosen path is inspected and validated before opening a stream:",
         "demoId": "fp_lab2_path",
-        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string fileName = @\"D:\\FileProcessing\\BankAccounts.txt\";\n        int lastSlash = fileName.LastIndexOf('\\\\');\n        string folder = fileName.Substring(0, lastSlash);\n        string shortName = fileName.Substring(lastSlash + 1);\n\n        Console.WriteLine(\"Selected FileName: \" + fileName);\n        Console.WriteLine(\"Directory: \" + folder);\n        Console.WriteLine(\"File Name: \" + shortName);\n        Console.WriteLine(\"Index File Name: index_\" + shortName);\n    }\n}"
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string fileName = @\"D:\\FileProcessing\\BankAccounts.txt\";\n        int lastSlash = fileName.LastIndexOf('\\\\');\n        string folder = fileName.Substring(0, lastSlash);\n        string shortName = fileName.Substring(lastSlash + 1);\n\n        Console.WriteLine(\"Selected FileName: \" + fileName);\n        Console.WriteLine(\"Directory: \" + folder);\n        Console.WriteLine(\"File Name: \" + shortName);\n        Console.WriteLine(\"Index File Name: index_\" + shortName);\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              7
+            ],
+            "titleEn": "Store Full Windows Path (Verbatim @ String)",
+            "titleAr": "تخزين المسار الكامل باستخدام @",
+            "explainEn": "The @ prefix treats backslashes '\\' literally so you don't have to double-escape every folder separator.",
+            "explainAr": "العلامة @ قبل النص تخلي علامة الـ \\ تتقري زي ما هي بدون ما تضطر تكتب \\\\ في كل مجلد."
+          },
+          {
+            "lines": [
+              8,
+              9,
+              10
+            ],
+            "titleEn": "Split Folder Path & Short File Name",
+            "titleAr": "فصل مسار المجلد عن اسم الملف",
+            "explainEn": "Finds the last '\\' with LastIndexOf() and slices folder vs shortName with Substring().",
+            "explainAr": "يبحث عن آخر علامة \\ بـ LastIndexOf ثم يفصل اسم المجلد عن اسم الملف باستخدام Substring."
+          },
+          {
+            "lines": [
+              12,
+              13,
+              14,
+              15
+            ],
+            "titleEn": "Build Companion Index File Name",
+            "titleAr": "عرض النتيجة وتكوين اسم ملف الفهرس",
+            "explainEn": "Prints the parsed pieces and derives an index file name (used later in Lab 8 Primary Index).",
+            "explainAr": "يعرض المجلد واسم الملف ويولّد اسم ملف فهرس مرافق له (الفكرة المستخدمة في Lab 8)."
+          }
+        ]
       }
     ],
     "demoIds": [
@@ -481,7 +652,54 @@
         "title": "Lab 3 Example: File Metadata Inspector + Copy/Move Logic",
         "descriptionHtml": "Simulates the exact Lab 3 KeyDown (<code>Keys.Enter</code>) check and Copy vs Move behavior:",
         "demoId": "fp_lab3_file_ops",
-        "code": "using System;\nusing System.Collections.Generic;\n\nclass Program\n{\n    static void Main()\n    {\n        // Simulated disk files for Lab 3\n        Dictionary<string, string> disk = new Dictionary<string, string>();\n        disk[\"D:\\\\data.txt\"] = \"Hello File Processing Lab 3!\";\n\n        string fileName = \"D:\\\\data.txt\";\n        if (disk.ContainsKey(fileName))\n        {\n            Console.WriteLine(\"File Exists\");\n            Console.WriteLine(\"Created: 2026-10-10 09:00:00\");\n            Console.WriteLine(\"Last Access: 2026-10-15 11:30:00\");\n            Console.WriteLine(\"Last Modified: 2026-10-15 11:25:00\");\n\n            // File.Copy keeps source & creates destination\n            disk[\"D:\\\\backup.txt\"] = disk[fileName];\n            Console.WriteLine(\"Copied -> backup.txt exists: \" + disk.ContainsKey(\"D:\\\\backup.txt\"));\n\n            // File.Move creates destination & removes source\n            disk[\"D:\\\\moved.txt\"] = disk[\"D:\\\\backup.txt\"];\n            disk.Remove(\"D:\\\\backup.txt\");\n            Console.WriteLine(\"Moved -> backup.txt exists: \" + disk.ContainsKey(\"D:\\\\backup.txt\") + \", moved.txt exists: \" + disk.ContainsKey(\"D:\\\\moved.txt\"));\n        }\n    }\n}"
+        "code": "using System;\nusing System.Collections.Generic;\n\nclass Program\n{\n    static void Main()\n    {\n        // Simulated disk files for Lab 3\n        Dictionary<string, string> disk = new Dictionary<string, string>();\n        disk[\"D:\\\\data.txt\"] = \"Hello File Processing Lab 3!\";\n\n        string fileName = \"D:\\\\data.txt\";\n        if (disk.ContainsKey(fileName))\n        {\n            Console.WriteLine(\"File Exists\");\n            Console.WriteLine(\"Created: 2026-10-10 09:00:00\");\n            Console.WriteLine(\"Last Access: 2026-10-15 11:30:00\");\n            Console.WriteLine(\"Last Modified: 2026-10-15 11:25:00\");\n\n            // File.Copy keeps source & creates destination\n            disk[\"D:\\\\backup.txt\"] = disk[fileName];\n            Console.WriteLine(\"Copied -> backup.txt exists: \" + disk.ContainsKey(\"D:\\\\backup.txt\"));\n\n            // File.Move creates destination & removes source\n            disk[\"D:\\\\moved.txt\"] = disk[\"D:\\\\backup.txt\"];\n            disk.Remove(\"D:\\\\backup.txt\");\n            Console.WriteLine(\"Moved -> backup.txt exists: \" + disk.ContainsKey(\"D:\\\\backup.txt\") + \", moved.txt exists: \" + disk.ContainsKey(\"D:\\\\moved.txt\"));\n        }\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              9,
+              10,
+              12
+            ],
+            "titleEn": "Create a Simulated Disk File",
+            "titleAr": "إنشاء ملف تجريبي في الذاكرة لمحاكاة القرص",
+            "explainEn": "Uses a Dictionary as a tiny virtual disk containing \"D:\\data.txt\" so you can run Lab 3 logic right in the browser.",
+            "explainAr": "يستخدم Dictionary كقرص افتراضي فيه ملف \"D:\\data.txt\" عشان تقدر تشغّل منطق Lab 3 فوراً في المتصفح."
+          },
+          {
+            "lines": [
+              13,
+              15,
+              16,
+              17,
+              18
+            ],
+            "titleEn": "Check Existence & Print 3 Timestamps",
+            "titleAr": "التحقق من وجود الملف وعرض الـ 3 تواريخ",
+            "explainEn": "Mirrors File.Exists(), GetCreationTime(), GetLastAccessTime(), and GetLastWriteTime().",
+            "explainAr": "يحاكي دوال File.Exists و GetCreationTime و GetLastAccessTime و GetLastWriteTime بالترتيب."
+          },
+          {
+            "lines": [
+              21,
+              22
+            ],
+            "titleEn": "File.Copy: Keeps Original + Makes Copy",
+            "titleAr": "File.Copy: ينسخ الملف مع بقاء الأصل",
+            "explainEn": "Copies content to backup.txt while leaving the original data.txt intact.",
+            "explainAr": "ينشئ نسخة جديدة في backup.txt بينما يظل الملف الأصلي data.txt موجوداً كما هو."
+          },
+          {
+            "lines": [
+              25,
+              26,
+              27
+            ],
+            "titleEn": "File.Move: Moves File & Removes Source",
+            "titleAr": "File.Move: ينقل الملف ويحذف المصدر القديم",
+            "explainEn": "Creates moved.txt and deletes backup.txt — notice backup.txt becomes false afterward!",
+            "explainAr": "ينقل المحتوى إلى moved.txt ويمسح backup.txt — عشان كده بعد النقل backup.txt بيكون false!"
+          }
+        ]
       }
     ],
     "demoIds": [
@@ -505,8 +723,59 @@
         "text": "Lab 3 Form 1: File Metadata on Keys.Enter"
       },
       {
+        "type": "p",
+        "html": "Instead of clicking a button, Lab 3 Form 1 reacts as soon as the user presses <code>Enter</code> inside <code>textBox1</code>. We check <code>File.Exists()</code> first, then append all 3 timestamps using <code>+=</code> and <code>\\r\\n</code>."
+      },
+      {
         "type": "code",
-        "code": "private void textBox1_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter)\n    {\n        string fileName = textBox1.Text;\n        if (File.Exists(fileName))\n        {\n            textBox2.Text = \"File Exists\\r\\n\";\n            textBox2.Text += \"Created: \" + File.GetCreationTime(fileName);\n            textBox2.Text += \"\\r\\nLast Access: \" + File.GetLastAccessTime(fileName);\n            textBox2.Text += \"\\r\\nLast Modified: \" + File.GetLastWriteTime(fileName);\n        }\n        else\n        {\n            MessageBox.Show(fileName + \" doesn't exist\", \"File Error\",\n                MessageBoxButtons.OK, MessageBoxIcon.Error);\n        }\n    }\n}"
+        "code": "private void textBox1_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter)\n    {\n        string fileName = textBox1.Text;\n        if (File.Exists(fileName))\n        {\n            textBox2.Text = \"File Exists\\r\\n\";\n            textBox2.Text += \"Created: \" + File.GetCreationTime(fileName);\n            textBox2.Text += \"\\r\\nLast Access: \" + File.GetLastAccessTime(fileName);\n            textBox2.Text += \"\\r\\nLast Modified: \" + File.GetLastWriteTime(fileName);\n        }\n        else\n        {\n            MessageBox.Show(fileName + \" doesn't exist\", \"File Error\",\n                MessageBoxButtons.OK, MessageBoxIcon.Error);\n        }\n    }\n}",
+        "title": "Lab 3 Form 1: Complete textBox1_KeyDown Handler",
+        "descriptionHtml": "When the user types a file path in <code>textBox1</code> and presses <code>Enter</code>, we check <code>File.Exists</code> and display its 3 timestamps in <code>textBox2</code>:",
+        "steps": [
+          {
+            "lines": [
+              1,
+              3,
+              5
+            ],
+            "titleEn": "Catch Enter Key & Read File Path",
+            "titleAr": "التقاط ضغط Enter وقراءة مسار الملف",
+            "explainEn": "Runs only when e.KeyCode == Keys.Enter, then reads the typed path from textBox1.Text.",
+            "explainAr": "يتأكد أولاً إن الزر المضغوط هو Enter، ثم يقرأ المسار المكتوب داخل textBox1.Text."
+          },
+          {
+            "lines": [
+              6,
+              8
+            ],
+            "titleEn": "Verify File Exists Before Reading Metadata",
+            "titleAr": "التأكد من وجود الملف بـ File.Exists",
+            "explainEn": "If File.Exists(fileName) is true, prints \"File Exists\" on the first line of textBox2.",
+            "explainAr": "يفحص هل الملف موجود فعلاً؛ لو موجود يبدأ بطباعة \"File Exists\" في أول سطر بـ textBox2."
+          },
+          {
+            "lines": [
+              9,
+              10,
+              11
+            ],
+            "titleEn": "Append Creation, Access & Modified Times",
+            "titleAr": "إضافة تواريخ الإنشاء وآخر فتح وآخر تعديل",
+            "explainEn": "Uses += with \\r\\n so each timestamp appears on its own clean line without overwriting previous lines.",
+            "explainAr": "يستخدم += مع \\r\\n عشان يضيف كل تاريخ في سطر جديد بدون ما يمسح السطور اللي قبله."
+          },
+          {
+            "lines": [
+              13,
+              15,
+              16
+            ],
+            "titleEn": "Show Error Popup if File Not Found",
+            "titleAr": "إظهار رسالة خطأ لو الملف غير موجود",
+            "explainEn": "If the file doesn't exist, shows a modal Error MessageBox with MessageBoxIcon.Error.",
+            "explainAr": "لو الملف غير موجود يظهر نافذة تنبيه (MessageBox) بأيقونة خطأ تخبر المستخدم إن المسار غير موجود."
+          }
+        ]
       },
       {
         "type": "h2",
@@ -514,7 +783,51 @@
       },
       {
         "type": "code",
-        "code": "private void btnCopy_Click(object sender, EventArgs e)\n{\n    File.Copy(txtFile1.Text, txtFile2.Text);\n    MessageBox.Show(\"Copied\", \"File Copied Successfully\",\n        MessageBoxButtons.OK, MessageBoxIcon.Information);\n}\n\nprivate void btnMove_Click(object sender, EventArgs e)\n{\n    File.Move(txtFile1.Text, txtFile2.Text);\n    MessageBox.Show(\"Moved\", \"File Moved Successfully\",\n        MessageBoxButtons.OK, MessageBoxIcon.Information);\n}"
+        "code": "private void btnCopy_Click(object sender, EventArgs e)\n{\n    File.Copy(txtFile1.Text, txtFile2.Text);\n    MessageBox.Show(\"Copied\", \"File Copied Successfully\",\n        MessageBoxButtons.OK, MessageBoxIcon.Information);\n}\n\nprivate void btnMove_Click(object sender, EventArgs e)\n{\n    File.Move(txtFile1.Text, txtFile2.Text);\n    MessageBox.Show(\"Moved\", \"File Moved Successfully\",\n        MessageBoxButtons.OK, MessageBoxIcon.Information);\n}",
+        "title": "Lab 3 Form 2: Copy & Move Button Handlers",
+        "descriptionHtml": "Notice how short both handlers are! <code>File.Copy(src, dest)</code> keeps the original file, while <code>File.Move(src, dest)</code> moves it and deletes the source:",
+        "steps": [
+          {
+            "lines": [
+              1,
+              3
+            ],
+            "titleEn": "Copy File (Source Stays Intact)",
+            "titleAr": "نسخ الملف مع بقاء الملف الأصلي",
+            "explainEn": "File.Copy(txtFile1.Text, txtFile2.Text) duplicates the file to the new path; original stays untouched.",
+            "explainAr": "ينسخ الملف من مسار txtFile1 إلى المسار الجديد txtFile2 مع إبقاء الملف الأصلي كما هو."
+          },
+          {
+            "lines": [
+              4,
+              5
+            ],
+            "titleEn": "Confirm Copy Success via MessageBox",
+            "titleAr": "إظهار رسالة نجاح النسخ",
+            "explainEn": "Shows a clean information dialog confirming the copy succeeded.",
+            "explainAr": "يعرض رسالة تأكيد للمستخدم إن عملية النسخ تمت بنجاح."
+          },
+          {
+            "lines": [
+              8,
+              10
+            ],
+            "titleEn": "Move File (Relocate / Rename)",
+            "titleAr": "نقل الملف (أو إعادة تسميته)",
+            "explainEn": "File.Move(txtFile1.Text, txtFile2.Text) transfers the file to the destination and removes the source.",
+            "explainAr": "ينقل الملف للمكان الجديد ويمسح النسخة القديمة من المصدر (ولو نفس المجلد يعتبر Rename)."
+          },
+          {
+            "lines": [
+              11,
+              12
+            ],
+            "titleEn": "Confirm Move Success via MessageBox",
+            "titleAr": "إظهار رسالة نجاح النقل",
+            "explainEn": "Alerts the user that the file has been moved.",
+            "explainAr": "يعرض رسالة تأكيد إن النقل تم بنجاح."
+          }
+        ]
       },
       {
         "type": "note",
@@ -645,7 +958,45 @@
         "title": "Example: Predicting FileMode Behavior Automatically",
         "descriptionHtml": "Run this C# test to see which <code>FileMode</code> options succeed vs throw an error!",
         "demoId": "fp_lab4_filemode_check",
-        "code": "using System;\n\nclass Program\n{\n    static string CheckMode(string mode, bool exists)\n    {\n        if (mode == \"CreateNew\" && exists) return \"ERROR (File already exists!)\";\n        if ((mode == \"Open\" || mode == \"Truncate\") && !exists) return \"ERROR (File not found!)\";\n        if (mode == \"Truncate\") return \"Keeps file, wipes content to 0 bytes\";\n        if (mode == \"Create\") return exists ? \"Overwrites with brand new empty file\" : \"Creates new file\";\n        if (mode == \"Append\") return exists ? \"Opens at END to append\" : \"Creates new file\";\n        if (mode == \"OpenOrCreate\") return exists ? \"Opens existing file\" : \"Creates new file\";\n        return \"Opens existing file\";\n    }\n\n    static void Main()\n    {\n        string[] modes = { \"Append\", \"Create\", \"CreateNew\", \"Open\", \"OpenOrCreate\", \"Truncate\" };\n        foreach (string m in modes)\n        {\n            Console.WriteLine(m + \" | Exists=true  -> \" + Program.CheckMode(m, true));\n            Console.WriteLine(m + \" | Exists=false -> \" + Program.CheckMode(m, false));\n        }\n    }\n}"
+        "code": "using System;\n\nclass Program\n{\n    static string CheckMode(string mode, bool exists)\n    {\n        if (mode == \"CreateNew\" && exists) return \"ERROR (File already exists!)\";\n        if ((mode == \"Open\" || mode == \"Truncate\") && !exists) return \"ERROR (File not found!)\";\n        if (mode == \"Truncate\") return \"Keeps file, wipes content to 0 bytes\";\n        if (mode == \"Create\") return exists ? \"Overwrites with brand new empty file\" : \"Creates new file\";\n        if (mode == \"Append\") return exists ? \"Opens at END to append\" : \"Creates new file\";\n        if (mode == \"OpenOrCreate\") return exists ? \"Opens existing file\" : \"Creates new file\";\n        return \"Opens existing file\";\n    }\n\n    static void Main()\n    {\n        string[] modes = { \"Append\", \"Create\", \"CreateNew\", \"Open\", \"OpenOrCreate\", \"Truncate\" };\n        foreach (string m in modes)\n        {\n            Console.WriteLine(m + \" | Exists=true  -> \" + Program.CheckMode(m, true));\n            Console.WriteLine(m + \" | Exists=false -> \" + Program.CheckMode(m, false));\n        }\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              5,
+              7,
+              8
+            ],
+            "titleEn": "Identify the 2 Exception Cases (Exam Trap!)",
+            "titleAr": "حالتا الخطأ (أهم سؤال في الامتحان!)",
+            "explainEn": "CreateNew throws an error if the file ALREADY exists; Open and Truncate throw an error if the file does NOT exist!",
+            "explainAr": "CreateNew يعطي خطأ لو الملف موجود بالفعل، و Open و Truncate يعطيان خطأ لو الملف غير موجود!"
+          },
+          {
+            "lines": [
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "titleEn": "Compare Create vs Truncate vs Append vs OpenOrCreate",
+            "titleAr": "الفرق بين Create و Truncate و Append و OpenOrCreate",
+            "explainEn": "Truncate wipes an existing file to 0 bytes; Create overwrites or creates; Append adds at the end; OpenOrCreate opens or creates safely.",
+            "explainAr": "Truncate يصفّر ملف موجود، Create يستبدل أو ينشئ، Append يكتب في النهاية، و OpenOrCreate يفتح الموجود أو ينشئ جديداً."
+          },
+          {
+            "lines": [
+              18,
+              19,
+              21,
+              22
+            ],
+            "titleEn": "Test All 6 Modes for Exists=true & Exists=false",
+            "titleAr": "اختبار الأوضاع الستة في حالتي وجود الملف وعدمه",
+            "explainEn": "Loops through all 6 FileMode names and prints exact behavior for both cases.",
+            "explainAr": "يمر على الأوضاع الستة ويطبع سلوك كل واحد في حالة وجود الملف وفي حالة عدم وجوده."
+          }
+        ]
       }
     ],
     "demoIds": [
@@ -669,16 +1020,146 @@
         "text": "Reading an Entire File with StreamReader.ReadToEnd()"
       },
       {
+        "type": "p",
+        "html": "Reading a text file in C# works in <strong>4 clean steps</strong>: check that the file exists with <code>File.Exists()</code>, open a <code>FileStream</code>, wrap it with <code>StreamReader</code> to call <code>ReadToEnd()</code>, and finally close both streams in reverse order."
+      },
+      {
         "type": "code",
-        "code": "private void textBox1_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter)\n    {\n        string fileName = textBox1.Text;\n        if (File.Exists(fileName))\n        {\n            FileStream myfile = new FileStream(fileName, FileMode.Open, FileAccess.Read);\n            StreamReader sr = new StreamReader(myfile);\n            textBox2.Text = sr.ReadToEnd();\n            sr.Close();\n            myfile.Close();\n        }\n        else\n        {\n            MessageBox.Show(\"File doesn't exist\");\n        }\n    }\n}"
+        "title": "Quick Syntax: The 3 Core Lines to Read Any File",
+        "descriptionHtml": "Before looking at the full WinForms handler, memorize these <strong>3 essential lines</strong> — everything else is just UI checks:",
+        "code": "FileStream myfile = new FileStream(fileName, FileMode.Open, FileAccess.Read);\nStreamReader sr = new StreamReader(myfile);\nstring content = sr.ReadToEnd();"
+      },
+      {
+        "type": "code",
+        "code": "private void textBox1_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter)\n    {\n        string fileName = textBox1.Text;\n        if (File.Exists(fileName))\n        {\n            FileStream myfile = new FileStream(fileName, FileMode.Open, FileAccess.Read);\n            StreamReader sr = new StreamReader(myfile);\n            textBox2.Text = sr.ReadToEnd();\n            sr.Close();\n            myfile.Close();\n        }\n        else\n        {\n            MessageBox.Show(\"File doesn't exist\");\n        }\n    }\n}",
+        "title": "Lab 4 Full Handler: Reading a File on Enter (textBox1_KeyDown)",
+        "descriptionHtml": "Now see how the 3 core lines fit inside the WinForms <code>KeyDown</code> handler with safety checks:",
+        "steps": [
+          {
+            "lines": [
+              1,
+              3,
+              5
+            ],
+            "titleEn": "Detect Enter Key & Read File Path",
+            "titleAr": "التقاط ضغط Enter وقراءة مسار الملف",
+            "explainEn": "Checks if (e.KeyCode == Keys.Enter) so the code runs only when Enter is pressed, then grabs fileName from textBox1.",
+            "explainAr": "نتأكد إن المستخدم ضغط مفتاح Enter، ثم نسحب مسار الملف من مربع النص textBox1.Text."
+          },
+          {
+            "lines": [
+              6
+            ],
+            "titleEn": "Safety Check: Does the File Exist?",
+            "titleAr": "فحص الأمان: هل الملف موجود فعلاً؟",
+            "explainEn": "Always call File.Exists(fileName) before FileMode.Open so your program never crashes with FileNotFoundException.",
+            "explainAr": "لازم تتأكد بـ File.Exists قبل ما تستخدم FileMode.Open عشان البرنامج ميضربش FileNotFoundException لو المسار غلط."
+          },
+          {
+            "lines": [
+              8,
+              9
+            ],
+            "titleEn": "Open FileStream & Wrap in StreamReader",
+            "titleAr": "فتح FileStream وتغليفه بـ StreamReader",
+            "explainEn": "Line 8 opens the raw byte stream (FileMode.Open + FileAccess.Read); Line 9 wraps it in StreamReader to read readable text.",
+            "explainAr": "السطر 8 يفتح قناة البايتات مع الملف (للقراءة فقط)، والسطر 9 يغلّفها بـ StreamReader عشان نقدر نقرأ نصوص عادية."
+          },
+          {
+            "lines": [
+              10
+            ],
+            "titleEn": "Read Entire File Content into textBox2",
+            "titleAr": "قراءة محتوى الملف بالكامل دفعة واحدة",
+            "explainEn": "sr.ReadToEnd() reads every character from current position to End-of-File and puts it straight into textBox2.Text.",
+            "explainAr": "دالة sr.ReadToEnd() تسحب كل نص الملف دفعة واحدة وتعرضه داخل textBox2.Text."
+          },
+          {
+            "lines": [
+              11,
+              12
+            ],
+            "titleEn": "Close StreamReader FIRST, Then FileStream",
+            "titleAr": "إغلاق StreamReader أولاً ثم FileStream",
+            "explainEn": "Follow the closing rule: always close the outer wrapper (sr.Close()) BEFORE closing the inner FileStream (myfile.Close()).",
+            "explainAr": "قاعدة ذهبية: دايماً اقفل الغلاف الخارجي (sr.Close) الأول، وبعدين اقفل القناة الداخلية (myfile.Close)."
+          },
+          {
+            "lines": [
+              14,
+              16
+            ],
+            "titleEn": "Fallback Message if File Doesn't Exist",
+            "titleAr": "رسالة تنبيه لو الملف غير موجود",
+            "explainEn": "If File.Exists returned false, gracefully informs the user via MessageBox.Show().",
+            "explainAr": "لو الملف مش موجود ندخل في else ونعرض رسالة واضحة للمستخدم بـ MessageBox.Show()."
+          }
+        ]
       },
       {
         "type": "h2",
         "text": "Writing to a File with StreamWriter.WriteLine()"
       },
       {
+        "type": "p",
+        "html": "To write text from a Form to a file, follow the exact mirror pattern: open a <code>FileStream</code> with <code>FileMode.Create</code> &amp; <code>FileAccess.Write</code>, wrap it in a <code>StreamWriter</code>, write with <code>sw.WriteLine()</code>, and close <code>sw</code> before <code>myFile</code>."
+      },
+      {
         "type": "code",
-        "code": "private void button1_Click(object sender, EventArgs e)\n{\n    string fileName = textBox1.Text;\n    FileStream myFile = new FileStream(fileName, FileMode.Create, FileAccess.Write);\n    StreamWriter sw = new StreamWriter(myFile);\n    sw.WriteLine(textBox2.Text);\n    sw.Close();\n    myFile.Close();\n    textBox1.Text = null;\n    MessageBox.Show(\"Saved\", \"File Saved Successfully\",\n        MessageBoxButtons.OK, MessageBoxIcon.Information);\n}"
+        "code": "private void button1_Click(object sender, EventArgs e)\n{\n    string fileName = textBox1.Text;\n    FileStream myFile = new FileStream(fileName, FileMode.Create, FileAccess.Write);\n    StreamWriter sw = new StreamWriter(myFile);\n    sw.WriteLine(textBox2.Text);\n    sw.Close();\n    myFile.Close();\n    textBox1.Text = null;\n    MessageBox.Show(\"Saved\", \"File Saved Successfully\",\n        MessageBoxButtons.OK, MessageBoxIcon.Information);\n}",
+        "title": "Lab 4 Full Handler: Writing Text to a File (button1_Click)",
+        "descriptionHtml": "Uses <code>FileMode.Create</code> + <code>FileAccess.Write</code> with <code>StreamWriter</code>, then closes both streams in order:",
+        "steps": [
+          {
+            "lines": [
+              3
+            ],
+            "titleEn": "Read Target File Path",
+            "titleAr": "قراءة مسار الملف المراد الحفظ فيه",
+            "explainEn": "Takes the output file path typed by the user in textBox1.Text.",
+            "explainAr": "يقرأ مسار واسم الملف الذي كتبناه في textBox1.Text."
+          },
+          {
+            "lines": [
+              4,
+              5
+            ],
+            "titleEn": "Create FileStream & Wrap in StreamWriter",
+            "titleAr": "إنشاء FileStream وتغليفه بـ StreamWriter",
+            "explainEn": "FileMode.Create creates a new file (or overwrites existing); StreamWriter lets us write text lines cleanly.",
+            "explainAr": "FileMode.Create ينشئ ملفاً جديداً (أو يستبدل القديم)، و StreamWriter يتيح لنا كتابة النصوص والسطور بسهولة."
+          },
+          {
+            "lines": [
+              6
+            ],
+            "titleEn": "Write the TextBox Content",
+            "titleAr": "كتابة محتوى textBox2 داخل الملف",
+            "explainEn": "sw.WriteLine(textBox2.Text) writes the text followed by a newline into the writer's buffer.",
+            "explainAr": "يكتب النص الموجود داخل textBox2 في الملف ويضيف سطراً جديداً في النهاية."
+          },
+          {
+            "lines": [
+              7,
+              8
+            ],
+            "titleEn": "Close StreamWriter First, Then FileStream",
+            "titleAr": "إغلاق StreamWriter أولاً ثم FileStream",
+            "explainEn": "Closing sw first flushes any buffered text to disk before closing the underlying FileStream!",
+            "explainAr": "إغلاق sw أولاً يفرّغ البيانات المحجوزة في الـ Buffer ويكتبها على القرص قبل إغلاق myFile!"
+          },
+          {
+            "lines": [
+              9,
+              10,
+              11
+            ],
+            "titleEn": "Clear Input Box & Confirm Save",
+            "titleAr": "تفريغ مربع المسار وتأكيد الحفظ",
+            "explainEn": "Clears textBox1 and displays a \"File Saved Successfully\" MessageBox.",
+            "explainAr": "يفرّغ textBox1 ويعرض رسالة تأكيد للمستخدم أن الملف تم حفظه بنجاح."
+          }
+        ]
       },
       {
         "type": "note",
@@ -720,14 +1201,81 @@
       },
       {
         "type": "code",
-        "code": "private void Acc_Id_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter) fName.Focus();\n}\nprivate void fName_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter) sName.Focus();\n}\nprivate void sName_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter) balance.Focus();\n}"
+        "code": "private void Acc_Id_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter) fName.Focus();\n}\nprivate void fName_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter) sName.Focus();\n}\nprivate void sName_KeyDown(object sender, KeyEventArgs e)\n{\n    if (e.KeyCode == Keys.Enter) balance.Focus();\n}",
+        "title": "Lab 5 UX: Moving Focus Between TextBoxes on Enter",
+        "descriptionHtml": "Instead of clicking each box with the mouse, each TextBox's <code>KeyDown</code> event calls <code>.Focus()</code> on the next field when <code>Keys.Enter</code> is pressed:",
+        "steps": [
+          {
+            "lines": [
+              1,
+              3
+            ],
+            "titleEn": "From Account ID → First Name",
+            "titleAr": "من رقم الحساب ← الاسم الأول",
+            "explainEn": "Pressing Enter inside Acc_Id immediately moves the cursor to fName.Focus().",
+            "explainAr": "عند ضغط Enter في خانة Acc_Id ينتقل مؤشر الكتابة فوراً لخانة الاسم الأول fName."
+          },
+          {
+            "lines": [
+              5,
+              7
+            ],
+            "titleEn": "From First Name → Second Name",
+            "titleAr": "من الاسم الأول ← الاسم الثاني",
+            "explainEn": "Pressing Enter inside fName moves the cursor to sName.Focus().",
+            "explainAr": "عند ضغط Enter في fName ينتقل المؤشر إلى خانة الاسم الثاني sName."
+          },
+          {
+            "lines": [
+              9,
+              11
+            ],
+            "titleEn": "From Second Name → Balance",
+            "titleAr": "من الاسم الثاني ← الرصيد",
+            "explainEn": "Pressing Enter inside sName moves the cursor to the final balance field.",
+            "explainAr": "عند ضغط Enter في sName ينتقل المؤشر إلى خانة الرصيد balance."
+          }
+        ]
       },
       {
         "type": "example",
         "title": "Example: Formatting & Splitting Delimited Records",
         "descriptionHtml": "See how <code>WriteLine</code> builds a CSV record and <code>Split(',')</code> extracts <code>field[0..3]</code>:",
         "demoId": "fp_lab5_split",
-        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string record = \"101,Sara,Hassan,7500\";\n        string[] field = record.Split(',');\n\n        Console.WriteLine(\"Acc_Id:  \" + field[0]);\n        Console.WriteLine(\"First:   \" + field[1]);\n        Console.WriteLine(\"Second:  \" + field[2]);\n        Console.WriteLine(\"Balance: \" + field[3]);\n        Console.WriteLine(\"Fields (Words) in record: \" + field.Length);\n    }\n}"
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string record = \"101,Sara,Hassan,7500\";\n        string[] field = record.Split(',');\n\n        Console.WriteLine(\"Acc_Id:  \" + field[0]);\n        Console.WriteLine(\"First:   \" + field[1]);\n        Console.WriteLine(\"Second:  \" + field[2]);\n        Console.WriteLine(\"Balance: \" + field[3]);\n        Console.WriteLine(\"Fields (Words) in record: \" + field.Length);\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              7
+            ],
+            "titleEn": "One Comma-Delimited Record",
+            "titleAr": "سجل نصي واحد مفصول بفاصلة",
+            "explainEn": "Represents one line read from a sequential file where ',' separates the 4 fields.",
+            "explainAr": "يمثّل سطراً واحداً مقروءاً من الملف المتتابع، والفاصلة ',' تفصل بين الحقول الأربعة."
+          },
+          {
+            "lines": [
+              8
+            ],
+            "titleEn": "Split Record into String Array",
+            "titleAr": "تقطيع السجل إلى مصفوفة حقول بـ Split(',')",
+            "explainEn": "record.Split(',') breaks the line into field[0], field[1], field[2], and field[3].",
+            "explainAr": "دالة Split(',') تقسم السطر إلى مصفوفة حقول: field[0] للرقم، field[1] للاسم الأول، وهكذا."
+          },
+          {
+            "lines": [
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "titleEn": "Read Each Field & Count Total Fields",
+            "titleAr": "عرض كل حقل وحساب عدد الحقول (الكلمات)",
+            "explainEn": "Prints each field by index and uses field.Length to count words in the record.",
+            "explainAr": "يعرض كل حقل بالترتيب ويستخدم field.Length لحساب عدد الكلمات/الحقول في السجل."
+          }
+        ]
       }
     ],
     "demoIds": [
@@ -751,15 +1299,118 @@
         "text": "Lab 5: Save (Append) + Read + Read Next"
       },
       {
+        "type": "p",
+        "html": "In Lab 5, the Employee Register splits work across <strong>3 clean actions</strong>: <strong>Save</strong> appends a new CSV record, <strong>Read</strong> opens the <code>StreamReader</code>, and <strong>Read Next</strong> fetches one line per click while updating character/word/line counters."
+      },
+      {
         "type": "code",
-        "code": "// Save Button (FileMode.Append keeps old records!)\nprivate void button1_Click(object sender, EventArgs e)\n{\n    myFile = new FileStream(fileName, FileMode.Append, FileAccess.Write);\n    sw = new StreamWriter(myFile);\n    sw.WriteLine(Acc_Id.Text + \",\" + fName.Text + \",\" + sName.Text + \",\" + balance.Text);\n    sw.Close();\n    myFile.Close();\n    Acc_Id.Text = fName.Text = sName.Text = balance.Text = null;\n}\n\n// Read Button\nprivate void button2_Click(object sender, EventArgs e)\n{\n    myFile = new FileStream(fileName, FileMode.Open, FileAccess.Read);\n    sr = new StreamReader(myFile);\n    button3.Enabled = true;\n}"
+        "code": "// Save Button (FileMode.Append keeps old records!)\nprivate void button1_Click(object sender, EventArgs e)\n{\n    myFile = new FileStream(fileName, FileMode.Append, FileAccess.Write);\n    sw = new StreamWriter(myFile);\n    sw.WriteLine(Acc_Id.Text + \",\" + fName.Text + \",\" + sName.Text + \",\" + balance.Text);\n    sw.Close();\n    myFile.Close();\n    Acc_Id.Text = fName.Text = sName.Text = balance.Text = null;\n}\n\n// Read Button\nprivate void button2_Click(object sender, EventArgs e)\n{\n    myFile = new FileStream(fileName, FileMode.Open, FileAccess.Read);\n    sr = new StreamReader(myFile);\n    button3.Enabled = true;\n}",
+        "title": "Lab 5 Form Handlers: Save (Append) & Read Buttons",
+        "descriptionHtml": "Notice why Save uses <code>FileMode.Append</code> (not <code>Create</code>) — so adding a new employee keeps all previous records! And Read enables the <code>Read Next</code> button:",
+        "steps": [
+          {
+            "lines": [
+              2,
+              4,
+              5
+            ],
+            "titleEn": "Save Step 1: Open in Append Mode",
+            "titleAr": "الحفظ (1): فتح الملف بوضع FileMode.Append",
+            "explainEn": "FileMode.Append positions the writer at the END of the file so old records are never erased.",
+            "explainAr": "وضع FileMode.Append يفتح الملف عند نهايته لإضافة السجل الجديد بدون مسح السجلات السابقة."
+          },
+          {
+            "lines": [
+              6
+            ],
+            "titleEn": "Save Step 2: Write Comma-Separated Record",
+            "titleAr": "الحفظ (2): كتابة السجل مفصولاً بفاصلة",
+            "explainEn": "Combines the 4 TextBoxes with ',' and writes one full record line via sw.WriteLine().",
+            "explainAr": "يدمج الخانات الأربعة بفاصلة ',' ويكتبها كسطر واحد كامل في الملف."
+          },
+          {
+            "lines": [
+              7,
+              8,
+              9
+            ],
+            "titleEn": "Save Step 3: Close Streams & Clear Boxes",
+            "titleAr": "الحفظ (3): إغلاق الملف وتفريغ الخانات",
+            "explainEn": "Closes sw then myFile, and resets all 4 TextBoxes to null ready for the next employee.",
+            "explainAr": "يقفل sw ثم myFile ويفرّغ الخانات الأربعة استعداداً لإدخال الموظف التالي."
+          },
+          {
+            "lines": [
+              13,
+              15,
+              16,
+              17
+            ],
+            "titleEn": "Read Button: Open StreamReader & Enable Read Next",
+            "titleAr": "زر Read: فتح StreamReader وتفعيل زر Read Next",
+            "explainEn": "Opens the file for reading and unlocks button3 (Read Next) so each click reads one record.",
+            "explainAr": "يفتح الملف للقراءة فقط ويجهّز sr، ثم يفعّل button3 (Read Next) لقراءة سجل تلو الآخر."
+          }
+        ]
       },
       {
         "type": "example",
         "title": "Lab 5 Live Simulation: Read Next + Character, Word & Line Counters",
         "descriptionHtml": "Runs the exact Lab 5 loop counting <code>Charcount += record.Length</code>, <code>wordCount += field.Length</code>, and <code>lineCount++</code>:",
         "demoId": "fp_lab5_counters",
-        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] fileLines = {\n            \"101,Ahmed,Ali,5000\",\n            \"102,Mona,Tarek,8200\",\n            \"103,Omar,Saeed,3400\"\n        };\n\n        int charCount = 0;\n        int wordCount = 0;\n        int lineCount = 0;\n\n        foreach (string record in fileLines)\n        {\n            charCount += record.Length;\n            string[] field = record.Split(',');\n            wordCount += field.Length;\n            lineCount++;\n            Console.WriteLine(\"Record #\" + lineCount + \": ID=\" + field[0] + \", Name=\" + field[1] + \" \" + field[2] + \", Balance=\" + field[3]);\n        }\n\n        Console.WriteLine(\"--- End of File (No more record) ---\");\n        Console.WriteLine(\"Character Count: \" + charCount);\n        Console.WriteLine(\"Word Count: \" + wordCount);\n        Console.WriteLine(\"Line Count: \" + lineCount);\n    }\n}"
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] fileLines = {\n            \"101,Ahmed,Ali,5000\",\n            \"102,Mona,Tarek,8200\",\n            \"103,Omar,Saeed,3400\"\n        };\n\n        int charCount = 0;\n        int wordCount = 0;\n        int lineCount = 0;\n\n        foreach (string record in fileLines)\n        {\n            charCount += record.Length;\n            string[] field = record.Split(',');\n            wordCount += field.Length;\n            lineCount++;\n            Console.WriteLine(\"Record #\" + lineCount + \": ID=\" + field[0] + \", Name=\" + field[1] + \" \" + field[2] + \", Balance=\" + field[3]);\n        }\n\n        Console.WriteLine(\"--- End of File (No more record) ---\");\n        Console.WriteLine(\"Character Count: \" + charCount);\n        Console.WriteLine(\"Word Count: \" + wordCount);\n        Console.WriteLine(\"Line Count: \" + lineCount);\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "titleEn": "Sample Sequential Employee Records",
+            "titleAr": "سجلات موظفين تجريبية داخل الملف",
+            "explainEn": "Simulates 3 comma-separated records saved earlier with FileMode.Append.",
+            "explainAr": "تحاكي 3 سجلات موظفين محفوظة مسبقاً في الملف المتتابع ومفصولة بفاصلة."
+          },
+          {
+            "lines": [
+              13,
+              14,
+              15
+            ],
+            "titleEn": "Initialize 3 Counters to Zero",
+            "titleAr": "تهيئة العدادات الثلاثة بصفر",
+            "explainEn": "Tracks total characters (charCount), total fields/words (wordCount), and total lines (lineCount).",
+            "explainAr": "يجهّز 3 عدادات لحساب إجمالي الحروف والكلمات (الحقول) والسطور في الملف."
+          },
+          {
+            "lines": [
+              17,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "titleEn": "Loop Each Record: Split & Accumulate Counts",
+            "titleAr": "المرور على كل سجل: تقطيعه وتحديث العدادات",
+            "explainEn": "Adds record.Length to charCount, splits on ',' to add field.Length to wordCount, increments lineCount, and displays the fields.",
+            "explainAr": "يضيف طول السطر لعداد الحروف، ويقسّم السطر بالفاصلة لزيادة عداد الكلمات، ويزيد عداد السطور ويعرض البيانات."
+          },
+          {
+            "lines": [
+              26,
+              27,
+              28,
+              29
+            ],
+            "titleEn": "Print Final Summary at EOF",
+            "titleAr": "طباعة الملخص النهائي عند نهاية الملف (EOF)",
+            "explainEn": "Once all records finish (ReadLine() == null in WinForms), prints total characters, words, and lines.",
+            "explainAr": "عند انتهاء السجلات (وصول ReadLine إلى null) يعرض الإجمالي النهائي للحروف والكلمات والسطور."
+          }
+        ]
       }
     ],
     "demoIds": [
@@ -836,7 +1487,66 @@
         "title": "Lab 6 Example: Sequential Search by Account ID (search_Click)",
         "descriptionHtml": "Reads line by line, splits by <code>','</code>, compares <code>int.Parse(field[0]) == accnom</code>, and returns immediately when found:",
         "demoId": "fp_lab6_search",
-        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] bankFile = {\n            \"101,Ahmed,Ali,5000\",\n            \"105,Salma,Tarek,9200\",\n            \"108,Youssef,Adel,4100\"\n        };\n\n        int accnom = 105;\n        bool found = false;\n\n        foreach (string line in bankFile)\n        {\n            string[] field = line.Split(',');\n            if (int.Parse(field[0]) == accnom)\n            {\n                Console.WriteLine(\"Found Account #\" + accnom);\n                Console.WriteLine(\"First Name:  \" + field[1]);\n                Console.WriteLine(\"Second Name: \" + field[2]);\n                Console.WriteLine(\"Balance:     \" + field[3]);\n                found = true;\n                break;\n            }\n        }\n        if (!found) Console.WriteLine(\"Not found\");\n    }\n}"
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] bankFile = {\n            \"101,Ahmed,Ali,5000\",\n            \"105,Salma,Tarek,9200\",\n            \"108,Youssef,Adel,4100\"\n        };\n\n        int accnom = 105;\n        bool found = false;\n\n        foreach (string line in bankFile)\n        {\n            string[] field = line.Split(',');\n            if (int.Parse(field[0]) == accnom)\n            {\n                Console.WriteLine(\"Found Account #\" + accnom);\n                Console.WriteLine(\"First Name:  \" + field[1]);\n                Console.WriteLine(\"Second Name: \" + field[2]);\n                Console.WriteLine(\"Balance:     \" + field[3]);\n                found = true;\n                break;\n            }\n        }\n        if (!found) Console.WriteLine(\"Not found\");\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "titleEn": "Simulated Bank Accounts File",
+            "titleAr": "سجلات حسابات البنك في الملف",
+            "explainEn": "Holds 3 bank records in format AccountID,FirstName,SecondName,Balance.",
+            "explainAr": "يمثّل 3 سجلات بنكية بصيغة: رقم الحساب، الاسم الأول، الاسم الثاني، الرصيد."
+          },
+          {
+            "lines": [
+              13,
+              14
+            ],
+            "titleEn": "Set Target Account ID & Found Flag",
+            "titleAr": "تحديد رقم الحساب المطلوب ومتغير found",
+            "explainEn": "Searches for account 105; boolean found tracks whether a match was discovered.",
+            "explainAr": "نبحث عن الحساب رقم 105، والمتغير found يحدد في النهاية هل وجدناه أم لا."
+          },
+          {
+            "lines": [
+              16,
+              18,
+              19
+            ],
+            "titleEn": "Scan Line by Line & Compare field[0]",
+            "titleAr": "قراءة سطر بسطر ومقارنة رقم الحساب field[0]",
+            "explainEn": "Splits each record on ',' and compares int.Parse(field[0]) against accnom.",
+            "explainAr": "يقسّم كل سطر بـ Split(',') ويقارن أول حقل field[0] مع الرقم المطلوب accnom."
+          },
+          {
+            "lines": [
+              21,
+              22,
+              23,
+              24,
+              25,
+              26
+            ],
+            "titleEn": "Display Account Fields & Stop Early (break)",
+            "titleAr": "عرض بيانات الحساب والتوقف فوراً بـ break",
+            "explainEn": "Populates the fields, sets found = true, and breaks out of the loop to avoid scanning the rest of the file.",
+            "explainAr": "يعرض بيانات الحساب ويضع found = true ثم يخرج بـ break عشان ميكملش بحث على الفاضي."
+          },
+          {
+            "lines": [
+              29
+            ],
+            "titleEn": "Handle Not Found Case",
+            "titleAr": "حالة عدم وجود الحساب",
+            "explainEn": "If the loop finishes with found == false, displays \"Not found\" (MessageBox in WinForms).",
+            "explainAr": "لو الحلقة خلصت و found ما زال false نبلغ المستخدم إن الحساب غير موجود."
+          }
+        ]
       },
       {
         "type": "note",
@@ -880,7 +1590,64 @@
         "title": "Lab 7 Exact Algorithm: Byte-Offset Tracking & '*' Overwrite",
         "descriptionHtml": "Watch how <code>count</code> computes the exact starting byte of each record (including <code>+ 2</code> for <code>\\r\\n</code>) and marks ID <code>105</code> with <code>'*'</code>:",
         "demoId": "fp_lab7_delete",
-        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] lines = {\n            \"101,Ahmed,Ali,5000\",\n            \"105,Salma,Tarek,9200\",\n            \"108,Youssef,Adel,4100\"\n        };\n\n        string targetId = \"105\";\n        int count = 0;\n\n        for (int i = 0; i < lines.Length; i++)\n        {\n            string line = lines[i];\n            string[] field = line.Split(',');\n            Console.WriteLine(\"Line \" + i + \" starts at byte offset: \" + count + \" -> \" + line);\n\n            if (field[0] == targetId)\n            {\n                // Equivalent to: myFile.Seek(count, SeekOrigin.Begin); sw.Write(\"*\");\n                lines[i] = \"*\" + line.Substring(1);\n                Console.WriteLine(\"  => Seek(\" + count + \", Begin) & Write('*') -> \" + lines[i]);\n            }\n            count += line.Length + 2; // +2 bytes for Windows \\r\\n\n        }\n    }\n}"
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] lines = {\n            \"101,Ahmed,Ali,5000\",\n            \"105,Salma,Tarek,9200\",\n            \"108,Youssef,Adel,4100\"\n        };\n\n        string targetId = \"105\";\n        int count = 0;\n\n        for (int i = 0; i < lines.Length; i++)\n        {\n            string line = lines[i];\n            string[] field = line.Split(',');\n            Console.WriteLine(\"Line \" + i + \" starts at byte offset: \" + count + \" -> \" + line);\n\n            if (field[0] == targetId)\n            {\n                // Equivalent to: myFile.Seek(count, SeekOrigin.Begin); sw.Write(\"*\");\n                lines[i] = \"*\" + line.Substring(1);\n                Console.WriteLine(\"  => Seek(\" + count + \", Begin) & Write('*') -> \" + lines[i]);\n            }\n            count += line.Length + 2; // +2 bytes for Windows \\r\\n\n        }\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "titleEn": "Bank Records Before Deletion",
+            "titleAr": "سجلات الملف قبل الحذف المنطقي",
+            "explainEn": "Three sequential records; notice each line has a known character length.",
+            "explainAr": "ثلاثة سجلات متتابعة داخل الملف؛ لاحظ إن كل سطر له طول محدد بالبايت."
+          },
+          {
+            "lines": [
+              13,
+              14
+            ],
+            "titleEn": "Target ID & Byte-Offset Counter (count = 0)",
+            "titleAr": "تحديد الحساب المطلوب حذفه وبداية العداد count = 0",
+            "explainEn": "count always tracks the exact starting byte position of the current line from byte 0.",
+            "explainAr": "المتغير count يحفظ دايماً موضع البايت الذي يبدأ عنده السطر الحالي من بداية الملف (يبدأ من 0)."
+          },
+          {
+            "lines": [
+              16,
+              18,
+              19,
+              20
+            ],
+            "titleEn": "Read Current Line & Inspect Its Offset",
+            "titleAr": "قراءة السطر الحالي ومتابعة موضعه بالبايت",
+            "explainEn": "Splits the line to check field[0] and logs the exact byte offset where this record starts.",
+            "explainAr": "يقرأ السطر ويقسّمه ليفحص رقم الحساب field[0] ويطبع موضع البايت اللي بدأ عنده السطر."
+          },
+          {
+            "lines": [
+              22,
+              25,
+              26
+            ],
+            "titleEn": "Seek(count) & Overwrite First Character with '*'",
+            "titleAr": "الرجوع لموضع السطر بـ Seek وكتابة '*' فوق أول حرف",
+            "explainEn": "When field[0] matches targetId, jumps back to count and overwrites ONLY byte 0 with '*' (Logical Delete!).",
+            "explainAr": "أول ما نلاقي الحساب المطلوب، نرجع بالـ Seek لموضعه count ونكتب '*' مكان أول حرف فقط (حذف منطقي!)."
+          },
+          {
+            "lines": [
+              28
+            ],
+            "titleEn": "Advance Byte Counter by line.Length + 2",
+            "titleAr": "تحديث العداد بمقدار طول السطر + 2 (لـ \\r\\n)",
+            "explainEn": "Crucial exam formula! Every Windows text line ends with 2 invisible bytes (\\r\\n), so add line.Length + 2!",
+            "explainAr": "أهم سطر في امتحان Lab 7! لازم تزوّد line.Length + 2 عشان تحسب بايتَي السطر الجديد \\r\\n في ويندوز."
+          }
+        ]
       }
     ],
     "demoIds": [
@@ -909,14 +1676,100 @@
       },
       {
         "type": "code",
-        "code": "private void sq_btn_Click(object sender, EventArgs e)\n{\n    string line;\n    myFile.Seek(0, SeekOrigin.Begin);\n    FileStream SQfile = new FileStream(\"Squeeze.txt\", FileMode.Create, FileAccess.Write);\n    StreamWriter SQwriter = new StreamWriter(SQfile);\n\n    while ((line = sr.ReadLine()) != null)\n    {\n        if (line[0] != '*')\n        {\n            SQwriter.WriteLine(line);\n            SQwriter.Flush();\n        }\n    }\n    SQwriter.Close();\n    SQfile.Close();\n}"
+        "code": "private void sq_btn_Click(object sender, EventArgs e)\n{\n    string line;\n    myFile.Seek(0, SeekOrigin.Begin);\n    FileStream SQfile = new FileStream(\"Squeeze.txt\", FileMode.Create, FileAccess.Write);\n    StreamWriter SQwriter = new StreamWriter(SQfile);\n\n    while ((line = sr.ReadLine()) != null)\n    {\n        if (line[0] != '*')\n        {\n            SQwriter.WriteLine(line);\n            SQwriter.Flush();\n        }\n    }\n    SQwriter.Close();\n    SQfile.Close();\n}",
+        "title": "Lab 7 WinForms Handler: Squeeze Button (sq_btn_Click)",
+        "descriptionHtml": "Squeeze rewinds to byte 0, creates a clean <code>Squeeze.txt</code>, and copies ONLY active records whose first character is NOT <code>'*'</code>:",
+        "steps": [
+          {
+            "lines": [
+              4
+            ],
+            "titleEn": "Rewind Original File to Byte 0",
+            "titleAr": "إرجاع مؤشر الملف الأصلي إلى البداية (بايت 0)",
+            "explainEn": "myFile.Seek(0, SeekOrigin.Begin) resets the pointer so we scan every record from the top.",
+            "explainAr": "يعيد المؤشر إلى أول بايت في الملف الأصلي عشان نراجع كل السجلات من البداية."
+          },
+          {
+            "lines": [
+              5,
+              6
+            ],
+            "titleEn": "Create Clean Output File (Squeeze.txt)",
+            "titleAr": "إنشاء ملف الإخراج النظيف (Squeeze.txt)",
+            "explainEn": "Opens Squeeze.txt with FileMode.Create + StreamWriter to receive only active (non-deleted) records.",
+            "explainAr": "ينشئ ملفاً جديداً Squeeze.txt ويغلّفه بـ StreamWriter لكتابة السجلات النشطة فقط."
+          },
+          {
+            "lines": [
+              8,
+              10,
+              12,
+              13
+            ],
+            "titleEn": "Copy Only Non-Deleted Lines (line[0] != '*')",
+            "titleAr": "نسخ السجلات غير المحذوفة فقط (line[0] != '*')",
+            "explainEn": "Reads line by line; skips any line starting with '*' and writes + flushes all surviving lines to Squeeze.txt.",
+            "explainAr": "يمر على كل سطر: لو أول حرف ليس '*' يكتبه في الملف الجديد ويحفظه بـ Flush()، ويتجاهل أي سطر محذوف يبدأ بـ '*'."
+          },
+          {
+            "lines": [
+              16,
+              17
+            ],
+            "titleEn": "Close SQwriter First, Then SQfile",
+            "titleAr": "إغلاق الكاتب ثم الملف الجديد بالترتيب",
+            "explainEn": "Finalizes Squeeze.txt safely by closing the StreamWriter before the FileStream.",
+            "explainAr": "يقفل SQwriter أولاً ثم SQfile لحفظ الملف النظيف بالكامل على القرص."
+          }
+        ]
       },
       {
         "type": "example",
         "title": "Lab 7 Live Simulation: Running Squeeze on a File with '*' Records",
         "descriptionHtml": "Filters out deleted records (<code>line[0] == '*'</code>) and outputs the compacted <code>Squeeze.txt</code>:",
         "demoId": "fp_lab7_squeeze",
-        "code": "using System;\nusing System.Collections.Generic;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] original = {\n            \"101,Ahmed,Ali,5000\",\n            \"*05,Salma,Tarek,9200\",\n            \"108,Youssef,Adel,4100\",\n            \"*12,Nour,Hany,6000\",\n            \"115,Mona,Khaled,7800\"\n        };\n\n        List<string> squeezeTxt = new List<string>();\n        foreach (string line in original)\n        {\n            if (line.Length > 0 && line[0] != '*')\n            {\n                squeezeTxt.Add(line);\n            }\n        }\n\n        Console.WriteLine(\"Before Squeeze: \" + original.Length + \" records\");\n        Console.WriteLine(\"After Squeeze (Squeeze.txt): \" + squeezeTxt.Count + \" active records\");\n        foreach (string r in squeezeTxt)\n        {\n            Console.WriteLine(\"  \" + r);\n        }\n    }\n}"
+        "code": "using System;\nusing System.Collections.Generic;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] original = {\n            \"101,Ahmed,Ali,5000\",\n            \"*05,Salma,Tarek,9200\",\n            \"108,Youssef,Adel,4100\",\n            \"*12,Nour,Hany,6000\",\n            \"115,Mona,Khaled,7800\"\n        };\n\n        List<string> squeezeTxt = new List<string>();\n        foreach (string line in original)\n        {\n            if (line.Length > 0 && line[0] != '*')\n            {\n                squeezeTxt.Add(line);\n            }\n        }\n\n        Console.WriteLine(\"Before Squeeze: \" + original.Length + \" records\");\n        Console.WriteLine(\"After Squeeze (Squeeze.txt): \" + squeezeTxt.Count + \" active records\");\n        foreach (string r in squeezeTxt)\n        {\n            Console.WriteLine(\"  \" + r);\n        }\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "titleEn": "Original File Containing Active & '*' Deleted Records",
+            "titleAr": "الملف الأصلي (به سجلات نشطة وأخرى محذوفة بـ '*')",
+            "explainEn": "Contains 5 records: 2 are logically deleted (marked with '*') and 3 are active.",
+            "explainAr": "يحتوي على 5 سجلات: اثنان منها محذوفان منطقياً (يبدآن بـ '*') و3 سجلات نشطة."
+          },
+          {
+            "lines": [
+              16,
+              17,
+              19,
+              21
+            ],
+            "titleEn": "Filter Out '*' Records into Squeeze.txt",
+            "titleAr": "تصفية السجلات واستبعاد ما يبدأ بـ '*'",
+            "explainEn": "Checks line[0] != '*' and keeps only the 3 active records in squeezeTxt.",
+            "explainAr": "يفحص أول حرف من كل سجل وينقل فقط السجلات التي لا تبدأ بـ '*' إلى الملف المضغوط الجديد."
+          },
+          {
+            "lines": [
+              25,
+              26,
+              27,
+              29
+            ],
+            "titleEn": "Compare Record Counts Before vs After Squeeze",
+            "titleAr": "مقارنة عدد السجلات قبل وبعد الضغط (5 ← 3)",
+            "explainEn": "Prints the compacted file showing wasted disk space has been physically reclaimed!",
+            "explainAr": "يعرض النتيجة النهائية: نزلنا من 5 سجلات لـ 3 سجلات نظيفة وتم توفير المساحة المهدرة فعلياً!"
+          }
+        ]
       }
     ],
     "demoIds": [
@@ -1035,11 +1888,120 @@
         "html": "Why does Lab 8 pad every key and location to 10 characters (<code>key_len = 10, loc_len = 10</code>) when writing <code>index_test.txt</code> with <code>FileMode.Truncate</code>? So <code>load_index_Click</code> can read exact fixed chunks via <code>indexReader.Read(key, 0, key_len)</code> and <code>Convert.ToInt32(new string(key))</code>!"
       },
       {
+        "type": "code",
+        "title": "Quick Core Pattern: Shift Down in 5 Lines",
+        "descriptionHtml": "Before running the full simulation below, focus ONLY on these <strong>5 core lines</strong> of <code>Shift Down</code> — notice the loop runs <strong>backwards</strong> (<code>j--</code>):",
+        "code": "for (j = n_rec - 1; j >= i; j--)\n{\n    keys[j + 1] = keys[j];\n    locs[j + 1] = locs[j];\n}\nkeys[i] = k;  locs[i] = newloc;  n_rec++;",
+        "steps": [
+          {
+            "lines": [
+              1,
+              3,
+              4
+            ],
+            "titleEn": "Push Existing Entries Down Backwards (j--)",
+            "titleAr": "إزاحة العناصر لأسفل من الآخر للأول (j--)",
+            "explainEn": "Starts at the last element (n_rec - 1) and copies each (key, loc) one slot down so no value is overwritten.",
+            "explainAr": "يبدأ من آخر عنصر (n_rec - 1) وينسخ كل (key, loc) خانة واحدة للأسفل عشان ميمسحش البيانات اللي وراه."
+          },
+          {
+            "lines": [
+              6
+            ],
+            "titleEn": "Drop New Key & Offset Into Slot [i], Then n_rec++",
+            "titleAr": "وضع المفتاح والموقع الجديد في [i] وزيادة n_rec++",
+            "explainEn": "Places the new entry in the newly opened gap at index i and increments the record counter.",
+            "explainAr": "يضع المفتاح الجديد وموقعه في المكان الفارغ i ويزيد عداد السجلات n_rec بمقدار 1."
+          }
+        ]
+      },
+      {
         "type": "example",
-        "title": "Lab 8 Live Trace: insert_key (Shift Down) + fixed_length Formatting",
+        "title": "Lab 8 Live Trace: Full insert_key (Shift Down) + fixed_length Demo",
         "descriptionHtml": "Insert keys <code>50, 20, 35, 10</code> out of order and watch <code>keys[]</code>, <code>locs[]</code>, and the fixed-length index file stay perfectly sorted:",
         "demoId": "fp_lab8_insert_shift",
-        "code": "using System;\n\nclass Program\n{\n    static string fixed_length(int k, int len)\n    {\n        string s = Convert.ToString(k);\n        int len_k = s.Length;\n        for (int i = 1; i <= len - len_k; i++) s = s + \" \";\n        return s;\n    }\n\n    static void Main()\n    {\n        int[] keys = new int[100];\n        int[] locs = new int[100];\n        int n_rec = 0;\n\n        int[] inputKeys = { 50, 20, 35, 10 };\n        int[] inputLocs = { 0, 22, 45, 68 };\n\n        for (int idx = 0; idx < inputKeys.Length; idx++)\n        {\n            int k = inputKeys[idx];\n            int newloc = inputLocs[idx];\n            bool flag = false;\n            int i, j;\n            for (i = 0; i < n_rec; i++)\n            {\n                if (k < keys[i]) { flag = true; break; }\n            }\n            if (flag)\n            {\n                for (j = n_rec - 1; j >= i; j--) // Shift Down\n                {\n                    keys[j + 1] = keys[j];\n                    locs[j + 1] = locs[j];\n                }\n                keys[i] = k;\n                locs[i] = newloc;\n            }\n            else\n            {\n                keys[n_rec] = k;\n                locs[n_rec] = newloc;\n            }\n            n_rec++;\n        }\n\n        Console.WriteLine(\"Sorted Index File (10-char Key | 10-char Loc):\");\n        for (int i = 0; i < n_rec; i++)\n        {\n            string s1 = Program.fixed_length(keys[i], 10);\n            string s2 = Program.fixed_length(locs[i], 10);\n            Console.WriteLine(\"[\" + s1 + \"|\" + s2 + \"]\");\n        }\n    }\n}"
+        "code": "using System;\n\nclass Program\n{\n    static string fixed_length(int k, int len)\n    {\n        string s = Convert.ToString(k);\n        int len_k = s.Length;\n        for (int i = 1; i <= len - len_k; i++) s = s + \" \";\n        return s;\n    }\n\n    static void Main()\n    {\n        int[] keys = new int[100];\n        int[] locs = new int[100];\n        int n_rec = 0;\n\n        int[] inputKeys = { 50, 20, 35, 10 };\n        int[] inputLocs = { 0, 22, 45, 68 };\n\n        for (int idx = 0; idx < inputKeys.Length; idx++)\n        {\n            int k = inputKeys[idx];\n            int newloc = inputLocs[idx];\n            bool flag = false;\n            int i, j;\n            for (i = 0; i < n_rec; i++)\n            {\n                if (k < keys[i]) { flag = true; break; }\n            }\n            if (flag)\n            {\n                for (j = n_rec - 1; j >= i; j--) // Shift Down\n                {\n                    keys[j + 1] = keys[j];\n                    locs[j + 1] = locs[j];\n                }\n                keys[i] = k;\n                locs[i] = newloc;\n            }\n            else\n            {\n                keys[n_rec] = k;\n                locs[n_rec] = newloc;\n            }\n            n_rec++;\n        }\n\n        Console.WriteLine(\"Sorted Index File (10-char Key | 10-char Loc):\");\n        for (int i = 0; i < n_rec; i++)\n        {\n            string s1 = Program.fixed_length(keys[i], 10);\n            string s2 = Program.fixed_length(locs[i], 10);\n            Console.WriteLine(\"[\" + s1 + \"|\" + s2 + \"]\");\n        }\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              5,
+              7,
+              8,
+              9,
+              10
+            ],
+            "titleEn": "Helper 1: fixed_length(k, len) Padding",
+            "titleAr": "دالة fixed_length: توحيد طول المفتاح والموقع",
+            "explainEn": "Converts integer k to string and appends spaces until its exact width equals len (10 chars) so every index line has fixed size.",
+            "explainAr": "تحوّل الرقم k إلى نص وتكمل باقي الطول بمسافات لحد ما يوصل لـ 10 حروف بالظبط عشان كل سطور الفهرس تبقى نفس الطول."
+          },
+          {
+            "lines": [
+              15,
+              16,
+              17,
+              19,
+              20
+            ],
+            "titleEn": "Step 1: Initialize Parallel Arrays (keys[] & locs[])",
+            "titleAr": "خطوة 1: تجهيز المصفوفتين المتوازيتين keys[] و locs[]",
+            "explainEn": "keys[] stores sorted Account IDs, locs[] stores their matching byte offsets in the data file, and n_rec counts entries.",
+            "explainAr": "keys[] تحفظ أرقام الحسابات مرتّبة، و locs[] تحفظ موضع كل حساب بالبايت، و n_rec عدد السجلات الحالية."
+          },
+          {
+            "lines": [
+              22,
+              24,
+              25,
+              26,
+              28,
+              30
+            ],
+            "titleEn": "Step 2: Find First Position Where k < keys[i]",
+            "titleAr": "خطوة 2: إيجاد أول مكان يكون فيه المفتاح الجديد أصغر (k < keys[i])",
+            "explainEn": "Scans existing sorted keys to find the exact insertion index i; sets flag = true if k belongs before the end.",
+            "explainAr": "يمر على المفاتيح المرتّبة ليجد أول مكان يكون فيه k أصغر من keys[i]، ويضبط flag = true لو هيُدرج في المنتصف."
+          },
+          {
+            "lines": [
+              32,
+              34,
+              36,
+              37,
+              39,
+              40
+            ],
+            "titleEn": "Step 3: Shift Down Backward (j = n_rec - 1 down to i)",
+            "titleAr": "خطوة 3: الإزاحة لأسفل من الآخر للأول (Shift Down)",
+            "explainEn": "Moves keys[j] & locs[j] down to [j+1] starting from the END so nothing gets overwritten, then inserts (k, newloc) at index i!",
+            "explainAr": "ينقل العناصر لأسفل بدايةً من آخر عنصر عشان ميمسحش البيانات، ثم يضع المفتاح والموقع الجديد في المكان i!"
+          },
+          {
+            "lines": [
+              42,
+              44,
+              45,
+              47
+            ],
+            "titleEn": "Step 4: Or Append at End & Increment n_rec",
+            "titleAr": "خطوة 4: أو الإضافة في النهاية وزيادة n_rec",
+            "explainEn": "If k is larger than all existing keys (flag == false), places it at index n_rec, then increments n_rec++.",
+            "explainAr": "لو المفتاح الجديد أكبر من كل الموجود (flag == false) يضعه في نهاية المصفوفة ثم يزيد n_rec بمقدار 1."
+          },
+          {
+            "lines": [
+              50,
+              51,
+              53,
+              54,
+              55
+            ],
+            "titleEn": "Step 5: Print Fixed-Width Index File (10 | 10 chars)",
+            "titleAr": "خطوة 5: طباعة شكل ملف الفهرس بعرض ثابت (10 | 10)",
+            "explainEn": "Formats every sorted (key, loc) pair using fixed_length(..., 10) just like rewrite_index() saves to disk!",
+            "explainAr": "يطبع كل صف في ملف الفهرس بعرض ثابت 10 حروف للمفتاح و10 حروف للموقع تماماً مثل دالة rewrite_index()!"
+          }
+        ]
       }
     ],
     "demoIds": [
@@ -1063,8 +2025,49 @@
         "text": "1. O(1) Disk Seek via search_primary_index()"
       },
       {
+        "type": "p",
+        "html": "Instead of scanning every line in the data file, Indexed Search happens in <strong>2 fast steps</strong>: look up the byte offset in RAM (<code>keys[]</code> → <code>locs[]</code>), then jump directly to that byte with <code>myFile.Seek(loc, SeekOrigin.Begin)</code>."
+      },
+      {
         "type": "code",
-        "code": "int search_primary_index(int k)\n{\n    for (int i = 0; i < n_rec; i++)\n    {\n        if (k == keys[i]) return locs[i];\n    }\n    return -1;\n}\n\n// Direct jump on disk!\nint loc = search_primary_index(acc);\nif (loc != -1)\n{\n    myFile.Seek(loc, SeekOrigin.Begin);\n    string line = sReader.ReadLine();\n    string[] field = line.Split(',');\n}"
+        "code": "int search_primary_index(int k)\n{\n    for (int i = 0; i < n_rec; i++)\n    {\n        if (k == keys[i]) return locs[i];\n    }\n    return -1;\n}\n\n// Direct jump on disk!\nint loc = search_primary_index(acc);\nif (loc != -1)\n{\n    myFile.Seek(loc, SeekOrigin.Begin);\n    string line = sReader.ReadLine();\n    string[] field = line.Split(',');\n}",
+        "title": "Lab 8 Core Code: search_primary_index() + Direct Disk Seek",
+        "descriptionHtml": "First find the byte offset in RAM via <code>search_primary_index(acc)</code>, then jump straight to that exact byte on disk in <strong>O(1)</strong>:",
+        "steps": [
+          {
+            "lines": [
+              1,
+              3,
+              5,
+              7
+            ],
+            "titleEn": "Lookup Byte Offset in Primary Index Array",
+            "titleAr": "البحث عن رقم الحساب في مصفوفة الفهرس بالذاكرة",
+            "explainEn": "Scans keys[0..n_rec-1] in RAM; returns matching byte offset locs[i], or -1 if the account doesn't exist.",
+            "explainAr": "يبحث عن المفتاح k في مصفوفة keys[] السريعة بالذاكرة: لو لقاه يرجّع موقعه بالبايت locs[i]، ولو غير موجود يرجّع -1."
+          },
+          {
+            "lines": [
+              11,
+              12
+            ],
+            "titleEn": "Call Search & Verify Result != -1",
+            "titleAr": "استدعاء الدالة والتأكد من وجود الحساب (loc != -1)",
+            "explainEn": "Stores the returned byte offset in loc and proceeds only if the key was found.",
+            "explainAr": "يستقبل موقع البايت في loc ويتأكد إنه لا يساوي -1 قبل القفز في الملف."
+          },
+          {
+            "lines": [
+              14,
+              15,
+              16
+            ],
+            "titleEn": "Direct O(1) Disk Seek & Parse Record",
+            "titleAr": "قفزة مباشرة بالـ Seek وقراءة وتقطيع السجل",
+            "explainEn": "myFile.Seek(loc, SeekOrigin.Begin) jumps straight to the record without reading earlier lines, then splits fields on ','.",
+            "explainAr": "يقفز مباشرة لموضع السجل على القرص بدون ما يقرأ السجلات اللي قبله، ثم يقرأ السطر ويقسّم حقوله بـ Split(',')."
+          }
+        ]
       },
       {
         "type": "h2",
@@ -1079,7 +2082,72 @@
         "title": "Lab 8 Live Trace: Indexed Search + Delete with Shift Up",
         "descriptionHtml": "Searches for key <code>35</code> (jumps straight to offset <code>45</code>), then deletes key <code>20</code> using <strong>Shift Up</strong>:",
         "demoId": "fp_lab8_search_delete",
-        "code": "using System;\n\nclass Program\n{\n    static int search_primary_index(int[] keys, int[] locs, int n_rec, int k)\n    {\n        for (int i = 0; i < n_rec; i++)\n            if (k == keys[i]) return locs[i];\n        return -1;\n    }\n\n    static void Main()\n    {\n        int[] keys = { 10, 20, 35, 50, 0 };\n        int[] locs = { 68, 22, 45, 0, 0 };\n        int n_rec = 4;\n\n        int foundLoc = Program.search_primary_index(keys, locs, n_rec, 35);\n        Console.WriteLine(\"Search key 35 -> Direct Seek byte offset = \" + foundLoc);\n\n        int delAcc = 20;\n        int delLoc = Program.search_primary_index(keys, locs, n_rec, delAcc);\n        if (delLoc != -1)\n        {\n            Console.WriteLine(\"Delete key 20 -> Seek(\" + delLoc + \", Begin) & Write('*')\");\n            int i;\n            for (i = 0; i < n_rec; i++)\n                if (keys[i] == delAcc) break;\n\n            for (int j = i; j < n_rec - 1; j++) // Shift Up\n            {\n                keys[j] = keys[j + 1];\n                locs[j] = locs[j + 1];\n            }\n            n_rec--;\n        }\n\n        Console.WriteLine(\"Index after Shift Up (n_rec = \" + n_rec + \"):\");\n        for (int i = 0; i < n_rec; i++)\n            Console.WriteLine(\"  Key=\" + keys[i] + \" -> Offset=\" + locs[i]);\n    }\n}"
+        "code": "using System;\n\nclass Program\n{\n    static int search_primary_index(int[] keys, int[] locs, int n_rec, int k)\n    {\n        for (int i = 0; i < n_rec; i++)\n            if (k == keys[i]) return locs[i];\n        return -1;\n    }\n\n    static void Main()\n    {\n        int[] keys = { 10, 20, 35, 50, 0 };\n        int[] locs = { 68, 22, 45, 0, 0 };\n        int n_rec = 4;\n\n        int foundLoc = Program.search_primary_index(keys, locs, n_rec, 35);\n        Console.WriteLine(\"Search key 35 -> Direct Seek byte offset = \" + foundLoc);\n\n        int delAcc = 20;\n        int delLoc = Program.search_primary_index(keys, locs, n_rec, delAcc);\n        if (delLoc != -1)\n        {\n            Console.WriteLine(\"Delete key 20 -> Seek(\" + delLoc + \", Begin) & Write('*')\");\n            int i;\n            for (i = 0; i < n_rec; i++)\n                if (keys[i] == delAcc) break;\n\n            for (int j = i; j < n_rec - 1; j++) // Shift Up\n            {\n                keys[j] = keys[j + 1];\n                locs[j] = locs[j + 1];\n            }\n            n_rec--;\n        }\n\n        Console.WriteLine(\"Index after Shift Up (n_rec = \" + n_rec + \"):\");\n        for (int i = 0; i < n_rec; i++)\n            Console.WriteLine(\"  Key=\" + keys[i] + \" -> Offset=\" + locs[i]);\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              5,
+              7,
+              8,
+              9
+            ],
+            "titleEn": "Helper: search_primary_index()",
+            "titleAr": "دالة البحث في الفهرس الأساسي",
+            "explainEn": "Looks up key k in sorted RAM array keys[] and returns its disk byte offset locs[i] (or -1).",
+            "explainAr": "تبحث عن المفتاح k في المصفوفة المرتّبة keys[] وتعيد موقعه على القرص locs[i] أو -1."
+          },
+          {
+            "lines": [
+              14,
+              15,
+              16,
+              18,
+              19
+            ],
+            "titleEn": "Part 1: Direct O(1) Search for Key 35",
+            "titleAr": "الجزء 1: بحث مباشر O(1) عن الحساب 35",
+            "explainEn": "Instantly locates key 35 at byte offset 45 without scanning the data file!",
+            "explainAr": "يجد الحساب 35 فوراً عند البايت 45 بدون مسح ملف البيانات!"
+          },
+          {
+            "lines": [
+              21,
+              22,
+              23,
+              25
+            ],
+            "titleEn": "Part 2: Mark '*' on Disk at Byte Offset delLoc",
+            "titleAr": "الجزء 2: القفز وكتابة علامة الحذف '*' على القرص",
+            "explainEn": "Finds key 20 at offset 22, seeks directly there, and overwrites the first byte with '*'.",
+            "explainAr": "يجد موقع الحساب 20 (بايت 22) ويقفز له مباشرة لكتابة علامة الحذف المنطقي '*'."
+          },
+          {
+            "lines": [
+              26,
+              27,
+              28,
+              30,
+              32,
+              33,
+              35
+            ],
+            "titleEn": "Part 3: Shift Up in Index Arrays (Forward Loop j++)",
+            "titleAr": "الجزء 3: الإزاحة لأعلى في الفهرس (Shift Up للأمام j++)",
+            "explainEn": "Removes key 20 from RAM index by pulling keys[j+1] & locs[j+1] up into [j] forward, then decrements n_rec--!",
+            "explainAr": "يمسح المفتاح 20 من مصفوفات الفهرس بسحب كل عنصر للأعلى (من الأمام للخلف j++) ثم ينقص n_rec--!"
+          },
+          {
+            "lines": [
+              38,
+              39,
+              40
+            ],
+            "titleEn": "Part 4: Verify Compacted Sorted Index",
+            "titleAr": "الجزء 4: عرض الفهرس المرتّب بعد الحذف (3 سجلات)",
+            "explainEn": "Prints the remaining 3 entries (10, 35, 50) still perfectly sorted with zero gaps.",
+            "explainAr": "يطبع الـ 3 مفاتيح المتبقية (10، 35، 50) مرتّبة تماماً وبدون أي فراغات."
+          }
+        ]
       }
     ],
     "demoIds": [
@@ -1210,7 +2278,57 @@
         "title": "Sample Project Pattern: Library System (Books.txt + Transactions.txt)",
         "descriptionHtml": "Exact record format from the Project Guidelines (with Update & Borrow stock check):",
         "demoId": "fp_project_library",
-        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] booksFile = {\n            \"B101,Introduction to C#,Ahmed Ali,5\",\n            \"B102,Data Structures,Sara Mohamed,3\"\n        };\n        string[] transactionsFile = {\n            \"T001,B101,Student20,2026-11-10,Borrow\",\n            \"T002,B102,Student15,2026-11-12,Borrow\"\n        };\n\n        Console.WriteLine(\"=== Books.txt ===\");\n        foreach (string b in booksFile)\n        {\n            string[] f = b.Split(',');\n            Console.WriteLine(f[0] + \" | \" + f[1] + \" by \" + f[2] + \" (Copies: \" + f[3] + \")\");\n        }\n\n        Console.WriteLine(\"=== Transactions.txt ===\");\n        foreach (string t in transactionsFile)\n        {\n            string[] f = t.Split(',');\n            Console.WriteLine(f[0] + \" -> Book \" + f[1] + \" | \" + f[2] + \" | \" + f[4] + \" (\" + f[3] + \")\");\n        }\n    }\n}"
+        "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] booksFile = {\n            \"B101,Introduction to C#,Ahmed Ali,5\",\n            \"B102,Data Structures,Sara Mohamed,3\"\n        };\n        string[] transactionsFile = {\n            \"T001,B101,Student20,2026-11-10,Borrow\",\n            \"T002,B102,Student15,2026-11-12,Borrow\"\n        };\n\n        Console.WriteLine(\"=== Books.txt ===\");\n        foreach (string b in booksFile)\n        {\n            string[] f = b.Split(',');\n            Console.WriteLine(f[0] + \" | \" + f[1] + \" by \" + f[2] + \" (Copies: \" + f[3] + \")\");\n        }\n\n        Console.WriteLine(\"=== Transactions.txt ===\");\n        foreach (string t in transactionsFile)\n        {\n            string[] f = t.Split(',');\n            Console.WriteLine(f[0] + \" -> Book \" + f[1] + \" | \" + f[2] + \" | \" + f[4] + \" (\" + f[3] + \")\");\n        }\n    }\n}",
+        "steps": [
+          {
+            "lines": [
+              7,
+              8,
+              9,
+              10
+            ],
+            "titleEn": "Entity File 1: Books.txt (Master Catalog)",
+            "titleAr": "الملف الأول: Books.txt (جدول الكتب الأساسي)",
+            "explainEn": "Each line stores one book record (BookID, Title, Author, Copies) separated by commas.",
+            "explainAr": "كل سطر يحفظ بيانات كتاب واحد (الرقم، العنوان، المؤلف، عدد النسخ) مفصولة بفاصلة."
+          },
+          {
+            "lines": [
+              11,
+              12,
+              13,
+              14
+            ],
+            "titleEn": "Entity File 2: Transactions.txt (Linked by BookID)",
+            "titleAr": "الملف الثاني: Transactions.txt (مربوط برقم الكتاب)",
+            "explainEn": "Links borrow/return events back to Books.txt via BookID (satisfies the 2-file project requirement!).",
+            "explainAr": "يربط عمليات الاستعارة بملف الكتب عبر BookID (يحقق شرط المشروع بوجود ملفّين مرتبطين!)."
+          },
+          {
+            "lines": [
+              16,
+              17,
+              19,
+              20
+            ],
+            "titleEn": "Parse & Display Master Books File",
+            "titleAr": "قراءة وتقطيع وعرض ملف الكتب",
+            "explainEn": "Splits each CSV record on ',' to display formatted book rows cleanly.",
+            "explainAr": "يقطّع كل سطر بالفاصلة ويعرض تفاصيل كل كتاب بشكل مرتّب."
+          },
+          {
+            "lines": [
+              23,
+              24,
+              26,
+              27
+            ],
+            "titleEn": "Parse & Display Linked Transactions",
+            "titleAr": "قراءة وعرض سجل عمليات الاستعارة المرتبط",
+            "explainEn": "Displays each borrow transaction linked to its corresponding BookID and student.",
+            "explainAr": "يعرض كل حركة استعارة مربوطة برقم الكتاب واسم الطالب والتاريخ."
+          }
+        ]
       },
       {
         "type": "h2",

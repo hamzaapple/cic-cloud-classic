@@ -146,6 +146,10 @@
       "4": {
         "title": "مثال: التعامل مع مسار الملف المختار وتكوين اسم ملف الفهرس",
         "descriptionHtml": "شاهد كيف نستخرج اسم الملف والمجلد ونبني اسم ملف الفهرس <code>index_</code>:"
+      },
+      "2": {
+        "title": "كود Lab 2: فتح نافذة اختيار الملف عند ضغط الزر",
+        "descriptionHtml": "اتّبع <strong>3 خطوات ثابتة</strong> داخل زر الفتح: أنشئ النافذة، افحص لو المستخدم ضغط <code>Cancel</code>، ثم خذ المسار من <code>ofd.FileName</code>:"
       }
     }
   },
@@ -269,10 +273,21 @@
       "0": {
         "text": "فورم 1 في سكشن 3: عرض معلومات الملف عند الضغط على Enter"
       },
+      "1": {
+        "html": "بدل ما نضغط على زر، فورم Lab 3 الأول بيشتغل أول ما المستخدم يكتب المسار ويضغط <code>Enter</code> داخل <code>textBox1</code>: نفحص وجود الملف أولاً بـ <code>File.Exists()</code> ثم نجمع التواريخ الثلاثة باستخدام <code>+=</code> و <code>\\r\\n</code>."
+      },
       "2": {
+        "title": "كود Lab 3 (فورم 1): عرض معلومات الملف عند ضغط Enter",
+        "descriptionHtml": "لما المستخدم يكتب مسار ملف في <code>textBox1</code> ويضغط <code>Enter</code>، نتأكد من وجوده بـ <code>File.Exists</code> ونعرض تواريخه الـ 3 في <code>textBox2</code>:"
+      },
+      "3": {
         "text": "فورم 2 في سكشن 3: زراير النسخ File.Copy والنقل File.Move"
       },
       "4": {
+        "title": "كود Lab 3 (فورم 2): زرا النسخ (Copy) والنقل (Move)",
+        "descriptionHtml": "لاحظ بساطة الكود! أمر <code>File.Copy(المصدر, الوجهة)</code> يحتفظ بالأصل، بينما <code>File.Move(المصدر, الوجهة)</code> ينقله ويحذف الأصل:"
+      },
+      "5": {
         "paragraphs": [
           "<strong>ملاحظة عملية:</strong> في WinForms <code>TextBox</code> متعدد الأسطر، فعّل الخاصية <code>Multiline = true</code> واستخدم <code>\\r\\n</code> للنزول لسطر جديد."
         ]
@@ -355,10 +370,28 @@
       "0": {
         "text": "قراءة الملف بالكامل باستخدام StreamReader.ReadToEnd()"
       },
+      "1": {
+        "html": "قراءة ملف نصي في C# بتتم في <strong>4 خطوات ثابتة</strong>: نتأكد إن الملف موجود بـ <code>File.Exists()</code>، نفتح <code>FileStream</code>، نغلّفه بـ <code>StreamReader</code> ونستدعي <code>ReadToEnd()</code>، وفي الآخر نقفل القارئ ثم الـ Stream بالترتيب."
+      },
       "2": {
-        "text": "الكتابة في ملف جديد باستخدام StreamWriter.WriteLine()"
+        "title": "الصيغة المختصرة: أهم 3 سطور لقراءة أي ملف",
+        "descriptionHtml": "قبل ما تشوف كود الفورم الكامل، افهم الـ <strong>3 سطور الأساسيين دول</strong> — والباقي مجرد شروط للواجهة:"
+      },
+      "3": {
+        "title": "الكود الكامل (Lab 4): قراءة الملف بالكامل عند ضغط Enter",
+        "descriptionHtml": "الآن شاهد كيف تندمج السطور الثلاثة الأساسية داخل حدث <code>KeyDown</code> مع فحص وجود الملف:"
       },
       "4": {
+        "text": "الكتابة في ملف جديد باستخدام StreamWriter.WriteLine()"
+      },
+      "5": {
+        "html": "لكتابة نص من الفورم إلى ملف، نمشي على نفس النمط بالعكس: نفتح <code>FileStream</code> بوضع <code>FileMode.Create</code> وصلاحية <code>FileAccess.Write</code>، نغلّفه بـ <code>StreamWriter</code>، نكتب بـ <code>sw.WriteLine()</code>، ثم نقفل <code>sw</code> قبل <code>myFile</code>."
+      },
+      "6": {
+        "title": "الكود الكامل (Lab 4): كتابة وحفظ النص في ملف عند ضغط الزر",
+        "descriptionHtml": "نستخدم <code>FileMode.Create</code> مع <code>FileAccess.Write</code> و <code>StreamWriter</code> لكتابة النص وحفظه ثم الإغلاق بالترتيب:"
+      },
+      "7": {
         "paragraphs": [
           "<strong>ترتيب الإغلاق الذهبي:</strong> اقفل دايماً <code>sw.Close()</code> (أو <code>sr.Close()</code>) قبل <code>myFile.Close()</code>! لو نسيت <code>sw.Close()</code> أو <code>sw.Flush()</code>، الكلام بيفضل محبوس في الـ Buffer والملف على الجهاز يطلع فاضي!"
         ]
@@ -385,6 +418,10 @@
       "4": {
         "title": "مثال عملي: تفكيك السجل بالفاصلة Split(',')",
         "descriptionHtml": "شاهد كيف يُفكّك <code>Split(',')</code> السطر النصي إلى مصفوفة <code>field[0..3]</code>:"
+      },
+      "3": {
+        "title": "كود Lab 5: نقل المؤشر تلقائياً بين الخانات عند ضغط Enter",
+        "descriptionHtml": "بدل ما المستخدم يضغط بالماوس على كل خانة، حدث <code>KeyDown</code> لكل مربع نص ينقل المؤشر تلقائياً بـ <code>.Focus()</code> للخانة التالية:"
       }
     }
   },
@@ -394,7 +431,14 @@
       "0": {
         "text": "أزرار الحفظ (Append) والقراءة في سكشن 5"
       },
+      "1": {
+        "html": "في Lab 5 بنقسّم الشغل على <strong>3 أزرار بسيطة</strong>: زر <strong>Save</strong> يضيف سجل جديد في آخر الملف بـ <code>Append</code>، زر <strong>Read</strong> يفتح القارئ <code>StreamReader</code>، وزر <strong>Read Next</strong> يقرأ سطراً واحداً مع كل ضغطة ويحسب الحروف والكلمات والسطور."
+      },
       "2": {
+        "title": "كود Lab 5: زرا الحفظ بالإلحاق (Append) والقراءة (Read)",
+        "descriptionHtml": "لاحظ ليه زر الحفظ بيستخدم <code>FileMode.Append</code> (وليس <code>Create</code>) — عشان يضيف الموظف الجديد بدون ما يمسح السجلات القديمة! وزر القراءة يفعّل زر <code>Read Next</code>:"
+      },
+      "3": {
         "title": "محاكاة حيّة لسكشن 5: القراءة سطراً بسطر وعدّاد الحروف والكلمات والأسطر",
         "descriptionHtml": "جرّب تشغيل منطق زر <code>Read Next</code> بالكامل وشاهد كيف يحسب <code>Charcount</code> و <code>wordCount</code> و <code>lineCount</code>:"
       }
@@ -479,6 +523,10 @@
       "3": {
         "title": "محاكاة حيّة لعملية الـ Squeeze في سكشن 7",
         "descriptionHtml": "جرّب تشغيل الكود لترى تصفية السجلات المعلّمة بـ <code>'*'</code> وإنتاج <code>Squeeze.txt</code>:"
+      },
+      "2": {
+        "title": "كود Lab 7: زر الضغط وتنظيف السجلات المحذوفة (Squeeze)",
+        "descriptionHtml": "عملية <strong>Squeeze</strong> ترجع لأول الملف (بايت 0)، وتنشئ ملف <code>Squeeze.txt</code> جديد، وتنسخ فيه فقط السجلات السليمة التي لا تبدأ بـ <code>'*'</code>:"
       }
     }
   },
@@ -543,7 +591,11 @@
         "html": "تُضيف <code>fixed_length</code> مسافات يمين الرقم حتى يصبح طوله 10 خانات، وتُكتب في <code>index_test.txt</code> بوضع <code>FileMode.Truncate</code> حتى تستطيع <code>load_index</code> قراءتها بـ <code>indexReader.Read(char[], 0, 10)</code> وتحويلها بـ <code>Convert.ToInt32</code>."
       },
       "4": {
-        "title": "تشغيل حيّ لسكشن 8: insert_key (Shift Down) + fixed_length",
+        "title": "الفكرة المختصرة: الإزاحة لأسفل (Shift Down) في 5 سطور فقط",
+        "descriptionHtml": "قبل ما تشوف المحاكاة الكاملة تحت، ركّز في الـ <strong>5 سطور دول بس</strong> — ولاحظ إن الحلقة بتمشي <strong>بالعكس</strong> (<code>j--</code>) عشان البيانات متتمسحش:"
+      },
+      "5": {
+        "title": "تطبيق حي (Lab 8): خوارزمية insert_key بالإزاحة لأسفل + دالة fixed_length",
         "descriptionHtml": "أدخلنا المفاتيح <code>50, 20, 35, 10</code> بترتيب عشوائي — شاهد ترتيب المصفوفات وشكل ملف الفهرس ثابت الطول:"
       }
     }
@@ -554,13 +606,20 @@
       "0": {
         "text": "1. البحث والقفز المباشر على القرص عبر search_primary_index()"
       },
+      "1": {
+        "html": "بدل ما نقرأ كل سطور ملف البيانات واحد ورا التاني، البحث بالفهرس بيتم في <strong>خطوتين سريعتين</strong>: نجيب موضع البايت من مصفوفة الذاكرة (<code>keys[]</code> ← <code>locs[]</code>)، وبعدين نقفز مباشرة لنفس البايت بأمر <code>myFile.Seek(loc, SeekOrigin.Begin)</code>."
+      },
       "2": {
-        "text": "2. الحذف بالفهرس: علامة (*) على القرص + إزاحة لأعلى (Shift Up)"
+        "title": "كود Lab 8 الأساسي: البحث في الفهرس والقفز المباشر بـ Seek",
+        "descriptionHtml": "أولاً نبحث عن موضع البايت في الذاكرة بدالة <code>search_primary_index(acc)</code>، ثم نقفز فوراً لنفس البايت على القرص في خطوة واحدة <strong>O(1)</strong>:"
       },
       "3": {
-        "html": "عند الحذف بالفهرس: (1) نجد الموقع <code>loc</code> من الفهرس؛ (2) نقفز مباشرة بـ <code>myFile.Seek(loc, SeekOrigin.Begin)</code> ونكتب <code>\"*\"</code> ونعمل <code>Flush()</code>؛ (3) نحذف العنصر من مصفوفتي الفهرس بـ <strong>الإزاحة لأعلى (Shift Up)</strong> وننقص <code>n_rec--</code>!"
+        "text": "2. الحذف بالفهرس: علامة (*) على القرص + إزاحة لأعلى (Shift Up)"
       },
       "4": {
+        "html": "عند الحذف بالفهرس: (1) نجد الموقع <code>loc</code> من الفهرس؛ (2) نقفز مباشرة بـ <code>myFile.Seek(loc, SeekOrigin.Begin)</code> ونكتب <code>\"*\"</code> ونعمل <code>Flush()</code>؛ (3) نحذف العنصر من مصفوفتي الفهرس بـ <strong>الإزاحة لأعلى (Shift Up)</strong> وننقص <code>n_rec--</code>!"
+      },
+      "5": {
         "title": "تشغيل حيّ لسكشن 8: البحث المباشر + الحذف مع Shift Up",
         "descriptionHtml": "يبحث عن المفتاح <code>35</code> (يقفز للموقع <code>45</code>)، ثم يحذف المفتاح <code>20</code> ويزحّف المصفوفة لأعلى:"
       }

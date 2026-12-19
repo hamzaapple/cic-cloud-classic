@@ -370,17 +370,27 @@ interface HighlightedCodeBlockProps {
   code: string;
   language?: "csharp" | "c" | "assembly";
   showLineNumbers?: boolean;
+  /** Optional 1-based line numbers currently highlighted (e.g. from hovered/selected step) */
+  highlightedLines?: Set<number>;
+  /** Optional map of 1-based line number -> step number badge (1, 2, 3...) shown in the gutter */
+  stepBadges?: Map<number, number>;
+  /** Optional callback when a student clicks a code line to inspect its step explanation */
+  onLineClick?: (lineNumber: number) => void;
   className?: string;
 }
 
 /**
  * Lightweight, zero-dependency syntax-highlighted code viewer for C, C#, and 8086 Assembly.
- * Uses a clean VS Code / GitHub Dark palette with non-selectable line numbers.
+ * Uses a clean VS Code / GitHub Dark palette with non-selectable line numbers,
+ * optional interactive step badges, and live line highlighting.
  */
 export function HighlightedCodeBlock({
   code,
   language,
   showLineNumbers = true,
+  highlightedLines,
+  stepBadges,
+  onLineClick,
   className = "",
 }: HighlightedCodeBlockProps) {
   const lines = code.replace(/\r\n/g, "\n").split("\n");
@@ -389,29 +399,65 @@ export function HighlightedCodeBlock({
     lines.pop();
   }
   const showGutter = showLineNumbers && lines.length >= 2;
+  const hasAnyStepBadges = Boolean(stepBadges && stepBadges.size > 0);
   const useAsm = language === "assembly" || (!language && isLikelyAssembly(code));
 
   return (
     <pre
       dir="ltr"
-      className={`rounded-xl bg-[#0d1117] text-[#e6edf3] p-3.5 text-xs sm:text-[13px] font-mono overflow-x-auto leading-relaxed ${className}`}
+      className={`rounded-xl bg-[#0d1117] text-[#e6edf3] py-3 px-2.5 sm:px-3.5 text-xs sm:text-[13px] font-mono overflow-x-auto leading-relaxed ${className}`}
     >
       <code className="block">
-        {lines.map((line, i) => (
-          <div key={i} className="flex">
-            {showGutter && (
-              <span
-                aria-hidden="true"
-                className="select-none w-7 pe-3 text-right text-slate-600 shrink-0 text-[11px] leading-relaxed"
-              >
-                {i + 1}
+        {lines.map((line, i) => {
+          const lineNum = i + 1;
+          const isHighlighted = Boolean(highlightedLines && highlightedLines.has(lineNum));
+          const stepNum = stepBadges?.get(lineNum);
+          return (
+            <div
+              key={i}
+              onClick={onLineClick ? () => onLineClick(lineNum) : undefined}
+              className={`flex items-center rounded-md px-1 -mx-1 transition-colors duration-150 ${
+                onLineClick ? "cursor-pointer hover:bg-white/[0.04]" : ""
+              } ${
+                isHighlighted
+                  ? "bg-emerald-500/20 ring-1 ring-inset ring-emerald-400/50"
+                  : ""
+              }`}
+            >
+              {hasAnyStepBadges && (
+                <span
+                  aria-hidden="true"
+                  className="select-none w-5 me-1 shrink-0 flex items-center justify-center"
+                >
+                  {stepNum !== undefined ? (
+                    <span
+                      className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold leading-none ${
+                        isHighlighted
+                          ? "bg-[#04AA6D] text-white ring-2 ring-emerald-300/60"
+                          : "bg-emerald-500/25 text-emerald-300 border border-emerald-500/40"
+                      }`}
+                    >
+                      {stepNum}
+                    </span>
+                  ) : null}
+                </span>
+              )}
+              {showGutter && (
+                <span
+                  aria-hidden="true"
+                  className={`select-none w-7 pe-3 text-right shrink-0 text-[11px] leading-relaxed ${
+                    isHighlighted ? "text-emerald-300 font-bold" : "text-slate-600"
+                  }`}
+                >
+                  {lineNum}
+                </span>
+              )}
+              <span className="flex-1 whitespace-pre">
+                {useAsm ? highlightAsmLine(line, i) : highlightLine(line, i)}
               </span>
-            )}
-            <span className="flex-1 whitespace-pre">
-              {useAsm ? highlightAsmLine(line, i) : highlightLine(line, i)}
-            </span>
-          </div>
-        ))}
+            </div>
+          );
+        })}
       </code>
     </pre>
   );

@@ -24,6 +24,15 @@ export function saveCSharpContentLang(lang: CSharpContentLang): void {
   } catch {}
 }
 
+export interface CodeStepExplanation {
+  /** 1-based line numbers covered by this logical step */
+  lines: number[];
+  titleEn: string;
+  titleAr: string;
+  explainEn: string;
+  explainAr: string;
+}
+
 export interface ArabicBlockTranslation {
   text?: string;
   html?: string;
@@ -61,13 +70,20 @@ export type W3LessonBlock =
   | { type: "h3"; text: string }
   | { type: "p"; html: string }
   | { type: "ul" | "ol"; items: string[] }
-  | { type: "code"; code: string }
+  | {
+      type: "code";
+      title?: string;
+      descriptionHtml?: string;
+      code: string;
+      steps?: CodeStepExplanation[];
+    }
   | {
       type: "example" | "output";
       title: string;
       descriptionHtml?: string;
       code: string;
       demoId?: string | null;
+      steps?: CodeStepExplanation[];
     }
   | {
       type: "note";
