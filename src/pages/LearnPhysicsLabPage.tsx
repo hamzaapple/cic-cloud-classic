@@ -96,7 +96,7 @@ export default function LearnPhysicsLabPage() {
   const [builderExpId, setBuilderExpId] = useState<PhysicsExperimentId>("voltmeter-rv");
   const [compExamTotal, setCompExamTotal] = useState<number>(() => {
     try {
-      const raw = localStorage.getItem("cic_physics_comp_exam_scores_v1");
+      const raw = localStorage.getItem("cic_physics_comp_exam_scores_v2");
       if (!raw) return 0;
       const parsed = JSON.parse(raw) as Record<string, number>;
       return Object.values(parsed).reduce((a, b) => a + (Number(b) || 0), 0);
@@ -409,7 +409,7 @@ export default function LearnPhysicsLabPage() {
             }`}
           >
             <Trophy className="w-4 h-4 shrink-0" />
-            <span>امتحان عملي شامل (4 نماذج)</span>
+            <span>اختبر نفسك (4 نماذج عملي)</span>
           </button>
         </div>
       </div>
@@ -559,7 +559,7 @@ export default function LearnPhysicsLabPage() {
                 }`}
               >
                 <Trophy className={`w-3.5 h-3.5 ${mode === "quiz" ? "text-white" : "text-amber-500"}`} />
-                امتحان عملي شامل (4 نماذج)
+                اختبر نفسك (4 نماذج)
               </button>
             </div>
           </div>

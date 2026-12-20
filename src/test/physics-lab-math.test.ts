@@ -218,25 +218,39 @@ describe("BS 121 Interactive Circuit Netlist Validator & Model Presets", () => {
     expect(raw).not.toMatch(/w3schools/i);
   });
 
-  it("generates valid randomized comprehensive exam scenarios across all 4 experiments & 4 seeds", () => {
+  it("generates valid randomized 2+1+7 practical exam scenarios across all 4 experiments & 4 seeds", () => {
     for (const id of allExpIds) {
       for (let seed = 0; seed < 4; seed++) {
         const sc = buildExamScenario(id, seed);
         expect(sc.expId).toBe(id);
-        expect(sc.tableRows.length).toBeGreaterThanOrEqual(3);
+        expect(sc.scatteredSymbols.length).toBe(4);
+        expect(Number.isFinite(sc.directLaw.expectedValue)).toBe(true);
+        expect(sc.directLaw.unitChoices.length).toBe(4);
+        expect(sc.tableRows.length).toBeGreaterThanOrEqual(4);
         expect(Number.isFinite(sc.expectedFinal)).toBe(true);
         expect(isCloseEnough(String(sc.expectedFinal), sc.expectedFinal)).toBe(true);
-        expect(isCloseEnough(String(sc.expectedFinal * 1.02), sc.expectedFinal)).toBe(true);
+        expect(isCloseEnough(String(sc.expectedFinal * 1.03), sc.expectedFinal)).toBe(true);
         expect(isCloseEnough("999999", sc.expectedFinal)).toBe(false);
         if (id === "meter-bridge") {
+          expect(sc.hasGraph).toBe(false);
           expect(sc.graphConfig).toBeUndefined();
           expect(sc.tableRows[0].expected2).toBeDefined();
         } else {
-          expect(sc.graphConfig?.points.length).toBeGreaterThanOrEqual(4);
+          expect(sc.hasGraph).toBe(true);
+          expect(sc.expectedSlope).toBeDefined();
+          expect(sc.slopeUnitChoices?.length).toBe(4);
+          expect(sc.slopeLinePoints).toBeDefined();
+          expect(sc.graphConfig?.plotPointsDisplay.length).toBeGreaterThanOrEqual(5);
+        }
+        if (id === "voltmeter-rv") {
+          expect(sc.slopeUnitChoices?.[sc.correctSlopeUnitIdx ?? 0]).toBe("V⁻¹ · kΩ⁻¹");
+          expect(sc.altFinalValue).toBeGreaterThan(500);
+          expect(sc.graphConfig?.extendNegativeX).toBe(true);
         }
         const raw = JSON.stringify(sc);
         expect(raw).not.toContain("شفوي");
         expect(raw).not.toContain("أكاديمية");
+        expect(raw).not.toContain("عادل");
       }
     }
   });
