@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useSeo, buildBreadcrumbJsonLd, SITE_NAME, SITE_ORIGIN } from "@/lib/seo";
 import { playClickSfx } from "@/hooks/use-sfx";
 import { runCCode, suggestDefaultCStdin, type CRunResult } from "@/lib/c-runner";
 import {
@@ -298,6 +299,61 @@ export default function LearnCPage() {
   const lesson: W3Lesson | undefined = lessons[activeLessonIndex];
   const prevLesson = activeLessonIndex > 0 ? lessons[activeLessonIndex - 1] : null;
   const nextLesson = activeLessonIndex < lessons.length - 1 ? lessons[activeLessonIndex + 1] : null;
+
+  useSeo(
+    lessonId && lesson
+      ? {
+          title: `${lesson.titleAr} — ${lesson.titleEn} | تعلم لغة C | CIC Cloud`,
+          description:
+            arLessons?.[lesson.id]?.summaryAr ||
+            `شرح تفاعلي لدرس ${lesson.titleAr} (${lesson.titleEn}) ضمن مسار تعلم لغة C (CS 141) مع محرر كود مباشر وتمارين عملية على CIC Cloud.`,
+          keywords: `${lesson.titleAr}, ${lesson.titleEn}, تعلم لغة C, شرح C بالعربي, CS 141, CIC Cloud`,
+          canonicalPath: `/learn/c/${lesson.id}`,
+          ogType: "article",
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "LearningResource",
+              name: `${lesson.titleAr} (${lesson.titleEn})`,
+              description: arLessons?.[lesson.id]?.summaryAr || lesson.titleEn,
+              inLanguage: ["ar", "en"],
+              learningResourceType: "Interactive Lesson",
+              isAccessibleForFree: true,
+              url: `${SITE_ORIGIN}/learn/c/${lesson.id}`,
+              provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+            },
+            buildBreadcrumbJsonLd([
+              { name: "الرئيسية", path: "/" },
+              { name: "تعلم لغة C", path: "/learn/c" },
+              { name: lesson.titleAr, path: `/learn/c/${lesson.id}` },
+            ]),
+          ],
+        }
+      : {
+          title: "تعلم لغة C من الصفر بالعربي مع محرر كود تفاعلي (55 درس) | CIC Cloud",
+          description:
+            "كورس شامل ومجاني لتعلم لغة البرمجة C بالعربي والإنجليزي (55 درساً تفاعلياً + تمارين عملية + تشغيل الكود مباشرة في المتصفح) — منهج CS 141.",
+          keywords: "تعلم لغة C, شرح لغة C بالعربي, كورس C لطلاب حاسبات, CS 141, محرر C اونلاين, CIC Cloud",
+          canonicalPath: "/learn/c",
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "Course",
+              name: "تعلم لغة C التفاعلي — Interactive C Programming (CS 141)",
+              courseCode: "CS 141",
+              isAccessibleForFree: true,
+              inLanguage: ["ar", "en"],
+              url: `${SITE_ORIGIN}/learn/c`,
+              provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+            },
+            buildBreadcrumbJsonLd([
+              { name: "الرئيسية", path: "/" },
+              { name: "تعلم لغة C", path: "/learn/c" },
+            ]),
+          ],
+        },
+    [lessonId, lesson?.id, arLessons?.[lesson?.id || ""]?.summaryAr]
+  );
 
   const markCompleted = (id: string, forceComplete = false) => {
     setCompletedIds((prev) => {

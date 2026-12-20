@@ -24,7 +24,8 @@ import {
 } from "@/lib/csharp-progress";
 import { toast } from "sonner";
 import { playBackSfx, playClickSfx } from "@/hooks/use-sfx";
-import { slugify, findCourseBySlug } from "@/lib/utils";
+import { slugify, findCourseBySlug, coursePath } from "@/lib/utils";
+import { useSeo, buildBreadcrumbJsonLd, SITE_NAME, SITE_ORIGIN } from "@/lib/seo";
 import { toR2ViewUrl } from "@/lib/r2";
 import { isOfflineCacheableUrl } from "@/lib/cloudinary";
 
@@ -68,6 +69,66 @@ const CoursePage = () => {
   const activeCategoryIdRaw = activeCategoryBySlug?.id || searchParams.get("category") || null;
   const defaultCategory = categories.find(c => allMaterials.some(m => !m.archived && m.category_id === c.id))?.id || categories[0]?.id || "";
   const activeCategory = activeCategoryIdRaw || defaultCategory;
+
+  useSeo(
+    course
+      ? (() => {
+          const canonicalPath = coursePath(course, courses);
+          const codeSuffix = course.code ? ` (${course.code})` : "";
+          const catSuffix = activeCategoryBySlug
+            ? ` — ${lang === "ar" ? activeCategoryBySlug.name_ar : activeCategoryBySlug.name_en}`
+            : "";
+          const yearNum = course.academic_year || "1";
+          const semLabel =
+            (course.semester || "1") === "1"
+              ? lang === "ar"
+                ? "الترم الأول"
+                : "Term 1"
+              : lang === "ar"
+                ? "الترم الثاني"
+                : "Term 2";
+          const title = `${course.name}${codeSuffix}${catSuffix} | CIC Cloud`;
+          const description =
+            (lang === "ar" ? course.description_ar : course.description)?.trim() ||
+            (lang === "ar"
+              ? `محاضرات، سكاشن، ملخصات ومراجعات مادة ${course.name}${codeSuffix} (الفرقة ${yearNum} — ${semLabel}) على منصة CIC Cloud التعليمية.`
+              : `Lectures, sections, notes, and study materials for ${course.name}${codeSuffix} (Year ${yearNum} — ${semLabel}) on CIC Cloud.`);
+          return {
+            title,
+            description,
+            keywords: `${course.name}, ${course.code || ""}, محاضرات ${course.name}, سكاشن ${course.name}, CIC Cloud`,
+            canonicalPath,
+            jsonLd: [
+              {
+                "@context": "https://schema.org",
+                "@type": "Course",
+                name: course.name,
+                courseCode: course.code || undefined,
+                description,
+                inLanguage: ["ar", "en"],
+                isAccessibleForFree: true,
+                url: `${SITE_ORIGIN}${canonicalPath}`,
+                provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+              },
+              buildBreadcrumbJsonLd([
+                { name: lang === "ar" ? "الرئيسية" : "Home", path: "/" },
+                { name: lang === "ar" ? `الفرقة ${yearNum}` : `Year ${yearNum}`, path: `/year/${yearNum}/courses` },
+                { name: `${course.name}${codeSuffix}`, path: canonicalPath },
+              ]),
+            ],
+          };
+        })()
+      : !isFetchingCourses && courses.length > 0
+        ? {
+            title: lang === "ar" ? "المقرر غير موجود | CIC Cloud" : "Course Not Found | CIC Cloud",
+            description: lang === "ar" ? "لم يتم العثور على المقرر المطلوب على منصة CIC Cloud." : "Requested course not found on CIC Cloud.",
+            canonicalPath: "/",
+            robots: "noindex, nofollow",
+            jsonLd: [],
+          }
+        : null,
+    [course?.id, course?.name, course?.code, activeCategoryBySlug?.id, isFetchingCourses, courses.length]
+  );
 
   // Wrapper that keeps the URL in sync with the active tab
   const setActiveCategoryId = (catId: string, preserveMaterial = false) => {

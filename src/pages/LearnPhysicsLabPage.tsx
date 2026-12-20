@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import { useSeo, buildBreadcrumbJsonLd, SITE_NAME, SITE_ORIGIN } from "@/lib/seo";
 import {
   FlaskConical,
   ArrowRight,
@@ -118,6 +119,73 @@ export default function LearnPhysicsLabPage() {
   const experiment = PHYSICS_EXPERIMENTS[activeIdx];
   const prevExp = activeIdx > 0 ? PHYSICS_EXPERIMENTS[activeIdx - 1] : null;
   const nextExp = activeIdx < PHYSICS_EXPERIMENTS.length - 1 ? PHYSICS_EXPERIMENTS[activeIdx + 1] : null;
+
+  useSeo(
+    experimentId && experiment
+      ? {
+          title: `${experiment.titleAr} — ${experiment.titleEn} | معمل الفيزياء BS 121 | CIC Cloud`,
+          description: `${experiment.objectiveAr} — شرح نظري، خطوات العمل، حاسبة الرسم البياني، ومحاكاة توصيل الدائرة مع أسئلة الامتحان العملي.`,
+          keywords: `${experiment.titleAr}, ${experiment.titleEn}, معمل فيزياء BS 121, تجربة فيزياء عملي, CIC Cloud`,
+          canonicalPath: `/learn/physics-lab/${experiment.id}`,
+          ogType: "article",
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "LearningResource",
+              name: `${experiment.titleAr} (${experiment.titleEn})`,
+              description: experiment.objectiveAr,
+              inLanguage: ["ar", "en"],
+              learningResourceType: "Virtual Physics Lab Experiment",
+              isAccessibleForFree: true,
+              url: `${SITE_ORIGIN}/learn/physics-lab/${experiment.id}`,
+              provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+            },
+            ...(experiment.vivaQuestions.length > 0
+              ? [
+                  {
+                    "@context": "https://schema.org",
+                    "@type": "FAQPage",
+                    mainEntity: experiment.vivaQuestions.slice(0, 10).map((q) => ({
+                      "@type": "Question",
+                      name: q.qAr || q.qEn,
+                      acceptedAnswer: { "@type": "Answer", text: q.aAr || q.aEn },
+                    })),
+                  },
+                ]
+              : []),
+            buildBreadcrumbJsonLd([
+              { name: "الرئيسية", path: "/" },
+              { name: "معمل الفيزياء العملي", path: "/learn/physics-lab" },
+              { name: experiment.shortTitleAr, path: `/learn/physics-lab/${experiment.id}` },
+            ]),
+          ],
+        }
+      : {
+          title: "معمل الفيزياء العملي التفاعلي (BS 121) — تجارب، محاكي دوائر وامتحان عملي | CIC Cloud",
+          description:
+            "معمل فيزياء عملي تفاعلي لطلاب الفرقة الأولى حاسبات وهندسة (BS 121): المقاومة الداخلية للفولتميتر Rv، القنطرة المترية، حساسية الجلفانومتر، وتحقيق قانون أوم مع محاكي توصيل الدوائر وحاسبة الرسم البياني.",
+          keywords:
+            "معمل الفيزياء العملي, BS 121, تجربة الفولتميتر Rv, القنطرة المترية, حساسية الجلفانومتر, قانون أوم, CIC Cloud",
+          canonicalPath: "/learn/physics-lab",
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "Course",
+              name: "معمل الفيزياء العملي التفاعلي — Physics Practical Lab (BS 121)",
+              courseCode: "BS 121",
+              isAccessibleForFree: true,
+              inLanguage: ["ar", "en"],
+              url: `${SITE_ORIGIN}/learn/physics-lab`,
+              provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+            },
+            buildBreadcrumbJsonLd([
+              { name: "الرئيسية", path: "/" },
+              { name: "معمل الفيزياء العملي", path: "/learn/physics-lab" },
+            ]),
+          ],
+        },
+    [experimentId, experiment.id]
+  );
 
   useEffect(() => {
     setOpenVivaIdx(0);

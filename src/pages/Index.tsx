@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Link, useSearchParams, Navigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
-import { ExternalLink, ArrowLeft, ArrowRight, GraduationCap, Layers, Monitor, Cpu } from "lucide-react";
+import { ExternalLink, GraduationCap, Layers, Monitor, Cpu, Code2, Terminal, FlaskConical, HardDrive, Calendar, Link2, CalendarClock } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { db } from "@/lib/store";
 import { BulkOfflineDownloadButton } from "@/components/BulkOfflineDownloadButton";
@@ -35,6 +35,54 @@ const SHOROUK_QUICK_LINKS = [
     label_ar: "بوابة أكاديمية الشروق",
     label_en: "Shorouk Academy Portal",
     href: "https://sha.edu.eg",
+  },
+];
+
+const INTERACTIVE_LABS = [
+  {
+    href: "/learn/c",
+    code: "CS 141",
+    icon: Terminal,
+    title_ar: "تعلم لغة C التفاعلي",
+    title_en: "Interactive C Programming",
+    desc_ar: "55 درساً + محرر كود مباشر + تمارين",
+    desc_en: "55 lessons + live runner + exercises",
+  },
+  {
+    href: "/learn/csharp",
+    code: "CS 210",
+    icon: Code2,
+    title_ar: "تعلم لغة C# و OOP",
+    title_en: "Interactive C# & OOP",
+    desc_ar: "137 درساً + تشغيل كود + اختبارات",
+    desc_en: "137 lessons + live runner + quizzes",
+  },
+  {
+    href: "/learn/assembly",
+    code: "CS 220",
+    icon: Cpu,
+    title_ar: "8086 Assembly وتنظيم الحاسب",
+    title_en: "8086 Assembly & COA",
+    desc_ar: "24 درساً + محاكي معالج 8086",
+    desc_en: "24 lessons + 8086 CPU emulator",
+  },
+  {
+    href: "/learn/file-processing",
+    code: "CS 221",
+    icon: HardDrive,
+    title_ar: "معالجة الملفات File Processing",
+    title_en: "File Processing Lab",
+    desc_ar: "18 درساً + محاكي FileStream والفهارس",
+    desc_en: "18 lessons + FileStream & Index sim",
+  },
+  {
+    href: "/learn/physics-lab",
+    code: "BS 121",
+    icon: FlaskConical,
+    title_ar: "معمل الفيزياء العملي",
+    title_en: "Physics Practical Lab",
+    desc_ar: "4 تجارب + محاكي دوائر + نماذج امتحان",
+    desc_en: "4 experiments + circuit builder + exam",
   },
 ];
 
@@ -139,12 +187,13 @@ const YearCard = ({ year, idx }: { year: (typeof YEARS)[0]; idx: number }) => {
             />
 
             <div className="relative z-10 flex flex-col items-center justify-center">
-              <h2
+              <span
+                aria-hidden="true"
                 className="text-6xl md:text-7xl font-display font-black mb-1 transition-transform group-hover:scale-105 duration-300 select-none"
                 style={{ color: `hsl(${accent})` }}
               >
                 {year.id}
-              </h2>
+              </span>
               <h3 className="font-display font-bold text-xl text-foreground group-hover:text-[var(--year-color)] transition-colors duration-300">
                 {lang === "ar" ? year.name_ar : year.name_en}
               </h3>
@@ -244,7 +293,7 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen pt-20 md:pt-24 pb-24 px-4 relative z-10">
+    <main className="min-h-screen pt-20 md:pt-24 pb-24 px-4 relative z-10">
       <div className="container mx-auto max-w-4xl">
         {/* Hero Title — Classic cyan gradient vs Apple clean solid typography */}
         <motion.div
@@ -263,8 +312,10 @@ const Index = () => {
           >
             {isApple ? "CIC" : <span className="text-gradient">CIC</span>}
           </h1>
-          <p className="text-sm md:text-base text-muted-foreground max-w-md mx-auto font-medium">
-            CA Interactive Cloud
+          <p className="text-sm md:text-base text-muted-foreground max-w-lg mx-auto font-medium">
+            {lang === "ar"
+              ? "CA Interactive Cloud — منصة المحاضرات والمختبرات التفاعلية لطلاب علوم الحاسب"
+              : "CA Interactive Cloud — Interactive CS Learning Platform & Lecture Archive"}
           </p>
         </motion.div>
 
@@ -302,8 +353,70 @@ const Index = () => {
             <YearCard key={year.id} year={year} idx={idx} />
           ))}
         </div>
+
+        {/* Interactive Learning Labs Hub (high-value internal links for students & search engines) */}
+        <section aria-labelledby="interactive-labs-heading" className="mt-12">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 id="interactive-labs-heading" className="text-lg md:text-xl font-bold text-foreground">
+              {lang === "ar" ? "المختبرات التفاعلية لتعلم البرمجة والفيزياء" : "Interactive Programming & Physics Labs"}
+            </h2>
+            <div className="h-px flex-1 bg-border/70 ms-4 hidden sm:block" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {INTERACTIVE_LABS.map((lab) => {
+              const Icon = lab.icon;
+              return (
+                <Link
+                  key={lab.href}
+                  to={lab.href}
+                  onClick={() => playClickSfx()}
+                  className="glass-card rounded-2xl p-4 flex items-start gap-3 hover:-translate-y-0.5 hover:shadow-md transition-all border border-border/50 group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-bold text-primary/90 tracking-wide">{lab.code}</span>
+                    <h3 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
+                      {lang === "ar" ? lab.title_ar : lab.title_en}
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                      {lang === "ar" ? lab.desc_ar : lab.desc_en}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Compact SEO Footer with direct internal links to student tools */}
+        <footer className="mt-12 pt-6 border-t border-border/50 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+          <p>
+            {lang === "ar"
+              ? "CIC Cloud — منصة تعليمية مفتوحة لطلاب علوم الحاسب وتكنولوجيا المعلومات"
+              : "CIC Cloud — Open CS & IT Learning Platform"}
+          </p>
+          <nav aria-label={lang === "ar" ? "أدوات المنصة" : "Platform Tools"} className="flex flex-wrap items-center gap-3">
+            <Link to="/schedule" className="inline-flex items-center gap-1 hover:text-primary transition-colors">
+              <CalendarClock className="w-3.5 h-3.5" />
+              {lang === "ar" ? "منشئ الجدول" : "Schedule Builder"}
+            </Link>
+            <Link to="/calendar" className="inline-flex items-center gap-1 hover:text-primary transition-colors">
+              <Calendar className="w-3.5 h-3.5" />
+              {lang === "ar" ? "التقويم الأكاديمي" : "Calendar"}
+            </Link>
+            <Link to="/links" className="inline-flex items-center gap-1 hover:text-primary transition-colors">
+              <Link2 className="w-3.5 h-3.5" />
+              {lang === "ar" ? "روابط مهمة" : "Important Links"}
+            </Link>
+            <Link to="/bachelor-tech" className="hover:text-primary transition-colors">
+              {lang === "ar" ? "بكالوريا تكنولوجيا" : "Bachelor Tech"}
+            </Link>
+          </nav>
+        </footer>
       </div>
-    </div>
+    </main>
   );
 };
 

@@ -520,7 +520,7 @@ const SchedulePage = () => {
   const renderExportTable = (data: Record<string, Record<string, MergedEntry[]>>, days: string[], title: string) => (
     <div ref={commonScheduleRef} style={{ backgroundColor: "#ffffff", padding: "32px", fontFamily: "'Cairo', sans-serif", direction: "rtl", minWidth: "900px" }}>
       <div style={{ textAlign: "center", marginBottom: "24px" }}>
-        <h1 style={{ fontSize: "32px", fontWeight: "800", color: "#0891b2", margin: 0 }}>CIC</h1>
+        <div style={{ fontSize: "32px", fontWeight: "800", color: "#0891b2", margin: 0 }}>CIC</div>
         <p style={{ fontSize: "14px", color: "#64748b", margin: "4px 0 0" }}>CA Interactive Cloud</p>
       </div>
       
@@ -826,7 +826,7 @@ const SchedulePage = () => {
                 <div style={{ position: "absolute", left: "-9999px", top: 0 }}>
                   <div ref={scheduleRef} style={{ backgroundColor: "#ffffff", padding: "32px", fontFamily: "'Cairo', sans-serif", direction: "rtl", minWidth: "900px" }}>
                     <div style={{ textAlign: "center", marginBottom: "24px" }}>
-                      <h1 style={{ fontSize: "32px", fontWeight: "800", color: "#0891b2", margin: 0 }}>CIC</h1>
+                      <div style={{ fontSize: "32px", fontWeight: "800", color: "#0891b2", margin: 0 }}>CIC</div>
                       <p style={{ fontSize: "14px", color: "#64748b", margin: "4px 0 0" }}>CA Interactive Cloud</p>
                     </div>
 
@@ -1016,7 +1016,7 @@ const SchedulePage = () => {
                 <div style={{ position: "absolute", left: "-9999px", top: 0 }}>
                   <div ref={optimizedScheduleRef} style={{ backgroundColor: "#ffffff", padding: "32px", fontFamily: "'Cairo', sans-serif", direction: "rtl", minWidth: "900px" }}>
                     <div style={{ textAlign: "center", marginBottom: "24px" }}>
-                      <h1 style={{ fontSize: "32px", fontWeight: "800", color: "#0891b2", margin: 0 }}>CIC</h1>
+                      <div style={{ fontSize: "32px", fontWeight: "800", color: "#0891b2", margin: 0 }}>CIC</div>
                       <p style={{ fontSize: "14px", color: "#64748b", margin: "4px 0 0" }}>CA Interactive Cloud</p>
                     </div>
                     

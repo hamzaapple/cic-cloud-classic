@@ -17,6 +17,46 @@ import {
   normalizePushDept,
   type PushDispatchResult,
 } from "./web-push-worker";
+import {
+  buildLlmsTxt,
+  buildRobotsTxt,
+  buildSitemapXml,
+  injectEdgeSeoIntoHtml,
+  isSearchCrawler,
+  resolveEdgeSeo,
+  type EdgeCourseRow,
+} from "./seo-worker";
+
+// Lightweight 5-minute isolate cache for course list used by Edge SEO & /sitemap.xml
+let seoCoursesCache: { rows: EdgeCourseRow[]; expiresAt: number } | null = null;
+
+async function loadSeoCourses(env: Env): Promise<EdgeCourseRow[]> {
+  const now = Date.now();
+  if (seoCoursesCache && seoCoursesCache.expiresAt > now) {
+    return seoCoursesCache.rows;
+  }
+  try {
+    const { results } = await env.DB.prepare(
+      "SELECT id, name, code, description, description_ar, department_id, academic_year, semester, created_at FROM courses ORDER BY academic_year ASC, semester ASC, created_at ASC"
+    ).all();
+    const rows = (results || []) as unknown as EdgeCourseRow[];
+    seoCoursesCache = { rows, expiresAt: now + 5 * 60 * 1000 };
+    return rows;
+  } catch {
+    return seoCoursesCache?.rows || [];
+  }
+}
+
+function routeNeedsCourseCatalog(pathname: string): boolean {
+  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+  if (clean.startsWith("/course/") || clean.startsWith("/year/")) return true;
+  const parts = clean.split("/").filter(Boolean);
+  return (
+    (parts.length === 3 || parts.length === 4) &&
+    ["1", "2", "3", "4", "2b"].includes(parts[0]) &&
+    (parts[1] === "1" || parts[1] === "2")
+  );
+}
 
 interface R2HttpMetadata {
   contentType?: string;
@@ -3290,6 +3330,60 @@ self.addEventListener("activate", (event) => {
       });
     }
 
+    // SEO: Normalize trailing slashes on non-root, non-API, non-PDF viewer GET/HEAD routes -> 301
+    if (
+      (request.method === "GET" || request.method === "HEAD") &&
+      url.pathname.length > 1 &&
+      url.pathname.endsWith("/") &&
+      !url.pathname.startsWith("/api/") &&
+      !url.pathname.startsWith("/pdfjs-viewer/")
+    ) {
+      const trimmed = url.pathname.replace(/\/+$/, "") || "/";
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: `${url.origin}${trimmed}${url.search}`,
+          "Cache-Control": "public, max-age=3600",
+        },
+      });
+    }
+
+    // SEO: Dynamic /robots.txt, /sitemap.xml, and /llms.txt (AI Search / GEO)
+    if (url.pathname === "/robots.txt" && (request.method === "GET" || request.method === "HEAD")) {
+      const body = buildRobotsTxt();
+      return new Response(request.method === "HEAD" ? null : body, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "public, max-age=3600, s-maxage=3600",
+        },
+      });
+    }
+
+    if (url.pathname === "/sitemap.xml" && (request.method === "GET" || request.method === "HEAD")) {
+      const courses = await loadSeoCourses(env);
+      const xml = buildSitemapXml(courses);
+      return new Response(request.method === "HEAD" ? null : xml, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/xml; charset=utf-8",
+          "Cache-Control": "public, max-age=3600, s-maxage=3600",
+        },
+      });
+    }
+
+    if (url.pathname === "/llms.txt" && (request.method === "GET" || request.method === "HEAD")) {
+      const courses = await loadSeoCourses(env);
+      const txt = buildLlmsTxt(courses);
+      return new Response(request.method === "HEAD" ? null : txt, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "public, max-age=3600, s-maxage=3600",
+        },
+      });
+    }
+
     // CORS preflight for all /api/* routes
     if (url.pathname.startsWith("/api/") && request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: getCorsHeaders(request) });
@@ -3482,22 +3576,49 @@ self.addEventListener("activate", (event) => {
       return new Response(assetRes.body, { status: assetRes.status, headers });
     }
 
-    // For all SPA HTML pages: enforce no-store so mobile browsers/ISPs never serve stale index.html,
-    // and trigger a safe ONE-TIME HTTP cache purge (Clear-Site-Data: "cache") for every user who has not
-    // yet migrated to cache version 3 (preserves localStorage, auth tokens, progress & offline PDFs!).
+    // For all SPA HTML pages: inject route-specific Edge SEO metadata, JSON-LD & pre-hydration semantic shell,
+    // return true HTTP 404 on unknown routes (no Soft-404s), and preserve safe one-time cache migration for browsers.
     const assetRes = await env.ASSETS.fetch(request);
     const contentType = (assetRes.headers.get("Content-Type") || "").toLowerCase();
-    if (contentType.includes("text/html") && (request.method === "GET" || request.method === "HEAD")) {
+    if (
+      contentType.includes("text/html") &&
+      (request.method === "GET" || request.method === "HEAD") &&
+      !url.pathname.startsWith("/pdfjs-viewer/")
+    ) {
+      const courses = routeNeedsCourseCatalog(url.pathname) ? await loadSeoCourses(env) : [];
+      const seoMeta = resolveEdgeSeo(url.pathname, courses);
       const headers = new Headers(assetRes.headers);
-      headers.set("Cache-Control", "no-cache, no-store, must-revalidate");
-      headers.set("Pragma", "no-cache");
-      const cookieHeader = request.headers.get("Cookie") || "";
-      const hasMigratedCache = /(?:^|;\s*)cic_cv=3(?:;|$)/.test(cookieHeader);
-      if (!hasMigratedCache) {
-        headers.set("Clear-Site-Data", '"cache"');
-        headers.append("Set-Cookie", "cic_cv=3; Path=/; Max-Age=31536000; SameSite=Lax; Secure");
+      headers.delete("Content-Length");
+      headers.delete("ETag");
+      headers.set("Content-Type", "text/html; charset=utf-8");
+
+      if (seoMeta.xRobotsTag) {
+        headers.set("X-Robots-Tag", seoMeta.xRobotsTag);
       }
-      return new Response(assetRes.body, { status: assetRes.status, headers });
+
+      const isBot = isSearchCrawler(request.headers.get("User-Agent") || "");
+      if (isBot) {
+        // Give search & social crawlers clean cacheable responses without Clear-Site-Data or Set-Cookie noise
+        headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+        headers.delete("Pragma");
+      } else {
+        headers.set("Cache-Control", "no-cache, no-store, must-revalidate");
+        headers.set("Pragma", "no-cache");
+        const cookieHeader = request.headers.get("Cookie") || "";
+        const hasMigratedCache = /(?:^|;\s*)cic_cv=3(?:;|$)/.test(cookieHeader);
+        if (!hasMigratedCache) {
+          headers.set("Clear-Site-Data", '"cache"');
+          headers.append("Set-Cookie", "cic_cv=3; Path=/; Max-Age=31536000; SameSite=Lax; Secure");
+        }
+      }
+
+      if (request.method === "HEAD") {
+        return new Response(null, { status: seoMeta.status, headers });
+      }
+
+      const rawHtml = await assetRes.text();
+      const rewrittenHtml = injectEdgeSeoIntoHtml(rawHtml, seoMeta);
+      return new Response(rewrittenHtml, { status: seoMeta.status, headers });
     }
 
     return assetRes;

@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useSeo, buildBreadcrumbJsonLd, SITE_NAME, SITE_ORIGIN } from "@/lib/seo";
 import {
   Code2,
   Play,
@@ -313,6 +314,61 @@ export default function LearnCSharpPage() {
   }, [lessons, lessonId]);
 
   const lesson: W3Lesson | undefined = lessons[activeLessonIndex];
+
+  useSeo(
+    lessonId && lesson
+      ? {
+          title: `${lesson.titleAr} — ${lesson.titleEn} | تعلم لغة C# و OOP | CIC Cloud`,
+          description:
+            arLessons?.[lesson.id]?.summaryAr ||
+            `شرح تفاعلي لدرس ${lesson.titleAr} (${lesson.titleEn}) ضمن مسار تعلم لغة C# والبرمجة كائنية التوجه OOP (CS 210) مع محرر كود مباشر على CIC Cloud.`,
+          keywords: `${lesson.titleAr}, ${lesson.titleEn}, تعلم سي شارب, شرح C# بالعربي, OOP, CS 210, CIC Cloud`,
+          canonicalPath: `/learn/csharp/${lesson.id}`,
+          ogType: "article",
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "LearningResource",
+              name: `${lesson.titleAr} (${lesson.titleEn})`,
+              description: arLessons?.[lesson.id]?.summaryAr || lesson.titleEn,
+              inLanguage: ["ar", "en"],
+              learningResourceType: "Interactive Lesson",
+              isAccessibleForFree: true,
+              url: `${SITE_ORIGIN}/learn/csharp/${lesson.id}`,
+              provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+            },
+            buildBreadcrumbJsonLd([
+              { name: "الرئيسية", path: "/" },
+              { name: "تعلم لغة C# و OOP", path: "/learn/csharp" },
+              { name: lesson.titleAr, path: `/learn/csharp/${lesson.id}` },
+            ]),
+          ],
+        }
+      : {
+          title: "تعلم لغة C# و OOP بالعربي مع محرر كود تفاعلي (137 درس) | CIC Cloud",
+          description:
+            "مسار تفاعلي متكامل لتعلم لغة C# والبرمجة كائنية التوجه OOP بالعربي والإنجليزي (137 درساً + تمارين تفاعلية + تشغيل الكود أونلاين) — منهج CS 210.",
+          keywords: "تعلم سي شارب, شرح C# بالعربي, كورس OOP سي شارب, CS 210, محرر سي شارب اونلاين, CIC Cloud",
+          canonicalPath: "/learn/csharp",
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "Course",
+              name: "تعلم لغة C# و OOP التفاعلي — Interactive C# Course (CS 210)",
+              courseCode: "CS 210",
+              isAccessibleForFree: true,
+              inLanguage: ["ar", "en"],
+              url: `${SITE_ORIGIN}/learn/csharp`,
+              provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+            },
+            buildBreadcrumbJsonLd([
+              { name: "الرئيسية", path: "/" },
+              { name: "تعلم لغة C# و OOP", path: "/learn/csharp" },
+            ]),
+          ],
+        },
+    [lessonId, lesson?.id, arLessons?.[lesson?.id || ""]?.summaryAr]
+  );
   const syllabusMeta = useMemo(
     () => (lesson ? getCs210LessonMeta(lesson) : null),
     [lesson]

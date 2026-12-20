@@ -1,14 +1,36 @@
+# CIC Cloud — robots.txt
 User-agent: Googlebot
 Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /api/
+Disallow: /pdfjs-viewer/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /api/
+Disallow: /pdfjs-viewer/
 
-User-agent: Twitterbot
+User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /api/
 
-User-agent: facebookexternalhit
+User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /api/
 
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /api/
+Disallow: /pdfjs-viewer/
+
+Sitemap: https://cic-cloud.com/sitemap.xml
+Host: https://cic-cloud.com

@@ -16,6 +16,7 @@ import OfflineBanner from "./components/OfflineBanner";
 import OfflineIntroPrompt from "./components/OfflineIntroPrompt";
 import { DesignProvider } from "./hooks/use-design";
 import { DesignMagicOverlay } from "./components/DesignMagicOverlay";
+import { RouteSeoSync } from "./lib/seo";
 
 // Keep landing & core year-tree routes instant; lazy-load heavier pages for tiny initial bundle!
 import Index from "./pages/Index";
@@ -180,6 +181,7 @@ const AppContent = () => {
 
   return (
     <>
+      <RouteSeoSync />
       <div className="fixed inset-0 pointer-events-none z-0 ambient-mesh" />
       <Navbar />
       <OfflineBanner />

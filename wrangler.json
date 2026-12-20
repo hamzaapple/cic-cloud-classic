@@ -15,6 +15,7 @@
       "!/fonts/*",
       "!/data/*",
       "!/logo.png",
+      "!/og-image.png",
       "!/pwa-*",
       "!/icon-*",
       "!/favicon*",

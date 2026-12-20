@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
 import { db, fallbackCourses, fallbackDepartments } from "@/lib/store";
 import { playClickSfx } from "@/hooks/use-sfx";
+import { isCrawlerUserAgent } from "@/lib/seo";
 
 interface Props {
   /** Force the picker open even when a year is already saved */
@@ -39,21 +40,29 @@ const YearPickerModal = ({ open, onClose }: Props) => {
     return () => window.removeEventListener("cic-open-year-picker", onOpenPicker);
   }, [year]);
 
-  // Never auto-show the picker on admin/auth pages, nor when directly opening year/course/slug course pages
+  // Never auto-show the picker on admin/auth pages, search crawlers, interactive learning labs,
+  // utility pages, or when directly opening year/course/slug course pages (prevents intrusive interstitials for SEO).
   const pathParts = location.pathname.split("/").filter(Boolean);
   const isSlugCourseRoute =
     pathParts.length >= 3 &&
     ["1", "2", "3", "4", "2b"].includes(pathParts[0]) &&
     ["1", "2"].includes(pathParts[1]);
-  const isNavigatingYear =
+  const isDirectContentRoute =
     location.pathname.startsWith("/year/") ||
     location.pathname.startsWith("/course/") ||
+    location.pathname.startsWith("/learn") ||
+    location.pathname === "/schedule" ||
+    location.pathname === "/calendar" ||
+    location.pathname === "/links" ||
+    location.pathname === "/bachelor-tech" ||
     isSlugCourseRoute;
   const isAdminRoute = location.pathname.startsWith("/admin") || location.pathname.startsWith("/login");
+  const isBot = isCrawlerUserAgent();
   const isForcedOpen = Boolean(open || manualOpen);
   const visible =
     !isAdminRoute &&
-    (isForcedOpen || (!isNavigatingYear && (!year || !localStorage.getItem("cic_dept_context"))));
+    !isBot &&
+    (isForcedOpen || (!isDirectContentRoute && (!year || !localStorage.getItem("cic_dept_context"))));
 
   const handleClose = () => {
     setManualOpen(false);

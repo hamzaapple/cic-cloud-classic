@@ -4,6 +4,7 @@ import { HardDriveDownload, X, WifiOff, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { useOfflineStorage } from "@/hooks/use-offline-storage";
+import { isCrawlerUserAgent } from "@/lib/seo";
 
 const LS_KEY = "cic_offline_intro_seen";
 
@@ -13,7 +14,7 @@ const OfflineIntroPrompt = () => {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    if (!isSupported) return;
+    if (!isSupported || isCrawlerUserAgent()) return;
     // Show only once — after the user has been on the site for 5 seconds
     const seen = localStorage.getItem(LS_KEY);
     if (seen) return;

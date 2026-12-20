@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useSeo, buildBreadcrumbJsonLd, SITE_NAME, SITE_ORIGIN } from "@/lib/seo";
 import { playClickSfx } from "@/hooks/use-sfx";
 import { runAsmCode, type AsmRunResult } from "@/lib/asm-runner";
 import {
@@ -304,6 +305,61 @@ export default function LearnAssemblyPage() {
   const lesson: W3Lesson | undefined = lessons[activeLessonIndex];
   const prevLesson = activeLessonIndex > 0 ? lessons[activeLessonIndex - 1] : null;
   const nextLesson = activeLessonIndex < lessons.length - 1 ? lessons[activeLessonIndex + 1] : null;
+
+  useSeo(
+    lessonId && lesson
+      ? {
+          title: `${lesson.titleAr} — ${lesson.titleEn} | تعلم 8086 Assembly | CIC Cloud`,
+          description:
+            arLessons?.[lesson.id]?.summaryAr ||
+            `شرح تفاعلي لدرس ${lesson.titleAr} (${lesson.titleEn}) في لغة التجميع 8086 Assembly وتنظيم الحاسب (CS 220) مع محاكي معالج 8086 على CIC Cloud.`,
+          keywords: `${lesson.titleAr}, ${lesson.titleEn}, شرح 8086 Assembly بالعربي, تنظيم الحاسب, CS 220, CIC Cloud`,
+          canonicalPath: `/learn/assembly/${lesson.id}`,
+          ogType: "article",
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "LearningResource",
+              name: `${lesson.titleAr} (${lesson.titleEn})`,
+              description: arLessons?.[lesson.id]?.summaryAr || lesson.titleEn,
+              inLanguage: ["ar", "en"],
+              learningResourceType: "Interactive Lesson",
+              isAccessibleForFree: true,
+              url: `${SITE_ORIGIN}/learn/assembly/${lesson.id}`,
+              provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+            },
+            buildBreadcrumbJsonLd([
+              { name: "الرئيسية", path: "/" },
+              { name: "تعلم 8086 Assembly", path: "/learn/assembly" },
+              { name: lesson.titleAr, path: `/learn/assembly/${lesson.id}` },
+            ]),
+          ],
+        }
+      : {
+          title: "تعلم 8086 Assembly وتنظيم الحاسب بالعربي مع محاكي تفاعلي | CIC Cloud",
+          description:
+            "شرح تفاعلي كامل لمادة تنظيم الحاسب ولغة التجميع 8086 Assembly (24 درساً + محاكي معالج 8086 داخل المتصفح + تمارين محلولة) — منهج CS 220.",
+          keywords: "شرح 8086 Assembly بالعربي, تنظيم الحاسب, Computer Organization, CS 220, محاكي 8086 اونلاين, CIC Cloud",
+          canonicalPath: "/learn/assembly",
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "Course",
+              name: "تعلم 8086 Assembly وتنظيم الحاسب — Computer Organization (CS 220)",
+              courseCode: "CS 220",
+              isAccessibleForFree: true,
+              inLanguage: ["ar", "en"],
+              url: `${SITE_ORIGIN}/learn/assembly`,
+              provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+            },
+            buildBreadcrumbJsonLd([
+              { name: "الرئيسية", path: "/" },
+              { name: "تعلم 8086 Assembly", path: "/learn/assembly" },
+            ]),
+          ],
+        },
+    [lessonId, lesson?.id, arLessons?.[lesson?.id || ""]?.summaryAr]
+  );
 
   const markCompleted = (id: string, forceComplete = false) => {
     setCompletedIds((prev) => {

@@ -23,6 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { playClickSfx } from "@/hooks/use-sfx";
+import { useSeo, buildBreadcrumbJsonLd, SITE_NAME, SITE_ORIGIN } from "@/lib/seo";
 import {
   loadFpBundle,
   loadFpArabicLessons,
@@ -185,6 +186,61 @@ export default function LearnFileProcessingPage() {
   const lesson: W3Lesson | undefined = lessons[activeLessonIndex];
   const prevLesson = activeLessonIndex > 0 ? lessons[activeLessonIndex - 1] : null;
   const nextLesson = activeLessonIndex < lessons.length - 1 ? lessons[activeLessonIndex + 1] : null;
+
+  useSeo(
+    lessonId && lesson
+      ? {
+          title: `${lesson.titleAr} — ${lesson.titleEn} | معالجة الملفات CS 221 | CIC Cloud`,
+          description:
+            arLessons?.[lesson.id]?.summaryAr ||
+            `شرح تفاعلي لدرس ${lesson.titleAr} (${lesson.titleEn}) ضمن مادة معالجة الملفات File Processing (CS 221) مع محاكي FileStream و Primary Index على CIC Cloud.`,
+          keywords: `${lesson.titleAr}, ${lesson.titleEn}, معالجة الملفات, File Processing, CS 221, FileStream, CIC Cloud`,
+          canonicalPath: `/learn/file-processing/${lesson.id}`,
+          ogType: "article",
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "LearningResource",
+              name: `${lesson.titleAr} (${lesson.titleEn})`,
+              description: arLessons?.[lesson.id]?.summaryAr || lesson.titleEn,
+              inLanguage: ["ar", "en"],
+              learningResourceType: "Interactive Lesson",
+              isAccessibleForFree: true,
+              url: `${SITE_ORIGIN}/learn/file-processing/${lesson.id}`,
+              provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+            },
+            buildBreadcrumbJsonLd([
+              { name: "الرئيسية", path: "/" },
+              { name: "معالجة الملفات CS 221", path: "/learn/file-processing" },
+              { name: lesson.titleAr, path: `/learn/file-processing/${lesson.id}` },
+            ]),
+          ],
+        }
+      : {
+          title: "شرح معالجة الملفات File Processing بالعربي مع محاكي FileStream | CIC Cloud",
+          description:
+            "مسار تعليمي تفاعلي لمادة معالجة الملفات File Processing (CS 221): شرح FileStream، الفهارس الأولية Primary Index، الوصول المتسلسل والعشوائي مع محاكي تفاعلي وتمارين.",
+          keywords: "شرح File Processing بالعربي, معالجة الملفات, CS 221, FileStream C#, Primary Index, CIC Cloud",
+          canonicalPath: "/learn/file-processing",
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "Course",
+              name: "معالجة الملفات — File Processing Interactive Course (CS 221)",
+              courseCode: "CS 221",
+              isAccessibleForFree: true,
+              inLanguage: ["ar", "en"],
+              url: `${SITE_ORIGIN}/learn/file-processing`,
+              provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+            },
+            buildBreadcrumbJsonLd([
+              { name: "الرئيسية", path: "/" },
+              { name: "معالجة الملفات CS 221", path: "/learn/file-processing" },
+            ]),
+          ],
+        },
+    [lessonId, lesson?.id, arLessons?.[lesson?.id || ""]?.summaryAr]
+  );
 
   // Contextual embedded simulator tab for Labs 4–8 lessons
   const contextualSimTab = useMemo<"filemode" | "sequential" | "index" | null>(() => {
