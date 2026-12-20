@@ -19,7 +19,7 @@ export interface SeoConfig {
 
 export function isCrawlerUserAgent(): boolean {
   if (typeof navigator === "undefined") return false;
-  return /googlebot|bingbot|slurp|duckduckbot|baiduspider|yandex|facebot|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|applebot|oai-searchbot|gptbot|perplexitybot|claudebot|lighthouse|pagespeed|chrome-lighthouse/i.test(
+  return /googlebot|google-extended|bingbot|slurp|duckduckbot|baiduspider|yandex|facebot|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|applebot|oai-searchbot|chatgpt-user|gptbot|perplexitybot|claudebot|lighthouse|pagespeed|chrome-lighthouse/i.test(
     navigator.userAgent || ""
   );
 }

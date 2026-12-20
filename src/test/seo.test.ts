@@ -158,6 +158,7 @@ describe("Edge SEO Engine (src/seo-worker.ts)", () => {
     expect(llms).toContain(`${SITE_ORIGIN}/learn/physics-lab`);
 
     expect(isSearchCrawler("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")).toBe(true);
+    expect(isSearchCrawler("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot")).toBe(true);
     expect(isSearchCrawler("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1")).toBe(false);
   });
 });

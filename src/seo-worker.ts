@@ -219,7 +219,7 @@ export function escapeXml(str: string): string {
 
 export function isSearchCrawler(userAgent: string): boolean {
   if (!userAgent) return false;
-  return /googlebot|bingbot|slurp|duckduckbot|baiduspider|yandex|sogou|exabot|facebot|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|applebot|oai-searchbot|gptbot|perplexitybot|claudebot|anthropic-ai|bytespider|petalbot|semrushbot|ahrefsbot|lighthouse|pagespeed|chrome-lighthouse/i.test(
+  return /googlebot|google-extended|bingbot|slurp|duckduckbot|baiduspider|yandex|sogou|exabot|facebot|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|applebot|oai-searchbot|chatgpt-user|gptbot|perplexitybot|claudebot|anthropic-ai|meta-externalagent|bytespider|petalbot|semrushbot|ahrefsbot|lighthouse|pagespeed|chrome-lighthouse/i.test(
     userAgent
   );
 }
@@ -978,6 +978,12 @@ export function buildRobotsTxt(): string {
     "Disallow: /pdfjs-viewer/",
     "",
     "User-agent: OAI-SearchBot",
+    "Allow: /",
+    "Disallow: /admin",
+    "Disallow: /login",
+    "Disallow: /api/",
+    "",
+    "User-agent: ChatGPT-User",
     "Allow: /",
     "Disallow: /admin",
     "Disallow: /login",
