@@ -61,7 +61,10 @@ describe("Secret-Backed Multi-Provider AI Router (functions/api/gemini.ts)", () 
     const req = new Request("https://cic-cloud.com/api/gemini", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: "احسب 4!" }),
+      body: JSON.stringify({
+        prompt: "(130)_10 -> (82)_16 ازاي",
+        listContent: "كود الطالب: int main() { long fact = 1; }",
+      }),
     });
 
     const res = await onRequestPost({

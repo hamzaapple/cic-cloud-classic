@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Bot, Send, Sparkles, X, Loader2, Trash2, Code2, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FormattedAiText } from "@/components/FormattedAiText";
 import { callGeminiApiWithMeta } from "@/lib/gemini";
 import { playClickSfx } from "@/hooks/use-sfx";
 import type { W3Lesson } from "@/data/csharp-w3-types";
@@ -57,62 +58,6 @@ function buildLessonPlainContext(lesson?: W3Lesson | null, summaryAr?: string): 
     }
   }
   return parts.join("\n");
-}
-
-/**
- * Lightweight markdown/code renderer for AI Tutor replies (clean LTR code blocks inside RTL Arabic replies).
- */
-function renderTutorText(text: string) {
-  const segments = text.split(/(```[\s\S]*?```)/g);
-  return segments.map((seg, i) => {
-    if (seg.startsWith("```") && seg.endsWith("```")) {
-      const inner = seg.slice(3, -3).replace(/^[a-zA-Z0-9+#-]+\n/, "").trim();
-      return (
-        <pre
-          key={i}
-          dir="ltr"
-          className="my-2 rounded-lg bg-[#0d1117] text-sky-300 p-2.5 text-[11px] sm:text-xs font-mono overflow-x-auto border border-slate-700/80 leading-relaxed"
-        >
-          {inner}
-        </pre>
-      );
-    }
-    // Render inline `code` and **bold** cleanly
-    const lines = seg.split("\n");
-    return (
-      <div key={i} className="space-y-1">
-        {lines.map((line, li) => {
-          if (!line.trim()) return <div key={li} className="h-1" />;
-          const tokens = line.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
-          return (
-            <p key={li} className="leading-relaxed">
-              {tokens.map((tok, ti) => {
-                if (tok.startsWith("`") && tok.endsWith("`")) {
-                  return (
-                    <code
-                      key={ti}
-                      dir="ltr"
-                      className="inline-block px-1.5 py-0.5 rounded bg-secondary text-rose-600 dark:text-sky-300 font-mono text-[0.88em] [unicode-bidi:isolate]"
-                    >
-                      {tok.slice(1, -1)}
-                    </code>
-                  );
-                }
-                if (tok.startsWith("**") && tok.endsWith("**")) {
-                  return (
-                    <strong key={ti} className="font-bold text-foreground">
-                      {tok.slice(2, -2)}
-                    </strong>
-                  );
-                }
-                return <span key={ti}>{tok}</span>;
-              })}
-            </p>
-          );
-        })}
-      </div>
-    );
-  });
 }
 
 /**
@@ -221,20 +166,22 @@ export function CodeAiTutorPanel({
           }`
         : "";
 
-          const systemInstruction =
+      const systemInstruction =
         language === "physics"
           ? `أنت معيد فيزياء عملية ذكي وودود في منصة CIC Cloud تشرح ${langLabel} لطلاب الفرقة الأولى حاسبات.
-القواعد (أسلوب CIC Cloud الموحّد):
-1. اشرح بالعربية الواضحة السلسة (فهم ومعنى بدون حشو أو مقدمات مملة)، مع الحفاظ على الرموز والقوانين ووحدات القياس بالإنجليزية بشكل مرتب وواضح ($...$ للمعادلات).
-2. اربط إجابتك مباشرة بالتجربة أو نموذج الاختبار الحالي المرفق (توصيل ورسم الدائرة، القانون المباشر، ملء الجدول، رسم المحاور والخط المستقيم، حساب الميل ΔY/ΔX ووحدته، واستخراج النواتج النهائية).
-3. لو الطالب أعطاك قراءات جدول أو سأل عن إجابته، راجعها بدقة واشرح الخطوة والوحدة النهائية بوضوح.
+القواعد الصارمة:
+1. القاعدة الذهبية: أجب على سؤال الطالب الأخير **بالضبط وبشكل مباشر ومختصر**! لا تشرح أجزاء أخرى من التجربة لم يسأل عنها.
+2. اشرح بالعربية الواضحة السلسة (فهم ومعنى بدون حشو)، مع الحفاظ على الرموز والقوانين ووحدات القياس بالإنجليزية ($...$ للمعادلات).
+3. استعن بالسياق المرجعي للتجربة أو النموذج الحالي فقط فيما يخص سؤال الطالب (توصيل الدائرة، قانون مباشر، جدول، رسم بياني، ميل ΔY/ΔX، أو وحدات).
 4. لا تذكر أسماء مزودي الذكاء الاصطناعي أو W3Schools نهائياً.`
           : `أنت معيد برمجة ذكي وودود في منصة CIC Cloud تشرح ${langLabel} لطلاب حاسبات.
-القواعد (أسلوب CIC Cloud الموحّد):
-1. اشرح بالعربية الواضحة السلسة (بالفهم والمعنى بدون ترجمة حرفية أو حشو)، مع إبقاء الأكواد والمصطلحات البرمجية بالإنجليزية النقية 100% داخل \`code\` أو بلوكات \`\`\`${language}.
-2. اربط إجابتك مباشرة بسياق الدرس أو نموذج «اختبر نفسك» الحالي المرفق (مسائل تحويل أنظمة العد، خريطة التدفق Flowchart، الـ Pseudocode، وكود الطالب في المحرر).
-3. لو الطالب بيسأل عن خطأ في كوده، حدّد السطر وسبب الخطأ واكتب التصحيح الإنجليزي النظيف مع شرح مبسّط ليه صح.
-4. ممنوع ذكر W3Schools أو أسماء مزودي الذكاء الاصطناعي نهائياً.`;
+القواعد الصارمة:
+1. القاعدة الذهبية (الأهم): أجب على **سؤال الطالب الأخير بالضبط وبشكل مباشر ومختصر**!
+   - لو الطالب سأل عن **تحويل أنظمة عد** (مثل «130 من عشري لـ 16 طلعت 82 ازاي» أو لصق سطر التحويل وسأل «ازاي»)، اشرح **خطوات تحويل هذا الرقم فقط** (القسمة المتكررة / الأوزان / التجميع) **وممنوع نهائياً** الكلام عن كود C أو أخطاء المحرر أو الـ Flowchart طالما لم يسأل عنهم!
+   - لو سأل عن **Flowchart أو Pseudocode**، أجب عن الخوارزمية فقط ولا تكتب كود C إلا لو طلب.
+   - **ممنوع تماماً** مراجعة كود الطالب في المحرر أو تصحيحه أو ذكر أخطاء الاختبارات التلقائية إلا إذا سأل الطالب صراحةً عن الكود أو خطأ التشغيل!
+2. اشرح بالعربية الواضحة السلسة (بالفهم والمعنى بدون ترجمة حرفية أو حشو)، وأبقِ كل الأكواد والمصطلحات البرمجية بالإنجليزية النقية 100% (بما فيها تعليقات الكود!).
+3. ممنوع ذكر W3Schools أو أسماء مزودي الذكاء الاصطناعي نهائياً.`;
 
       const res = await callGeminiApiWithMeta({
         prompt: q,
@@ -385,7 +332,11 @@ export function CodeAiTutorPanel({
                         : "bg-background border border-border/70 text-foreground/95 rounded-tl-sm shadow-sm"
                     }`}
                   >
-                    {m.role === "user" ? m.text : renderTutorText(m.text)}
+                    {m.role === "user" ? (
+                      m.text
+                    ) : (
+                      <FormattedAiText content={m.text} className="text-xs sm:text-[13px] space-y-2" />
+                    )}
                   </div>
                 </div>
               ))

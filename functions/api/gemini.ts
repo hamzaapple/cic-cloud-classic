@@ -203,12 +203,21 @@ export async function onRequestPost(context: { request: Request; env: GeminiEnv 
       }
     }
 
-    // 3. Build Live-Verified Automatic Multi-Provider Chain
-    // A. Groq (blazing fast 500ms-1.6s, live-verified active catalog)
-    const groqCandidates: ProviderCandidate[] = [];
+    // 3. Build Live-Verified Automatic Multi-Provider Chain (Smartest models FIRST!)
+    // A. Groq Flagship (120B first for top-tier reasoning & Arabic intent, then fast 27B/20B backups)
+    const groqPrimary: ProviderCandidate[] = [];
+    const groqSecondary: ProviderCandidate[] = [];
     if (groqKey) {
-      ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'allam-2-7b'].forEach((model) => {
-        groqCandidates.push({
+      groqPrimary.push({
+        name: 'Groq_openai/gpt-oss-120b',
+        providerGroup: 'groq',
+        type: 'openai_compatible',
+        url: 'https://api.groq.com/openai/v1/chat/completions',
+        apiKey: groqKey,
+        model: 'openai/gpt-oss-120b',
+      });
+      ['qwen/qwen3.8-27b', 'openai/gpt-oss-20b', 'allam-2-7b'].forEach((model) => {
+        groqSecondary.push({
           name: `Groq_${model}`,
           providerGroup: 'groq',
           type: 'openai_compatible',
@@ -219,7 +228,7 @@ export async function onRequestPost(context: { request: Request; env: GeminiEnv 
       });
     }
 
-    // B. Gemini Multi-Key Rotation (800ms-2s, native PDF vision + strong Arabic/LaTeX)
+    // B. Gemini Multi-Key Rotation (800ms-2s, native PDF vision + sharp Arabic/Math/Intent)
     const geminiCandidates: ProviderCandidate[] = [];
     const geminiModels = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash'];
     geminiModels.forEach((model) => {
@@ -239,8 +248,8 @@ export async function onRequestPost(context: { request: Request; env: GeminiEnv 
     const openRouterCandidates: ProviderCandidate[] = [];
     if (openRouterKey) {
       [
-        'nvidia/nemotron-3.5-super-vl:free',
         'z-ai/glm-5.3:free',
+        'nvidia/nemotron-3.5-super-vl:free',
         'nvidia/nemotron-3.5-lightning:free',
         'google/gemma-4-26b-a4b-it:free',
         'google/gemma-4-31b-it:free',
@@ -303,12 +312,12 @@ export async function onRequestPost(context: { request: Request; env: GeminiEnv 
     }
 
     // Smart automatic ordering:
-    // - Inline PDF vision requests -> Gemini first, then Groq -> OpenRouter -> Cerebras
-    // - Fast text/code/exam/chat requests -> Groq first (500ms) -> Gemini (800ms) -> OpenRouter (4s) -> Cerebras
+    // - Inline PDF vision requests -> Gemini first, then Groq 120B -> Groq fast -> OpenRouter -> Cerebras
+    // - Text/code/exam/chat requests -> Groq 120B (1.5s) -> Gemini Flash-Lite (0.8s) -> Groq 27B/20B -> OpenRouter -> Cerebras
     const candidates: ProviderCandidate[] =
       pdfInlineData || (pdfUrl && !hasRichPdfText)
-        ? [...geminiCandidates, ...groqCandidates, ...openRouterCandidates, ...cerebrasCandidates, ...extraCandidates]
-        : [...groqCandidates, ...geminiCandidates, ...openRouterCandidates, ...cerebrasCandidates, ...extraCandidates];
+        ? [...geminiCandidates, ...groqPrimary, ...groqSecondary, ...openRouterCandidates, ...cerebrasCandidates, ...extraCandidates]
+        : [...groqPrimary, ...geminiCandidates, ...groqSecondary, ...openRouterCandidates, ...cerebrasCandidates, ...extraCandidates];
 
     if (candidates.length === 0) {
       return new Response(
@@ -320,14 +329,21 @@ export async function onRequestPost(context: { request: Request; env: GeminiEnv 
       );
     }
 
-    // 4. Prepare Payloads
+    // 4. Prepare Payloads — keep background reference context inside `system` so it NEVER hijacks the student's actual question!
     const trimmedPdfText = typeof pdfText === 'string' && pdfText.trim() ? pdfText.trim().slice(0, 48000) : '';
     const trimmedListContent = typeof listContent === 'string' && listContent.trim() ? listContent.trim().slice(0, 25000) : '';
 
+    const backgroundContextBlocks: string[] = [];
+    if (trimmedPdfText) backgroundContextBlocks.push(`النص المستخرج من ملف المحاضرة (PDF):\n${trimmedPdfText}`);
+    if (trimmedListContent) backgroundContextBlocks.push(`سياق مرجعي للمادة/الاختبار (استعن بالجزء المرتبط بسؤال الطالب فقط ولا تتطرق لباقي الأجزاء إلا لو سأل عنها):\n${trimmedListContent}`);
+
+    const systemWithContext =
+      backgroundContextBlocks.length > 0
+        ? `${activeSystemPrompt}\n\n====================\n${backgroundContextBlocks.join('\n\n---\n\n')}\n====================`
+        : activeSystemPrompt;
+
     const nativeParts: any[] = [];
     if (pdfInlineData) nativeParts.push({ inlineData: pdfInlineData });
-    if (trimmedPdfText) nativeParts.push({ text: `النص المستخرج من ملف المحاضرة (PDF):\n${trimmedPdfText}` });
-    if (trimmedListContent) nativeParts.push({ text: `محتوى المادة الدراسية:\n${trimmedListContent}` });
     nativeParts.push({ text: prompt });
 
     let safeNativeContents: any[] = [];
@@ -352,7 +368,7 @@ export async function onRequestPost(context: { request: Request; env: GeminiEnv 
     }
 
     const openAiMessages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
-      { role: 'system', content: activeSystemPrompt },
+      { role: 'system', content: systemWithContext },
     ];
     if (history && history.length > 0) {
       for (const h of history) {
@@ -360,12 +376,7 @@ export async function onRequestPost(context: { request: Request; env: GeminiEnv 
         if (text) openAiMessages.push({ role: h.role === 'model' ? 'assistant' : 'user', content: text });
       }
     }
-
-    const openAiContextParts: string[] = [];
-    if (trimmedPdfText) openAiContextParts.push(`النص المستخرج من ملف المحاضرة (PDF):\n${trimmedPdfText}`);
-    if (trimmedListContent) openAiContextParts.push(`محتوى المادة الدراسية المساعد:\n${trimmedListContent}`);
-    openAiContextParts.push(prompt);
-    openAiMessages.push({ role: 'user', content: openAiContextParts.join('\n\n---\n\n') });
+    openAiMessages.push({ role: 'user', content: prompt });
 
     // 5. Resilient Failover Execution Loop
     let lastError = '';
@@ -409,7 +420,7 @@ export async function onRequestPost(context: { request: Request; env: GeminiEnv 
               }
             }
             return {
-              systemInstruction: { parts: [{ text: activeSystemPrompt }] },
+              systemInstruction: { parts: [{ text: systemWithContext }] },
               contents: safeNativeContents,
               generationConfig,
             };

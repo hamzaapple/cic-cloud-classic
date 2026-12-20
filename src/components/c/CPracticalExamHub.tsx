@@ -717,16 +717,33 @@ ${tcSummary}`;
                           : "bg-secondary/40 border-border/70"
                     }`}
                   >
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-bold text-muted-foreground">
                         {showArPrimary ? `مسألة (${cIdx + 1}) — درجتان` : `Problem (${cIdx + 1}) — 2 pts`}
                       </span>
-                      {attempt.submitted &&
-                        (ok ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                        ) : (
-                          <XCircle className="w-4 h-4 text-rose-500" />
-                        ))}
+                      <div className="flex items-center gap-1.5">
+                        {onAskAi && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              playClickSfx();
+                              onAskAi(
+                                `اشرحلي بالخطوات البسيطة ازاي نحول (${conv.value}) من النظام ${conv.fromBase} إلى النظام ${conv.toBase}${attempt.submitted ? ` وليه الناتج الصحيح (${conv.answer})_${conv.toBase}` : ""}؟`
+                              );
+                            }}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-600/10 hover:bg-blue-600/20 text-blue-600 dark:text-blue-400 text-[10px] font-bold transition-colors cursor-pointer"
+                          >
+                            <Bot className="w-3 h-3" />
+                            {showArPrimary ? "ازاي؟ (اسأل الـ AI)" : "How? (Ask AI)"}
+                          </button>
+                        )}
+                        {attempt.submitted &&
+                          (ok ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                          ) : (
+                            <XCircle className="w-4 h-4 text-rose-500" />
+                          ))}
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-base sm:text-lg font-extrabold" dir="ltr">
