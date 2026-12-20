@@ -166,7 +166,8 @@ export function CPracticalExamHub({
   const attempt = attempts[model.id];
 
   const showBothLangs = langView === "both";
-  const showArPrimary = langView === "ar" || (langView === "both" && isAr);
+  // In "EN + عربي" bilingual mode, keep friendly Arabic labels & explanations visible alongside English!
+  const showArPrimary = langView !== "en";
 
   const updateAttempt = useCallback((id: string, patch: Partial<ModelAttempt>) => {
     setAttempts((prev) => ({
@@ -861,7 +862,10 @@ ${tcSummary}`;
 
               {/* Clear Input -> Output Cards (Click any card to test that exact Input!) */}
               <div className="space-y-1.5">
-                <div className="text-[11px] font-bold text-muted-foreground">
+                <div
+                  dir={showArPrimary ? "rtl" : "ltr"}
+                  className={`text-[11px] font-bold text-muted-foreground ${showArPrimary ? "text-right" : "text-left"}`}
+                >
                   {showArPrimary
                     ? "أمثلة الإدخال والإخراج (Input → Output) — اضغط على أي مثال لتجربته مباشرة في المحرر:"
                     : "Sample Input → Output (Click any example to load its Input & test):"}
@@ -1174,16 +1178,59 @@ ${tcSummary}`;
                 </div>
               </div>
 
-              {/* Post-Submit Interactive Step-by-Step Bilingual Model C Solution */}
+              {/* Post-Submit Friendly Colloquial Concept Guide + Interactive Line-by-Line Model C Solution */}
               {attempt.submitted && (
-                <div className="space-y-2.5 pt-2">
+                <div className="space-y-3 pt-2">
+                  {/* Warm Egyptian Arabic ("بالعامية بالراحة") Concept Explanation Box */}
+                  <div className="rounded-2xl border border-blue-500/30 bg-blue-500/[0.06] p-4 space-y-2.5">
+                    <div className="text-xs sm:text-sm font-extrabold text-blue-700 dark:text-blue-300 flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4 shrink-0" />
+                      {showArPrimary
+                        ? `افهم الفكرة بالراحة بالعامية قبل ما تبص على الكود — ${model.shortTitleAr}:`
+                        : `Understand the Big Idea First — ${model.shortTitleEn}:`}
+                    </div>
+                    {showBothLangs ? (
+                      <div className="space-y-2">
+                        <div dir="rtl" className="space-y-1.5 text-xs sm:text-[13px] text-foreground leading-relaxed text-right">
+                          {model.conceptExplainAr.map((para, idx) => (
+                            <p key={idx} className="flex items-start gap-2">
+                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-600/15 text-blue-700 dark:text-blue-300 text-[10px] font-extrabold shrink-0 mt-0.5">
+                                {idx + 1}
+                              </span>
+                              <span>{para}</span>
+                            </p>
+                          ))}
+                        </div>
+                        <div dir="ltr" className="pt-2 border-t border-blue-500/20 space-y-1 text-[11px] text-muted-foreground leading-relaxed text-left">
+                          {model.conceptExplainEn.map((para, idx) => (
+                            <p key={idx}>• {para}</p>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        dir={showArPrimary ? "rtl" : "ltr"}
+                        className={`space-y-1.5 text-xs sm:text-[13px] text-foreground leading-relaxed ${showArPrimary ? "text-right" : "text-left"}`}
+                      >
+                        {(showArPrimary ? model.conceptExplainAr : model.conceptExplainEn).map((para, idx) => (
+                          <p key={idx} className="flex items-start gap-2">
+                            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-600/15 text-blue-700 dark:text-blue-300 text-[10px] font-extrabold shrink-0 mt-0.5">
+                              {idx + 1}
+                            </span>
+                            <span>{para}</span>
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
                       <Sparkles className="w-4 h-4" />
                       {showBothLangs
-                        ? "الحل النموذجي بلغة C مع الشرح التفاعلي باللغتين (English + عربي):"
+                        ? "الحل النموذجي بلغة C — شرح كل سطر منين وليه بالعامية + English:"
                         : showArPrimary
-                          ? "الحل النموذجي بلغة C مع الشرح التفاعلي سطر بسطر:"
+                          ? "الحل النموذجي بلغة C — شرح كل سطر منين وليه بالعامية:"
                           : "Model C Solution with Interactive Step-by-Step Breakdown:"}
                     </span>
                     <Button

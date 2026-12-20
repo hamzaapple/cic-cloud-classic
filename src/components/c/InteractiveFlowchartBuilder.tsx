@@ -602,7 +602,10 @@ export function InteractiveFlowchartBuilder({
           )}
 
           {/* Contextual Hint */}
-          <div className="text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2">
+          <div
+            dir={isAr ? "rtl" : "ltr"}
+            className={`text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2 ${isAr ? "text-right" : "text-left"}`}
+          >
             <span>
               {tool === "connect"
                 ? connectSourceId

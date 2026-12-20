@@ -95,6 +95,10 @@ export interface CPracticalExamModel {
   /** Clean reference C solution + line-by-line interactive explanations */
   modelSolutionCode: string;
   modelSolutionSteps: CodeStepExplanation[];
+  /** Warm, relaxed Egyptian Arabic ("بالعامية بالراحة") concept walkthrough before code */
+  conceptExplainAr: string[];
+  /** Clear conceptual English walkthrough before code */
+  conceptExplainEn: string[];
 }
 
 export function normalizeConversionAnswer(raw: string, toBase: NumberBase): string {
@@ -245,10 +249,51 @@ int main() {
     return 0;
 }`,
     modelSolutionSteps: [
-      { lines: [1, 3], titleEn: "Include stdio.h & Start main()", titleAr: "تضمين stdio.h وبداية main()", explainEn: "Includes standard I/O for scanf and printf.", explainAr: "يضمّن مكتبة الإدخال والإخراج القياسية لاستخدام scanf و printf." },
-      { lines: [4, 5, 6], titleEn: "Declare n, Initialize fact = 1 & Read Input", titleAr: "تعريف n وتهيئة fact = 1 وقراءة المدخل", explainEn: "Uses long fact = 1 (multiplicative identity) and reads integer n with scanf.", explainAr: "نهيّئ fact = 1 (المحايد الضربي) ونقرأ العدد n من المستخدم بـ scanf." },
-      { lines: [8, 9, 10], titleEn: "Multiply i = 1..n Inside for Loop", titleAr: "ضرب الأعداد من 1 إلى n داخل حلقة for", explainEn: "Repeats fact = fact * i for each i from 1 to n (for n = 0 the loop runs 0 times, keeping fact = 1!).", explainAr: "تكرر ضرب fact في i من 1 حتى n (ولو n = 0 لا تعمل الحلقة فيظل الناتج 1 وهو الصحيح لـ 0!)." },
-      { lines: [12, 13], titleEn: "Print Result (%ld) & Return 0", titleAr: "طباعة الناتج وإنهاء البرنامج", explainEn: "Prints the final factorial using %ld for long integer and exits with 0.", explainAr: "يطبع المضروب النهائي باستخدام %ld للنوع long ثم ينهي البرنامج بـ return 0." },
+      {
+        lines: [1, 3],
+        titleEn: "Include stdio.h & Start main()",
+        titleAr: "سطر 1 و 3: ليه بنكتب #include <stdio.h> و int main()؟",
+        explainEn: "Includes standard I/O library for scanf/printf and marks where execution begins.",
+        explainAr: "السطر الأول (#include <stdio.h>) ده كأنك بتفتح شنطة العدة اللي جواها أوامر الإدخال scanf والطباعة printf — من غيره البرنامج مش هيفهم يعني إيه scanf ولا printf! و int main() دي البوابة اللي الكمبيوتر بيبدأ ينفّذ منها الكود.",
+      },
+      {
+        lines: [4, 5],
+        titleEn: "Declare int n & Initialize long fact = 1",
+        titleAr: "سطر 4 و 5: ليه عرفنا int n و long fact = 1 (ليه long وليه 1 مش 0)؟",
+        explainEn: "Declares integer n for user input and initializes long fact = 1 (multiplicative identity, prevents overflow for bigger factorials).",
+        explainAr: "حجزنا صندوقين في الذاكرة: الأول اسمه n (نوعه int) عشان نشيل فيه الرقم اللي الطالب هيدخله. التاني اسمه fact ودي «الحصّالة» اللي هنجمع فيها ناتج الضرب! وخلّينا نوعه long عشان المضروب بيكبر بسرعة رهيبة (مثلاً 13! بيكبر عن حد الـ int). وأهم حاجة: بدأناه بـ 1 مش 0 عشان الـ 1 هو المحايد الضربي؛ لو بدأناه بـ 0 فـ 0 × أي رقم = 0 والناتج هيبوظ!",
+      },
+      {
+        lines: [6],
+        titleEn: "Read User Input with scanf(\"%d\", &n)",
+        titleAr: "سطر 6: ليه كتبنا %d وليه حطينا علامة & قبل n؟",
+        explainEn: "Reads an integer from keyboard input and stores it at the memory address of n (&n).",
+        explainAr: "أمر scanf بيقف يستنى المستخدم يكتب الرقم (مثلاً 4). كتبنا \"%d\" عشان نقوله إحنا مستنيين رقم صحيح (Decimal Integer)، وحطينا علامة & قبل n عشان دي «عنوان بيت n في الذاكرة» — لازم ندي scanf العنوان عشان يعرف يحط الرقم جواه!",
+      },
+      {
+        lines: [8, 9, 10],
+        titleEn: "Loop from i = 1 to n & Multiply (fact = fact * i)",
+        titleAr: "سطر 8 لـ 10: إزاي حلقة for بتحسب المضروب خطوة بخطوة؟",
+        explainEn: "Loops i from 1 up to n, multiplying fact by i each pass (for n = 0 the condition 1 <= 0 is false immediately, so fact stays 1!).",
+        explainAr: "عملنا عدّاد i يبدأ من 1، ويفضل يلف طول ما i <= n، وفي كل لفة بيزيد 1 (i++). جوه اللوب السطر السحري fact = fact * i بياخد القيمة القديمة اللي في الحصّالة ويضربها في i ويرجّعها تاني! جرّبها بدماغك على n = 4: لفة 1: 1×1=1، لفة 2: 1×2=2، لفة 3: 2×3=6، لفة 4: 6×4=24! والميزة الجامدة: لو اليوزر دخل 0، الشرط 1 <= 0 غلط من أولها فاللوب مش بتلف و fact يفضل 1 (ودي الإجابة الصح لـ 0!).",
+      },
+      {
+        lines: [12, 13],
+        titleEn: "Print Factorial (%ld) & Exit Cleanly (return 0)",
+        titleAr: "سطر 12 و 13: ليه %ld و \\n و return 0؟",
+        explainEn: "Prints the final long integer using %ld and ends main() returning 0 (success).",
+        explainAr: "بعد ما اللوب تخلص بنطبع النتيجة النهائية بـ printf. استخدمنا %ld مش %d عشان fact نوعه long (حرف l اختصار long)، و \\n عشان ينزل سطر جديد شيك، و return 0; في الآخر معناها بنقول لنظام التشغيل: البرنامج خلّص شغله تمام من غير أي مشاكل!",
+      },
+    ],
+    conceptExplainAr: [
+      "بص يا بطل بالراحة خالص — يعني إيه «فاكتوريال» (Factorial أو n!) أصلاً؟ لما حد يقولك هات مضروب رقم زي 4! معناها ببساطة تضرب الرقم ده في كل الأرقام اللي أصغر منه لحد ما توصل لـ 1: يعني 4! = 4 × 3 × 2 × 1 = 24، و 5! = 5 × 4 × 3 × 2 × 1 = 120، وحالة خاصة في الرياضة إن مضروب الصفر 0! = 1.",
+      "طب الكمبيوتر بيحسبها إزاي؟ تخيّل معاك حصّالة اسمها fact وحاطط فيها في البداية رقم 1 (إوعى تحط 0 عشان أي رقم × 0 هيفضل 0!). وبعدين تمشي بعدّاد i من 1 لحد n: في كل خطوة بتفتح الحصّالة وتضرب اللي جواها في i وتقفّلها تاني!",
+      "بمجرد ما العدّاد i يعدّي n، بتوقف اللوب وتطبع اللي جوه الحصّالة fact — ومبروك عليك، كده الكود بيشتغل صح لأي رقم يدخله المستخدم (حتى لو دخل 0 هيطبع 1!).",
+    ],
+    conceptExplainEn: [
+      "What is Factorial (n!)? It simply means multiplying all positive integers from 1 up to n: e.g. 4! = 1 × 2 × 3 × 4 = 24, 5! = 120, and by definition 0! = 1.",
+      "How do we think about it in code? Picture an accumulator box named `fact` initialized to `1` (NOT `0`, because 0 × anything stays 0!). Then loop a counter `i` from 1 to `n`, updating `fact = fact * i` each pass.",
+      "Once `i` passes `n`, exit the loop and print `fact` using `%ld` (since `fact` is a `long`).",
     ],
   },
 
@@ -377,10 +422,51 @@ int main() {
     return 0;
 }`,
     modelSolutionSteps: [
-      { lines: [4, 5, 6], titleEn: "Read Two Numbers & Operator Char", titleAr: "قراءة الرقمين وحرف العملية الحسابية", explainEn: "Reads a, b as double (%lf) and op as char (space before %c skips whitespace).", explainAr: "يقرأ الرقمين a و b كـ double وحرف العملية op (المسافة قبل %c تتخطى المسافات والأسطر)." },
-      { lines: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17], titleEn: "Handle +, -, * Cases with break", titleAr: "تنفيذ حالات الجمع والطرح والضرب مع break", explainEn: "Matches op against '+', '-', '*' and uses break to prevent falling into the next case.", explainAr: "ينفّذ العملية المطابقة ويضع break بعد كل حالة لمنع استمرار التنفيذ للحالة التالية." },
-      { lines: [18, 19, 20, 21, 22, 23], titleEn: "Division Case with Zero Check", titleAr: "حالة القسمة مع حماية القسمة على صفر", explainEn: "Checks if (b != 0) before dividing to avoid division-by-zero errors.", explainAr: "يتأكد أن المقام b لا يساوي صفراً قبل القسمة، وإلا يطبع رسالة خطأ واضحة." },
-      { lines: [24, 25], titleEn: "Default Branch for Invalid Operators", titleAr: "الحالة الافتراضية default لأي رمز خاطئ", explainEn: "Catches any unrecognized character gracefully.", explainAr: "تلتقط أي رمز عملية غير معروف وتنبه المستخدم." },
+      {
+        lines: [1, 3],
+        titleEn: "Include stdio.h & Start main()",
+        titleAr: "سطر 1 و 3: تجهيز مكتبة الإدخال والإخراج وبداية البرنامج",
+        explainEn: "Includes stdio.h for scanf/printf and starts the main function.",
+        explainAr: "بنستدعي مكتبة <stdio.h> عشان نقدر نستخدم scanf و printf، ونبدأ التنفيذ من دالة main().",
+      },
+      {
+        lines: [4, 5, 6],
+        titleEn: "Read Two Numbers (double) & Operator (char)",
+        titleAr: "سطر 4 لـ 6: ليه double وليه المسافة اللي قبل %c في scanf؟",
+        explainEn: "Reads a, b as double (%lf) and op as char — the leading space before %c skips leftover whitespace/newlines!",
+        explainAr: "حجزنا الرقمين a و b من نوع double عشان لو فيهم كسور أو ناتج القسمة طلع عشري ميضيعش، و char op عشان نشيل فيه رمز العملية (+ أو - أو * أو /). وخلي بالك من التركة المشهورة في سطر 6: المسافة اللي قبل %c ضرورية جداً عشان scanf يتجاهل المسافة أو الـ Enter اللي قبل العلامة ومياخدهاش كحرف!",
+      },
+      {
+        lines: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+        titleEn: "Switch Cases for +, -, * (Why break Matters!)",
+        titleAr: "سطر 8 لـ 17: إزاي switch بيختار العملية وليه لازم break بعد كل case؟",
+        explainEn: "Matches op against '+', '-', '*' and stops after each branch with break to avoid fall-through.",
+        explainAr: "أمر switch(op) بيبص على الرمز اللي اليوزر دخله: لو '+' يطبع a + b بدقة رقمين عشريين (%.2f)، ولو '-' يطرح، ولو '*' يضرب. وليه بنكتب break بعد كل case؟ عشان لو نسيتها الكمبيوتر هيكمل وينفّذ الـ case اللي بعدها كمان بالغلط!",
+      },
+      {
+        lines: [18, 19, 20, 21, 22, 23],
+        titleEn: "Division Case with Divide-by-Zero Protection",
+        titleAr: "سطر 18 لـ 23: حالة القسمة وحماية القسمة على صفر",
+        explainEn: "Guards division with if (b != 0) before dividing, printing a friendly error if b == 0.",
+        explainAr: "قبل ما نقسم a / b لازم نتأكد الأول بـ if (b != 0) إن الرقم التاني مش صفر! لأن القسمة على صفر في البرمجة والرياضة ممنوعة وهتعمل Error، فلو b طلع 0 بنطبع رسالة خطأ محترمة بدل ما البرنامج يقع.",
+      },
+      {
+        lines: [24, 25, 27],
+        titleEn: "Default Branch & Exit",
+        titleAr: "سطر 24 لـ 27: إيه لازمة default و return 0؟",
+        explainEn: "Handles any invalid operator gracefully via default, then exits cleanly.",
+        explainAr: "لو المستخدم دخل أي رمز غلط غير الـ 4 عمليات (مثلاً '@')، فرع default بيمسكه ويطبعله Invalid operator، وبعدها return 0; ينهي البرنامج بسلام.",
+      },
+    ],
+    conceptExplainAr: [
+      "فكرة الآلة الحاسبة البسيطة إن المستخدم هيدينا 3 حاجات: رقم أول a، ورقم تاني b، وعلامة العملية الحسابية op (زي 10 و 5 و +).",
+      "بدل ما نكتب 5 جمل if / else if ورا بعض، بنستخدم جملة switch(op) لأنها أنضف بكتير لما بنقارن متغير واحد بقيم محددة ('+' و '-' و '*' و '/').",
+      "أهم تركتين بيتسألوا في العملي هنا: (1) إوعى تنسى break في آخر كل case عشان الكود ميخشش في اللي بعدها، و(2) في القسمة '/' لازم تعمل if (b != 0) عشان تحمي البرنامج من القسمة على صفر!",
+    ],
+    conceptExplainEn: [
+      "A simple calculator reads 3 inputs: two numbers `a`, `b`, and an operator character `op` (`+`, `-`, `*`, `/`).",
+      "Using `switch (op)` cleanly branches directly to the matching operation without long `if / else if` chains.",
+      "Two classic exam essentials: always end every `case` with `break`, and guard `/` with `if (b != 0)` so dividing by zero prints a clear error.",
     ],
   },
 
@@ -504,9 +590,44 @@ int main() {
     return 0;
 }`,
     modelSolutionSteps: [
-      { lines: [4, 5], titleEn: "Declare n, Initialize sum = 0 & Read N", titleAr: "تعريف n وتصفير المجموع sum = 0 وقراءة N", explainEn: "Always initialize sum = 0 before accumulating so there is no garbage value.", explainAr: "مهم جداً نبدأ بـ sum = 0 قبل الجمع عشان ميحتفظش بقيمة عشوائية من الذاكرة." },
-      { lines: [7, 8, 9, 10, 11], titleEn: "Loop 1..N & Add Only Even Numbers (i % 2 == 0)", titleAr: "حلقة من 1 إلى N وجمع الأرقام الزوجية فقط", explainEn: "Checks i % 2 == 0 on every iteration and adds even numbers to sum (alternatively: for (int i = 2; i <= n; i += 2)).", explainAr: "يفحص كل رقم بـ i % 2 == 0 ويجمعه على sum لو كان زوجياً (ويمكن أيضاً البدء من i = 2 والزيادة بـ i += 2)." },
-      { lines: [13, 14], titleEn: "Display Total Sum & Exit", titleAr: "طباعة المجموع النهائي وإنهاء البرنامج", explainEn: "Prints the accumulated sum of even numbers from 1 to N.", explainAr: "يطبع إجمالي مجموع الأعداد الزوجية من 1 حتى N." },
+      {
+        lines: [1, 3],
+        titleEn: "Include stdio.h & Start main()",
+        titleAr: "سطر 1 و 3: مكتبة الإدخال والإخراج وبداية البرنامج",
+        explainEn: "Includes stdio.h for scanf/printf and starts main().",
+        explainAr: "بنضمّن <stdio.h> عشان نقدر نستخدم scanf و printf، ونبدأ الكود جوه int main().",
+      },
+      {
+        lines: [4, 5],
+        titleEn: "Declare n, Initialize sum = 0 & Read N",
+        titleAr: "سطر 4 و 5: ليه هنا بدأنا sum = 0 مش 1 (عكس الفاكتوريال)؟",
+        explainEn: "Initializes sum = 0 (additive identity — prevents random garbage memory values!) and reads N.",
+        explainAr: "هنا بنعمل «جمع» مش ضرب! والمحايد الجمعي هو الصفر (0 + أي رقم = نفس الرقم)، فعشان كده بنبدأ حصّالة المجموع sum = 0 عشان نضمن إنها فاضية ومفيهاش رقم عشوائي (Garbage) من الذاكرة. وبعدين نقرأ الحد الأقصى n بـ scanf.",
+      },
+      {
+        lines: [7, 8, 9, 10, 11],
+        titleEn: "Loop 1..N & Add Only Even Numbers (i % 2 == 0)",
+        titleAr: "سطر 7 لـ 11: إزاي اللوب بينقّي الأرقام الزوجية بس ويجمعها؟",
+        explainEn: "Iterates i from 1 to n, tests remainder i % 2 == 0, and adds even numbers into sum.",
+        explainAr: "العدّاد i بيلف على كل الأرقام من 1 لحد n واحد واحد. جوه اللوب عملنا «مصفاة» اسمها if (i % 2 == 0): علامة % دي بتجيب باقي القسمة على 2 — لو الباقي 0 يبقى الرقم زوجي فنضيفه على المجموع (sum += i يعني sum = sum + i)، ولو فردي بنطنشّه ونكمل! (وممكن برضه تلف بخطوة 2 من البداية: for(int i=2; i<=n; i+=2)).",
+      },
+      {
+        lines: [13, 14],
+        titleEn: "Print Total Sum & Return 0",
+        titleAr: "سطر 13 و 14: طباعة المجموع النهائي وإنهاء البرنامج",
+        explainEn: "Prints the final accumulated even sum and returns 0.",
+        explainAr: "بعد ما نعدّي على كل الأرقام لحد n بنطبع المجموع النهائي اللي اتحوّش جوه sum بـ printf، ونقفل البرنامج بـ return 0;.",
+      },
+    ],
+    conceptExplainAr: [
+      "السؤال بيقولك: اليوزر هيدخل رقم زي N = 10، وإنت عايز تجمع كل الأرقام «الزوجية» بس من 1 لحد 10 (يعني 2 + 4 + 6 + 8 + 10 = 30).",
+      "إزاي الكمبيوتر يعرف إن الرقم زوجي؟ ببساطة بيجرّب يقسمه على 2 ويشوف «الباقي» باستخدام علامة % (Modulus): لو i % 2 == 0 يبقى الرقم زوجي 100%، ولو الباقي 1 يبقى فردي!",
+      "الفرق الذهبي بين السؤال ده والفاكتوريال: في الجمع بنبدأ الحصّالة بـ sum = 0 (عشان 0 + رقم = الرقم)، إنما في الضرب/الفاكتوريال بنبدأها بـ fact = 1!",
+    ],
+    conceptExplainEn: [
+      "The goal is to add up ONLY the even numbers from 1 up to user input N (e.g., for N = 10: 2 + 4 + 6 + 8 + 10 = 30).",
+      "How do we test if a number is even? Use the modulus operator `%`: if `i % 2 == 0`, the remainder is 0 so `i` is even!",
+      "Key contrast with Factorial: for sums we start at `sum = 0` (additive identity), whereas for products/factorials we start at `fact = 1`.",
     ],
   },
 
@@ -618,9 +739,51 @@ int main() {
     return 0;
 }`,
     modelSolutionSteps: [
-      { lines: [4, 5], titleEn: "Declare & Read Length L and Width W", titleAr: "تعريف وقراءة الطول L والعرض W", explainEn: "Uses float so both whole and decimal dimensions work smoothly.", explainAr: "نستخدم float حتى يدعم البرنامج الأبعاد الصحيحة والعشرية معاً." },
-      { lines: [7, 8], titleEn: "Guard Condition: Reject Equal Sides (L == W)", titleAr: "شرط المنع: رفض تساوي الطول والعرض", explainEn: "If L == W, prints a clear error message and skips computing area.", explainAr: "لو L == W يطبع رسالة خطأ واضحة ولا يحسب مساحة مستطيل." },
-      { lines: [9, 10, 11], titleEn: "Calculate A = L * W & Print Area", titleAr: "حساب وطباعة المساحة A = L * W", explainEn: "When L != W, computes A = L * W and formats it to 2 decimal places.", explainAr: "في حالة عدم التساوي يحسب المساحة A = L * W ويطبعها بدقة رقمين عشريين." },
+      {
+        lines: [1, 3],
+        titleEn: "Include stdio.h & Start main()",
+        titleAr: "سطر 1 و 3: مكتبة الإدخال والإخراج وبداية البرنامج",
+        explainEn: "Includes stdio.h and begins main().",
+        explainAr: "بنستدعي <stdio.h> عشان أوامر scanf و printf تشتغل، ونبدأ الكود من int main().",
+      },
+      {
+        lines: [4, 5],
+        titleEn: "Declare float L, W, A & Read Dimensions",
+        titleAr: "سطر 4 و 5: ليه استخدمنا float وليه %f %f؟",
+        explainEn: "Uses float so decimal lengths/widths work smoothly, reading both via scanf(\"%f %f\", &L, &W).",
+        explainAr: "حجزنا 3 متغيرات من نوع float (الطول L، العرض W، المساحة A) عشان لو الطول أو العرض فيه كسر زي 8.5 يشتغل مظبوط! وقراءتهم بتتم بـ %f مع عنوان كل متغير (&L و &W).",
+      },
+      {
+        lines: [7, 8],
+        titleEn: "Guard Condition: Reject Equal Sides (L == W)",
+        titleAr: "سطر 7 و 8: ليه بنفحص (L == W) الأول قبل ما نضرب؟",
+        explainEn: "Checks equality with == (not =!) and prints an error message if L equals W.",
+        explainAr: "ده الشرط الأساسي في السؤال: لو الطول قد العرض (L == W) يبقى ده مربع مش مستطيل! فبنوقفه هنا ونطبعله رسالة تنبيه واضحة، ومش بنحسب مساحة. وخلي بالك: علامة المقارنة «يساوي» في C هي == (اتنين يساوي مش واحدة!).",
+      },
+      {
+        lines: [9, 10, 11, 12],
+        titleEn: "Else: Compute A = L * W & Print Area",
+        titleAr: "سطر 9 لـ 12: في حالة else بنحسب ونطبع المساحة إزاي؟",
+        explainEn: "When L != W, calculates A = L * W and prints it formatted to 2 decimal places (%.2f).",
+        explainAr: "طالما الشرط الأول مطلعش صح (يعني فعلاً L != W)، بندخل في else: نضرب الطول في العرض ونخزّن الناتج في A، ونطبعه بـ %.2f عشان يطلع شكله نضيف برقمين عشريين (زي 40.00).",
+      },
+      {
+        lines: [13],
+        titleEn: "Return 0",
+        titleAr: "سطر 13: إنهاء البرنامج بنجاح",
+        explainEn: "Signals clean program completion.",
+        explainAr: "بيقفل البرنامج بسلام ويقول للنظام إن كله تمام.",
+      },
+    ],
+    conceptExplainAr: [
+      "الفكرة بسيطة جداً: عايزين نحسب مساحة المستطيل بالقانون A = L × W، بس السؤال حطّ شرط ذكي: «مينفعش الطول والعرض يساووا بعض» (عشان لو اتساووا هيبقى مربع مش مستطيل!).",
+      "ففي الـ Flowchart بنحط «معيّن قرار» (Diamond) نسأل فيه: هل L == W؟ لو الإجابة أيوة (Yes) نروح نطبع رسالة خطأ ونقف؛ لو الإجابة لأ (No) نكمّل نحسب A = L * W ونطبعها!",
+      "في كود C بتتحوّل لنفس الفكرة بالظبط بجملة if (L == W) للرفض و else لحساب وطباعة المساحة.",
+    ],
+    conceptExplainEn: [
+      "We want the area of a rectangle `A = L * W`, with one strict rule: Length and Width cannot be equal (`L != W`).",
+      "In the Flowchart, a Decision Diamond checks `L == W ?`: the Yes branch prints an error, while the No branch computes `A = L * W` and prints it.",
+      "In C, that maps 1-to-1 to a clean `if (L == W) { ... } else { A = L * W; ... }` block.",
     ],
   },
 
@@ -730,9 +893,51 @@ int main() {
     return 0;
 }`,
     modelSolutionSteps: [
-      { lines: [4, 5], titleEn: "Read Integer year", titleAr: "قراءة رقم السنة من المستخدم", explainEn: "Stores the input year inside int year via scanf.", explainAr: "يقرأ السنة المدخلة ويخزنها في المتغير year." },
-      { lines: [7, 8], titleEn: "Compound Leap Year Condition (&& and ||)", titleAr: "الشرط المنطقي المركّب للسنة الكبيسة", explainEn: "Checks (divisible by 4 AND not by 100) OR (divisible by 400) — accurately handles 1900 and 2000!", explainAr: "يفحص (القسمة على 4 وعدم القسمة على 100) أو (القسمة على 400) — وبكده يضبط فخ 1900 و 2000 بدقة!" },
-      { lines: [9, 10], titleEn: "Else Branch for Common Years", titleAr: "فرع else للسنوات العادية", explainEn: "Prints 'Not a Leap Year' whenever neither condition holds.", explainAr: "يطبع أن السنة غير كبيسة إذا لم يتحقق أي من الشرطين." },
+      {
+        lines: [1, 3],
+        titleEn: "Include stdio.h & Start main()",
+        titleAr: "سطر 1 و 3: مكتبة الإدخال والإخراج وبداية البرنامج",
+        explainEn: "Includes stdio.h and starts main().",
+        explainAr: "بنضمّن <stdio.h> لاستخدام scanf و printf ونبدأ من int main().",
+      },
+      {
+        lines: [4, 5],
+        titleEn: "Declare & Read Integer year",
+        titleAr: "سطر 4 و 5: قراءة رقم السنة من المستخدم",
+        explainEn: "Declares int year and reads it from stdin with scanf.",
+        explainAr: "بنحجز متغير int year (لأن السنة رقم صحيح زي 2024) وبنقرأها من المستخدم بـ scanf(\"%d\", &year).",
+      },
+      {
+        lines: [7, 8],
+        titleEn: "Compound Leap Year Condition (&& and ||)",
+        titleAr: "سطر 7 و 8: فكّ طلاسم شرط السنة الكبيسة (&& و ||) حتة حتة!",
+        explainEn: "Tests (divisible by 4 AND not by 100) OR (divisible by 400) — handles century traps 1900 and 2000 accurately!",
+        explainAr: "الشرط ده مقسوم نصّين بينهم «أو» (||) — يعني لو أي نص منهم صح تبقى سنة كبيسة! النص الأول: (year % 4 == 0 && year % 100 != 0) معناها تقبل على 4 وفي نفس الوقت (&&) متقبلش على 100 (زي 2024). النص التاني: (year % 400 == 0) ده الاستثناء بتاع السنوات المئوية زي 2000 (أما 1900 فبتقع من النصين فتطلع مش كبيسة!).",
+      },
+      {
+        lines: [9, 10, 11],
+        titleEn: "Else Branch for Non-Leap Years",
+        titleAr: "سطر 9 لـ 11: فرع else للسنوات العادية",
+        explainEn: "Executes whenever neither leap-year rule is satisfied.",
+        explainAr: "لو الشرطين الاتنين طلعوا غلط، بندخل في else ونطبع إن السنة مش كبيسة (Not a Leap Year).",
+      },
+      {
+        lines: [12],
+        titleEn: "Return 0",
+        titleAr: "سطر 12: إنهاء البرنامج",
+        explainEn: "Ends program cleanly.",
+        explainAr: "إنهاء البرنامج بسلام.",
+      },
+    ],
+    conceptExplainAr: [
+      "يعني إيه أصلاً «سنة كبيسة» (Leap Year)؟ دي السنة اللي شهر فبراير فيها بيبقى 29 يوم بدل 28 يوم، وبتتكرر كل 4 سنين (زي 2020 و 2024).",
+      "طب إيه «فخ السنين المئوية» اللي في السؤال؟ مش كل سنة بتقبل على 4 كبيسة! السنين اللي بتنتهي بصفرين (زي 1900) مش كبيسة إلا لو كانت كمان بتقبل القسمة على 400 (زي 2000).",
+      "عشان كده القاعدة كلها تتلخص في جملة واحدة بالعامية: السنة كبيسة لو (تقبل على 4 ومش على 100) أو (تقبل على 400) — وبنكتب «و» بـ && وبنكتب «أو» بـ ||.",
+    ],
+    conceptExplainEn: [
+      "A Leap Year has 366 days (Feb 29) and normally happens every 4 years (like 2024).",
+      "The century rule trap: years ending in 00 (like 1900) are NOT leap years UNLESS they are also divisible by 400 (like 2000).",
+      "So the full condition is: `(year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)`.",
     ],
   },
 
@@ -851,10 +1056,58 @@ int main() {
     return 0;
 }`,
     modelSolutionSteps: [
-      { lines: [4, 5], titleEn: "Read Current Balance & Withdrawal Amount", titleAr: "قراءة الرصيد الحالي والمبلغ المطلوب سحبه", explainEn: "Reads both floating-point amounts from user input.", explainAr: "يقرأ الرصيد والمبلغ المراد سحبه من المستخدم." },
-      { lines: [7, 8], titleEn: "Check 1: Reject Zero or Negative Amounts", titleAr: "فحص 1: رفض المبالغ الصفرية أو السالبة", explainEn: "Prevents invalid withdrawals like 0 or -200.", explainAr: "يمنع إدخال مبالغ سالبة أو صفرية." },
-      { lines: [9, 10], titleEn: "Check 2: Prevent Overdraft (amount > balance)", titleAr: "فحص 2: منع السحب الأكبر من الرصيد", explainEn: "Protects the account from going negative by showing Insufficient balance.", explainAr: "يتحقق أن المبلغ لا يتجاوز الرصيد، وإلا يطبع «الرصيد غير كافٍ»." },
-      { lines: [11, 12, 13], titleEn: "Deduct Amount & Display Remaining Balance", titleAr: "خصم المبلغ وطباعة الرصيد المتبقي", explainEn: "Updates balance = balance - amount and prints the new balance cleanly.", explainAr: "يخصم المبلغ من الرصيد ويطبع الرصيد المتبقي بدقة رقمين عشريين." },
+      {
+        lines: [1, 3],
+        titleEn: "Include stdio.h & Start main()",
+        titleAr: "سطر 1 و 3: مكتبة الإدخال والإخراج وبداية البرنامج",
+        explainEn: "Includes stdio.h and starts main().",
+        explainAr: "بنستدعي <stdio.h> عشان نقدر نقرأ ونطبع، ونبدأ من int main().",
+      },
+      {
+        lines: [4, 5],
+        titleEn: "Declare & Read balance and amount",
+        titleAr: "سطر 4 و 5: قراءة الرصيد الحالي والمبلغ المطلوب سحبه",
+        explainEn: "Reads both floating-point numbers (balance and amount) using %f.",
+        explainAr: "حجزنا balance للرصيد اللي في الحساب و amount للمبلغ اللي العميل عايز يسحبه (نوعهم float عشان لو فيه قروش أو كسور)، وقرأناهم بـ scanf.",
+      },
+      {
+        lines: [7, 8],
+        titleEn: "Check 1: Reject Zero or Negative Amounts (amount <= 0)",
+        titleAr: "سطر 7 و 8: أول حارس — منع سحب صفر أو رقم بالسالب!",
+        explainEn: "Stops invalid withdrawals like 0 or -50 before touching the balance.",
+        explainAr: "تخيّل حد يقف قدام ATM ويطلب يسحب -200 جنيه (ساعتها الرصيد هيزيد بدل ما يقل!). عشان كده أول حاجة بنفحصها if (amount <= 0) ونرفضها فوراً برسالة Invalid withdrawal amount.",
+      },
+      {
+        lines: [9, 10],
+        titleEn: "Check 2: Prevent Overdraft (amount > balance)",
+        titleAr: "سطر 9 و 10: تاني حارس — هل الفلوس اللي في الحساب تكفي؟",
+        explainEn: "Rejects withdrawals exceeding current balance without modifying balance.",
+        explainAr: "لو المبلغ موجب وسليم، ندخل على تاني فحص else if (amount > balance): لو عايز يسحب 1500 وحسابه فيه 1000 بس، بنرفض ونقوله Insufficient balance من غير ما نخصم ولا جنيه!",
+      },
+      {
+        lines: [11, 12, 13, 14],
+        titleEn: "Else: Deduct Amount & Display Remaining Balance",
+        titleAr: "سطر 11 لـ 14: كل الشروط تمام — اخصم واطبع الباقي!",
+        explainEn: "Updates balance = balance - amount and prints the remaining balance cleanly.",
+        explainAr: "طالما عدّى من الحارسين بأمان (المبلغ موجب وأقل من أو يساوي الرصيد)، نخصم المبلغ: balance = balance - amount، ونطبعله الرصيد الجديد المتبقي في الحساب بدقة رقمين عشريين (%.2f).",
+      },
+      {
+        lines: [15],
+        titleEn: "Return 0",
+        titleAr: "سطر 15: إنهاء العملية",
+        explainEn: "Exits cleanly.",
+        explainAr: "إنهاء البرنامج بنجاح.",
+      },
+    ],
+    conceptExplainAr: [
+      "تخيّل إنك بتبرمج ماكينة ATM حقيقية: العميل في حسابه رصيد (balance) وعايز يسحب مبلغ (amount).",
+      "قبل ما الماكينة تطلّع فلوس وتخصم من الرصيد، لازم تعدّي الطلب على «حارسين» بالترتيب: الحارس الأول يتأكد إن المبلغ مش صفر ولا سالب (amount <= 0)، والحارس التاني يتأكد إن المبلغ مش أكبر من الرصيد اللي في الحساب (amount > balance).",
+      "لو عدّى من الحارسين دول بس، ساعتها ننفّذ الخصم بأمان (balance = balance - amount) ونطبع الرصيد المتبقي!",
+    ],
+    conceptExplainEn: [
+      "Think of a real ATM: the account holds `balance` and the user requests `amount`.",
+      "Before deducting anything, pass two sequential guards: (1) reject `amount <= 0` (no zero/negative withdrawals), and (2) reject `amount > balance` (no overdraft).",
+      "Only inside the final `else` branch do we safely subtract `balance = balance - amount` and display the remaining balance.",
     ],
   },
 ];
