@@ -116,15 +116,15 @@ export function PhysicsGraphPlotter({
     }
   }
 
-  // Slope triangle between 35% and 78% of positive X range
-  const triX1 = xMax * 0.32;
-  const triX2 = xMax * 0.72;
+  // Slope triangle between 25% and 70% of positive X range
+  const triX1 = xMax * 0.28;
+  const triX2 = xMax * 0.7;
   const triY1 = fitScaled ? fitScaled.slope * triX1 + fitScaled.intercept : 0;
   const triY2 = fitScaled ? fitScaled.slope * triX2 + fitScaled.intercept : 0;
-  const showTriangle = Boolean(fitScaled && !extendNegativeX && scaledPts.length >= 2 && triY2 <= yMax);
+  const showTriangle = Boolean(fitScaled && scaledPts.length >= 2 && triY2 <= yMax);
 
   return (
-    <div className="rounded-2xl overflow-hidden border border-slate-700/80 bg-[#0d1117] shadow-inner">
+    <div dir="ltr" className="rounded-2xl overflow-hidden border border-slate-700/80 bg-[#0d1117] shadow-inner text-left">
       <div className="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-bold text-slate-200">{title}</span>
         {slopeBadge && (
@@ -139,6 +139,7 @@ export function PhysicsGraphPlotter({
 
       <div className="p-2 sm:p-3">
         <svg
+          dir="ltr"
           viewBox={`0 0 ${W} ${H}`}
           className="w-full h-auto select-none"
           role="img"
@@ -283,8 +284,9 @@ export function PhysicsGraphPlotter({
             <g>
               <circle cx={originX} cy={mapY(fitScaled.intercept)} r="5" fill="#fbbf24" stroke="#0d1117" strokeWidth="1.5" />
               <text
-                x={originX + 8}
-                y={mapY(fitScaled.intercept) + 4}
+                x={originX + 10}
+                y={mapY(fitScaled.intercept) + 14}
+                textAnchor="start"
                 fill="#fde68a"
                 fontSize="10"
                 fontWeight="bold"
@@ -307,8 +309,8 @@ export function PhysicsGraphPlotter({
               />
               <circle cx={mapX(fitScaled.xIntercept)} cy={originY} r="5.5" fill="#c084fc" stroke="#0d1117" strokeWidth="1.5" />
               <text
-                x={mapX(fitScaled.xIntercept)}
-                y={originY - 10}
+                x={Math.max(padL + 36, mapX(fitScaled.xIntercept))}
+                y={originY - 12}
                 textAnchor="middle"
                 fill="#e9d5ff"
                 fontSize="10"

@@ -266,7 +266,7 @@ export function AnimatedPhysicsSolution({
               extendNegativeX={scenario.graphConfig.extendNegativeX}
               points={scenario.graphConfig.points}
               fit={scenario.graphConfig.fit}
-              annotationBadge={scenario.graphConfig.badge}
+              slopeBadge={scenario.graphConfig.badge}
             />
           )}
         </div>

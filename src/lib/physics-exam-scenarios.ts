@@ -317,7 +317,7 @@ export function buildExamScenario(expId: PhysicsExperimentId, seed: number): Exa
         displaySlope: dispSlope,
         displayIntercept: dispIntercept,
       },
-      modelSummaryAr: `نحسب 1/V لكل صف، ننقّط القراءات ونضبط خطاً مستقيماً يتوسط كل النقط (حتى النقطة الأخيرة المتباعدة قليلاً!). نأخذ نقطتين من على الخط نفسه فيكون Slope = Δ(1/V)/ΔR ≈ ${slopeKOhm} V⁻¹·kΩ⁻¹. بمدّ الخط للناحية السالبة لمحور X نجد |OB| = Rv ≈ ${rvKOhm} kΩ (= ${rvOhm} Ω)، ومن التقاطع الصادي E = 1/OA ≈ ${eVal} V.`,
+      modelSummaryAr: `نحسب \u200E1/V\u200E لكل صف، ننقّط القراءات ونضبط خطاً مستقيماً يتوسط كل النقط (حتى النقطة الأخيرة المتباعدة قليلاً!). نأخذ نقطتين من على الخط نفسه فيكون \u200ESlope = Δ(1/V)/ΔR ≈ ${slopeKOhm} V⁻¹·kΩ⁻¹\u200E. بمدّ الخط للناحية السالبة لمحور X نجد \u200E|OB| = Rv ≈ ${rvKOhm} kΩ (= ${rvOhm} Ω)\u200E، ومن التقاطع الصادي \u200EE = 1/OA ≈ ${eVal} V\u200E.`,
       modelSummaryEn: `Compute 1/V per row, plot and draw the average best-fit line across all points. Pick 2 points ON the line: Slope ≈ ${slopeKOhm} V⁻¹·kΩ⁻¹. Extend to negative X-axis: |OB| = Rv ≈ ${rvKOhm} kΩ (${rvOhm} Ω), and E = 1/OA ≈ ${eVal} V.`,
     };
   }

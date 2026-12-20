@@ -323,9 +323,10 @@ export function InteractiveExamGraphCanvas({
       </div>
 
       {/* Millimeter Graph Paper SVG */}
-      <div className="rounded-xl overflow-hidden border-2 border-slate-700/80 bg-[#0d1117]">
+      <div dir="ltr" className="rounded-xl overflow-hidden border-2 border-slate-700/80 bg-[#0d1117] text-left">
         <svg
           ref={svgRef}
+          dir="ltr"
           viewBox={`0 0 ${W} ${H}`}
           className="w-full h-auto block select-none touch-none cursor-crosshair"
           onClick={handleSvgClick}
@@ -486,8 +487,8 @@ export function InteractiveExamGraphCanvas({
                     strokeWidth={1.8}
                   />
                   <text
-                    x={toSvgX(modelLineGeom.xIntercept)}
-                    y={toSvgY(0) - 10}
+                    x={Math.max(PAD_L + 58, toSvgX(modelLineGeom.xIntercept))}
+                    y={toSvgY(0) - 12}
                     textAnchor="middle"
                     fill="#e9d5ff"
                     fontSize="10.5"
