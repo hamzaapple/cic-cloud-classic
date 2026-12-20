@@ -79,6 +79,28 @@ describe("Edge SEO Engine (src/seo-worker.ts)", () => {
     expect(meta.jsonLd.some((d) => d["@type"] === "BreadcrumbList")).toBe(true);
   });
 
+  it("resolves dedicated self-test exam sub-links for both C and Physics with HTTP 200", () => {
+    const cExams = resolveEdgeSeo("/learn/c/exams");
+    expect(cExams.status).toBe(200);
+    expect(cExams.canonical).toBe(`${SITE_ORIGIN}/learn/c/exams`);
+    expect(cExams.jsonLd.some((d) => d["@type"] === "Quiz")).toBe(true);
+
+    const cFactorial = resolveEdgeSeo("/learn/c/exams/model-factorial");
+    expect(cFactorial.status).toBe(200);
+    expect(cFactorial.canonical).toBe(`${SITE_ORIGIN}/learn/c/exams/model-factorial`);
+
+    const cBad = resolveEdgeSeo("/learn/c/exams/nonexistent-model");
+    expect(cBad.status).toBe(404);
+
+    const phyExams = resolveEdgeSeo("/learn/physics-lab/exams");
+    expect(phyExams.status).toBe(200);
+    expect(phyExams.canonical).toBe(`${SITE_ORIGIN}/learn/physics-lab/exams`);
+
+    const phyRv = resolveEdgeSeo("/learn/physics-lab/exams/voltmeter-rv");
+    expect(phyRv.status).toBe(200);
+    expect(phyRv.canonical).toBe(`${SITE_ORIGIN}/learn/physics-lab/exams/voltmeter-rv`);
+  });
+
   it("resolves live D1 course routes and canonicalizes legacy /course/:id URLs to clean slug paths", () => {
     const slugCourse = resolveEdgeSeo("/1/1/physics", SAMPLE_COURSES);
     expect(slugCourse.status).toBe(200);

@@ -14,6 +14,7 @@
 
 import { SEO_LEARN_LESSONS, type SeoLearnTrackKey, type SeoLessonEntry } from "./data/seo-catalog";
 import { PHYSICS_EXPERIMENTS, type PhysicsExperiment } from "./data/physics-lab-data";
+import { C_PRACTICAL_EXAM_MODELS } from "./data/c-practical-exam-models";
 
 export const SITE_ORIGIN = "https://cic-cloud.com";
 export const SITE_NAME = "CIC Cloud — CA Interactive Cloud";
@@ -414,6 +415,74 @@ export function resolveEdgeSeo(pathname: string, courses: EdgeCourseRow[] = []):
       };
     }
 
+    if (
+      trackKey === "c" &&
+      parts[2]?.toLowerCase() === "exams" &&
+      (parts.length === 3 || parts.length === 4)
+    ) {
+      const requestedModel = parts[3]?.trim().toLowerCase();
+      const matchedModel = requestedModel
+        ? C_PRACTICAL_EXAM_MODELS.find(
+            (m) =>
+              m.id.toLowerCase() === requestedModel ||
+              String(m.number) === requestedModel ||
+              `model-${m.number}` === requestedModel
+          )
+        : undefined;
+      if (!requestedModel || matchedModel) {
+        const canonical = matchedModel
+          ? `${SITE_ORIGIN}/learn/c/exams/${matchedModel.id}`
+          : `${SITE_ORIGIN}/learn/c/exams`;
+        const title = matchedModel
+          ? `${matchedModel.titleAr} — اختبر نفسك (CS 101) | CIC Cloud`
+          : "اختبر نفسك — 6 نماذج عملي لغة C (أنظمة العد + Flowchart + كود C) | CIC Cloud";
+        const description = matchedModel
+          ? `${matchedModel.taskPromptAr} مع تحويل أنظمة العد، رسم خريطة التدفق التفاعلي، محرر كود C بالتصحيح التلقائي والشرح المتحرك باللغتين.`
+          : "6 نماذج عملية تفاعلية شاملة لمادة مقدمة علوم الحاسب ولغة C (CS 101): تحويل أنظمة العد، رسم خريطة التدفق (Flowchart)، كود C بتصحيح تلقائي وشرح متحرك باللغتين.";
+        const breadcrumbs = [
+          { name: "الرئيسية", href: "/" },
+          { name: track.nameAr, href: "/learn/c" },
+          { name: "اختبر نفسك (6 نماذج عملي)", href: "/learn/c/exams" },
+          ...(matchedModel
+            ? [{ name: matchedModel.shortTitleAr, href: `/learn/c/exams/${matchedModel.id}` }]
+            : []),
+        ];
+        return {
+          status: 200,
+          title,
+          description,
+          keywords:
+            "اختبر نفسك لغة C, نماذج عملي CS 101, تحويل أنظمة العد, رسم Flowchart, Pseudocode, محرر C اونلاين, CIC Cloud",
+          canonical,
+          robots: "index, follow, max-image-preview:large, max-snippet:-1",
+          ogType: "website",
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "Quiz",
+              name: title,
+              description,
+              inLanguage: ["ar", "en"],
+              isAccessibleForFree: true,
+              url: canonical,
+              provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+            },
+            makeBreadcrumbLd(breadcrumbs),
+          ],
+          h1: matchedModel ? matchedModel.titleAr : "اختبر نفسك — 6 نماذج عملي لغة C (CS 101)",
+          leadText: description,
+          breadcrumbs,
+          links: [
+            ...C_PRACTICAL_EXAM_MODELS.map((m) => ({
+              label: `${m.number}. ${m.shortTitleAr} (${m.shortTitleEn})`,
+              href: `/learn/c/exams/${m.id}`,
+            })),
+            { label: "العودة لدروس لغة C", href: "/learn/c" },
+          ],
+        };
+      }
+    }
+
     if (parts.length === 3) {
       const lesson = findLesson(trackKey, parts[2]);
       if (lesson) {
@@ -483,7 +552,7 @@ export function resolveEdgeSeo(pathname: string, courses: EdgeCourseRow[] = []):
     if (parts.length === 2) {
       const title = "معمل الفيزياء العملي التفاعلي (BS 121) — تجارب، محاكي دوائر وامتحان عملي | CIC Cloud";
       const description =
-        "معمل فيزياء عملي تفاعلي لطلاب الفرقة الأولى حاسبات وهندسة (BS 121): المقاومة الداخلية للفولتميتر Rv، قنطرة مترية Meter Bridge، حساسية الجلفانومتر، وتحقيق قانون أوم مع محاكي توصيل الدوائر وحاسبة الرسم البياني وبنك أسئلة الشفوي.";
+        "معمل فيزياء عملي تفاعلي لطلاب الفرقة الأولى حاسبات وهندسة (BS 121): المقاومة الداخلية للفولتميتر Rv، قنطرة مترية Meter Bridge، حساسية الجلفانومتر، وتحقيق قانون أوم مع محاكي توصيل الدوائر وحاسبة الرسم البياني و4 نماذج اختبر نفسك.";
       const breadcrumbs = [
         { name: "الرئيسية", href: "/" },
         { name: "معمل الفيزياء العملي (BS 121)", href: "/learn/physics-lab" },
@@ -522,12 +591,78 @@ export function resolveEdgeSeo(pathname: string, courses: EdgeCourseRow[] = []):
       };
     }
 
+    if (parts[2]?.toLowerCase() === "exams" && (parts.length === 3 || parts.length === 4)) {
+      const requestedExp = parts[3]?.trim().toLowerCase();
+      const matchedExp = requestedExp
+        ? PHYSICS_EXPERIMENTS.find(
+            (e) =>
+              e.id.toLowerCase() === requestedExp ||
+              String(e.number) === requestedExp ||
+              `model-${e.number}` === requestedExp
+          )
+        : undefined;
+      if (!requestedExp || matchedExp) {
+        const canonical = matchedExp
+          ? `${SITE_ORIGIN}/learn/physics-lab/exams/${matchedExp.id}`
+          : `${SITE_ORIGIN}/learn/physics-lab/exams`;
+        const title = matchedExp
+          ? `اختبر نفسك — نموذج (${matchedExp.number}): ${matchedExp.shortTitleAr} | عملي الفيزياء BS 121 | CIC Cloud`
+          : "اختبر نفسك — 4 نماذج عملي الفيزياء التفاعلية (BS 121) | CIC Cloud";
+        const description = matchedExp
+          ? `نموذج عملي تفاعلي كامل (2+1+7 = 10 درجات) لتجربة ${matchedExp.titleAr}: توصيل المكوّنات، مسألة القانون المباشر، الجدول، الرسم البياني المليمتري وحساب الميل والنواتج مع شرح متحرك.`
+          : "4 نماذج عملي فيزياء تفاعلية شاملة (BS 121) بتوزيع 2+1+7 درجات لكل تجربة مع رسم الدائرة، ورق رسم بياني مليمتري تفاعلي، حساب الميل والوحدات، وشرح متحرك.";
+        const breadcrumbs = [
+          { name: "الرئيسية", href: "/" },
+          { name: "معمل الفيزياء العملي", href: "/learn/physics-lab" },
+          { name: "اختبر نفسك (4 نماذج عملي)", href: "/learn/physics-lab/exams" },
+          ...(matchedExp
+            ? [{ name: matchedExp.shortTitleAr, href: `/learn/physics-lab/exams/${matchedExp.id}` }]
+            : []),
+        ];
+        return {
+          status: 200,
+          title,
+          description,
+          keywords:
+            "اختبر نفسك عملي فيزياء, نماذج عملي BS 121, الفولتميتر Rv, القنطرة المترية, الجلفانومتر, قانون أوم, CIC Cloud",
+          canonical,
+          robots: "index, follow, max-image-preview:large, max-snippet:-1",
+          ogType: "website",
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "Quiz",
+              name: title,
+              description,
+              inLanguage: ["ar", "en"],
+              isAccessibleForFree: true,
+              url: canonical,
+              provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+            },
+            makeBreadcrumbLd(breadcrumbs),
+          ],
+          h1: matchedExp
+            ? `اختبر نفسك — نموذج (${matchedExp.number}): ${matchedExp.shortTitleAr}`
+            : "اختبر نفسك — 4 نماذج عملي الفيزياء (BS 121)",
+          leadText: description,
+          breadcrumbs,
+          links: [
+            ...PHYSICS_EXPERIMENTS.map((e) => ({
+              label: `نموذج ${e.number}: ${e.shortTitleAr}`,
+              href: `/learn/physics-lab/exams/${e.id}`,
+            })),
+            { label: "العودة لمعمل الفيزياء", href: "/learn/physics-lab" },
+          ],
+        };
+      }
+    }
+
     if (parts.length === 3) {
       const exp = findPhysicsExperiment(parts[2]);
       if (exp) {
         const canonical = `${SITE_ORIGIN}/learn/physics-lab/${exp.id}`;
         const title = `${exp.titleAr} — ${exp.titleEn} | معمل الفيزياء BS 121 | CIC Cloud`;
-        const description = `${exp.objectiveAr} — شرح نظري، خطوات العمل، حاسبة الرسم البياني، ومحاكاة توصيل الدائرة مع أسئلة الامتحان العملي والشفوي.`;
+        const description = `${exp.objectiveAr} — شرح نظري، خطوات العمل، حاسبة الرسم البياني، ومحاكاة توصيل الدائرة مع نماذج اختبر نفسك للعملي.`;
         const breadcrumbs = [
           { name: "الرئيسية", href: "/" },
           { name: "معمل الفيزياء العملي", href: "/learn/physics-lab" },

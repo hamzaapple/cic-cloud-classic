@@ -48,6 +48,13 @@ export interface CCodeTestCase {
   expectedSummary: string;
 }
 
+export interface SampleIORun {
+  input: string;
+  output: string;
+  noteEn?: string;
+  noteAr?: string;
+}
+
 export interface CPracticalExamModel {
   id: string;
   number: number;
@@ -64,6 +71,8 @@ export interface CPracticalExamModel {
   taskBulletsAr: string[];
   taskBulletsEn: string[];
   sampleIO: string;
+  /** Structured clickable Input -> Output examples shown clearly in Question 2 and the C editor */
+  sampleRuns: SampleIORun[];
   /** Q2 Part A: Interactive Algorithm Logic Verification Question (2 marks) */
   algorithmCheckPromptAr: string;
   algorithmCheckPromptEn: string;
@@ -147,6 +156,11 @@ export const C_PRACTICAL_EXAM_MODELS: CPracticalExamModel[] = [
       "Print the final factorial (Example: Input 4 → Output 24).",
     ],
     sampleIO: "Input: 4  →  Output: 24",
+    sampleRuns: [
+      { input: "4", output: "Factorial = 24", noteEn: "4! = 1 × 2 × 3 × 4 = 24", noteAr: "مضروب 4 = 1×2×3×4 = 24" },
+      { input: "5", output: "Factorial = 120", noteEn: "5! = 1 × 2 × 3 × 4 × 5 = 120", noteAr: "مضروب 5 = 120" },
+      { input: "0", output: "Factorial = 1", noteEn: "Base case: 0! = 1", noteAr: "حالة خاصة: مضروب الصفر 0! = 1" },
+    ],
     algorithmCheckPromptAr: "لماذا نبدأ متغير المضروب بـ fact = 1 وليس fact = 0 قبل بداية الحلقة؟",
     algorithmCheckPromptEn: "Why MUST we initialize fact = 1 instead of fact = 0 before starting the loop?",
     algorithmCheckOptionsAr: [
@@ -204,7 +218,7 @@ int main() {
     long fact = 1;
     scanf("%d", &n);
 
-    // اكتب حلقة التكرار لحساب مضروب n هنا
+    // Write a loop (for / while) to calculate n! here
     
 
     printf("Factorial = %ld\\n", fact);
@@ -266,6 +280,12 @@ int main() {
       "Perform the selected operation using switch (with divide-by-zero check & break).",
     ],
     sampleIO: "Input: 10 5 +  →  Output: Result = 15.00",
+    sampleRuns: [
+      { input: "10 5 +", output: "Result = 15.00", noteEn: "Addition (+)", noteAr: "جمع (+)" },
+      { input: "12 4 *", output: "Result = 48.00", noteEn: "Multiplication (*)", noteAr: "ضرب (*)" },
+      { input: "20 4 /", output: "Result = 5.00", noteEn: "Division (/)", noteAr: "قسمة (/)" },
+      { input: "10 0 /", output: "Error: Cannot divide by zero", noteEn: "Divide by zero guard", noteAr: "حماية القسمة على صفر" },
+    ],
     algorithmCheckPromptAr: "لماذا نكتب مسافة قبل %c في scanf(\" %c\", &op) عند قراءة حرف العملية بعد قراءة أرقام؟",
     algorithmCheckPromptEn: "Why do we write a leading space in scanf(\" %c\", &op) when reading the operator after numbers?",
     algorithmCheckOptionsAr: [
@@ -317,7 +337,7 @@ int main() {
     char op;
     scanf("%lf %lf %c", &a, &b, &op);
 
-    // استخدم switch(op) لحساب + و - و * و /
+    // Use switch(op) to handle '+', '-', '*', '/' and divide-by-zero check
     
 
     return 0;
@@ -392,6 +412,11 @@ int main() {
       "Display the final sum (Example: N = 10 → 2+4+6+8+10 = 30).",
     ],
     sampleIO: "Input: 10  →  Output: Sum = 30",
+    sampleRuns: [
+      { input: "10", output: "Sum = 30", noteEn: "2 + 4 + 6 + 8 + 10 = 30", noteAr: "مجموع الزوجي من 1 إلى 10 = 30" },
+      { input: "6", output: "Sum = 12", noteEn: "2 + 4 + 6 = 12", noteAr: "2 + 4 + 6 = 12" },
+      { input: "7", output: "Sum = 12", noteEn: "7 is odd → skipped (2 + 4 + 6 = 12)", noteAr: "7 فردي يُتخطى ← المجموع 12" },
+    ],
     algorithmCheckPromptAr: "ما الشرط الصحيح لاختبار أن العدد i زوجي (Even) داخل حلقة التكرار؟",
     algorithmCheckPromptEn: "Which condition correctly checks whether integer i is EVEN inside a loop?",
     algorithmCheckOptionsAr: [
@@ -451,7 +476,7 @@ int main() {
     int n, sum = 0;
     scanf("%d", &n);
 
-    // اكتب حلقة لجمع كل الأرقام الزوجية من 1 إلى n
+    // Write a loop to sum all even numbers from 1 to n (use i % 2 == 0)
     
 
     printf("Sum = %d\\n", sum);
@@ -513,6 +538,10 @@ int main() {
       "Otherwise compute A = L * W and print the area.",
     ],
     sampleIO: "Input: 8 5 → Area = 40.00 | Input: 6 6 → Error: L & W cannot be equal",
+    sampleRuns: [
+      { input: "8 5", output: "Area = 40.00", noteEn: "Valid rectangle (8 != 5)", noteAr: "مستطيل صحيح (8 != 5)" },
+      { input: "6 6", output: "Error: Length and Width cannot be equal!", noteEn: "Equal sides rejected", noteAr: "رفض التساوي (L == W)" },
+    ],
     algorithmCheckPromptAr: "في خريطة التدفق (Flowchart)، ما الشكل الهندسي القياسي الصحيح الذي نضع بداخله الشرط (L == W)؟",
     algorithmCheckPromptEn: "In a standard Flowchart, which geometric shape is used for the decision condition (L == W)?",
     algorithmCheckOptionsAr: [
@@ -564,7 +593,7 @@ int main() {
     float L, W, A;
     scanf("%f %f", &L, &W);
 
-    // افحص هل L == W أولاً، وإلا احسب واطبع المساحة A = L * W
+    // First check if (L == W) -> print error; else compute A = L * W and print Area
     
 
     return 0;
@@ -623,6 +652,11 @@ int main() {
       "Print \"Leap Year\" or \"Not a Leap Year\" (Watch out: 1900 is NOT leap, 2000 IS leap!).",
     ],
     sampleIO: "2024 → Leap Year | 1900 → Not a Leap Year | 2000 → Leap Year",
+    sampleRuns: [
+      { input: "2024", output: "2024 is a Leap Year", noteEn: "Divisible by 4 and not by 100", noteAr: "تقبل على 4 ولا تقبل على 100" },
+      { input: "1900", output: "1900 is Not a Leap Year", noteEn: "Century trap: divisible by 100 but not 400", noteAr: "فخ المائة: تقبل على 100 لا على 400" },
+      { input: "2000", output: "2000 is a Leap Year", noteEn: "Divisible by 400 → Leap Year!", noteAr: "تقبل على 400 ← سنة كبيسة!" },
+    ],
     algorithmCheckPromptAr: "لماذا سنة 1900 ليست سنة كبيسة رغم أنها تقبل القسمة على 4؟",
     algorithmCheckPromptEn: "Why is the year 1900 NOT a Leap Year even though 1900 is divisible by 4?",
     algorithmCheckOptionsAr: [
@@ -671,7 +705,7 @@ int main() {
     int year;
     scanf("%d", &year);
 
-    // اكتب شرط السنة الكبيسة هنا
+    // Check ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0))
     
 
     return 0;
@@ -732,6 +766,11 @@ int main() {
       "Else subtract amount from balance and display the new remaining balance.",
     ],
     sampleIO: "Input: 1000 350 → Remaining Balance = 650.00 | Input: 1000 1500 → Insufficient balance",
+    sampleRuns: [
+      { input: "1000 350", output: "Withdrawal successful! Remaining Balance = 650.00", noteEn: "Valid withdrawal (350 <= 1000)", noteAr: "سحب ناجح والرصيد المتبقي 650" },
+      { input: "1000 1500", output: "Insufficient balance", noteEn: "Amount exceeds balance", noteAr: "المبلغ أكبر من الرصيد" },
+      { input: "1000 -50", output: "Invalid withdrawal amount", noteEn: "Negative / zero amount rejected", noteAr: "رفض المبلغ السالب أو الصفر" },
+    ],
     algorithmCheckPromptAr: "ما الترتيب المنطقي الصحيح لفحص عملية السحب في ماكينة ATM قبل خصم المبلغ؟",
     algorithmCheckPromptEn: "What is the correct validation order before deducting the withdrawal amount in an ATM?",
     algorithmCheckOptionsAr: [
@@ -785,7 +824,7 @@ int main() {
     float balance, amount;
     scanf("%f %f", &balance, &amount);
 
-    // افحص صلاحية المبلغ والرصيد ثم اخصم واطبع المتبقي
+    // Validate amount > 0 and amount <= balance, then deduct and print remaining balance
     
 
     return 0;

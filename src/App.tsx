@@ -140,10 +140,14 @@ const AppRoutes = () => {
           <Route path="/learn/csharp" element={<LearnCSharpPage />} />
           <Route path="/learn/csharp/:lessonId" element={<LearnCSharpPage />} />
           <Route path="/learn/c" element={<LearnCPage />} />
+          <Route path="/learn/c/exams" element={<LearnCPage initialMode="quiz" />} />
+          <Route path="/learn/c/exams/:modelId" element={<LearnCPage initialMode="quiz" />} />
           <Route path="/learn/c/:lessonId" element={<LearnCPage />} />
           <Route path="/learn/assembly" element={<LearnAssemblyPage />} />
           <Route path="/learn/assembly/:lessonId" element={<LearnAssemblyPage />} />
           <Route path="/learn/physics-lab" element={<LearnPhysicsLabPage />} />
+          <Route path="/learn/physics-lab/exams" element={<LearnPhysicsLabPage initialMode="quiz" />} />
+          <Route path="/learn/physics-lab/exams/:modelId" element={<LearnPhysicsLabPage initialMode="quiz" />} />
           <Route path="/learn/physics-lab/:experimentId" element={<LearnPhysicsLabPage />} />
           <Route path="/learn/file-processing" element={<LearnFileProcessingPage />} />
           <Route path="/learn/file-processing/:lessonId" element={<LearnFileProcessingPage />} />

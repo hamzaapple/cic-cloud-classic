@@ -35,6 +35,8 @@ interface InteractiveCodeCardProps {
   onCloseInlineRun?: () => void;
   /** Optional hand-crafted line-by-line steps from lesson JSON */
   explicitSteps?: CodeStepExplanation[];
+  /** When true, displays BOTH English & Arabic explanations in each step (ideal for bilingual exam study!) */
+  bilingualSteps?: boolean;
   /** True when the immediately following block already explains this example in prose (e.g. W3's 'Example explained') */
   hasFollowingProseExplanation?: boolean;
   onRichHtmlClick?: (e: React.MouseEvent<HTMLElement>) => void;
@@ -58,6 +60,7 @@ export function InteractiveCodeCard({
   inlineRun,
   onCloseInlineRun,
   explicitSteps,
+  bilingualSteps = false,
   hasFollowingProseExplanation = false,
   onRichHtmlClick,
   inlineCodeCls = "",
@@ -310,7 +313,19 @@ export function InteractiveCodeCard({
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-xs font-bold text-foreground">
-                          {isAr ? st.titleAr : st.titleEn}
+                          {bilingualSteps ? (
+                            <>
+                              <span dir="ltr" className="inline-block font-semibold text-foreground">
+                                {st.titleEn}
+                              </span>
+                              <span className="mx-1.5 text-muted-foreground">•</span>
+                              <span>{st.titleAr}</span>
+                            </>
+                          ) : isAr ? (
+                            st.titleAr
+                          ) : (
+                            st.titleEn
+                          )}
                         </span>
                         <span
                           dir="ltr"
@@ -323,9 +338,20 @@ export function InteractiveCodeCard({
                           {formatLineRange(st.lines, isAr)}
                         </span>
                       </div>
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        {isAr ? st.explainAr : st.explainEn}
-                      </p>
+                      {bilingualSteps ? (
+                        <div className="space-y-0.5">
+                          <p dir="ltr" className="text-xs text-foreground/85 leading-relaxed text-left">
+                            {st.explainEn}
+                          </p>
+                          <p dir="rtl" className="text-xs text-muted-foreground leading-relaxed text-right">
+                            {st.explainAr}
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                          {isAr ? st.explainAr : st.explainEn}
+                        </p>
+                      )}
                     </div>
                   </button>
                 );

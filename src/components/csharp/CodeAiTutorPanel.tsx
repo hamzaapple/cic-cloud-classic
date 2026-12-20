@@ -18,11 +18,17 @@ interface CodeAiTutorPanelProps {
   lesson?: W3Lesson | null;
   /** Optional Arabic conceptual summary for richer context */
   lessonSummaryAr?: string;
-  /** Optional custom context text (e.g. for Physics Practical experiments) */
+  /** Optional custom context text (e.g. for Physics Practical experiments or Self-Test Exam models) */
   customContext?: string;
   /** Optional custom title shown in the AI drawer header */
   customTitleAr?: string;
-  /** Optional current code snippet in the playground/lesson */
+  /** Optional custom quick prompt chips (e.g. exam-specific questions) */
+  customQuickPrompts?: string[];
+  /** Optional custom floating pill label */
+  launcherLabelAr?: string;
+  /** Optional external trigger to open the AI drawer and optionally auto-send a question */
+  externalOpenRequest?: { nonce: number; prompt?: string } | null;
+  /** Optional current code snippet in the playground/lesson/exam */
   currentCode?: string;
   /** Optional last execution output/error */
   lastOutput?: string;
@@ -119,6 +125,9 @@ export function CodeAiTutorPanel({
   lessonSummaryAr,
   customContext,
   customTitleAr,
+  customQuickPrompts,
+  launcherLabelAr,
+  externalOpenRequest,
   currentCode,
   lastOutput,
 }: CodeAiTutorPanelProps) {
@@ -127,6 +136,7 @@ export function CodeAiTutorPanel({
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const lastHandledNonceRef = useRef<number>(0);
 
   const langLabel =
     language === "physics"
@@ -157,7 +167,9 @@ export function CodeAiTutorPanel({
   }, [open]);
 
   const quickPrompts =
-    language === "physics"
+    customQuickPrompts && customQuickPrompts.length > 0
+      ? customQuickPrompts
+      : language === "physics"
       ? [
           "اشرحلي فكرة التجربة دي والدايرة بتاعتها ببساطة قبل امتحان العملي",
           "إيه أهم الأسئلة على التجربة دي وازاي أكمل الرسمة والجدول والنواتج صح؟",
@@ -250,6 +262,17 @@ export function CodeAiTutorPanel({
     }
   };
 
+  // Handle external open/ask requests (e.g. "Ask AI about this Exam Model" button!)
+  useEffect(() => {
+    if (!externalOpenRequest || externalOpenRequest.nonce <= lastHandledNonceRef.current) return;
+    lastHandledNonceRef.current = externalOpenRequest.nonce;
+    setOpen(true);
+    if (externalOpenRequest.prompt && externalOpenRequest.prompt.trim()) {
+      void handleSend(externalOpenRequest.prompt);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalOpenRequest]);
+
   return (
     <>
       {/* Floating Bottom-Start AI Tutor Launcher Pill (never overlaps right pull-tab!) */}
@@ -264,7 +287,7 @@ export function CodeAiTutorPanel({
           aria-label="اسأل المساعد الذكي AI"
         >
           <Sparkles className="w-4 h-4 shrink-0" />
-          <span>{language === "physics" ? "اسأل الـ AI عن التجربة" : "اسأل الـ AI عن الدرس"}</span>
+          <span>{launcherLabelAr || (language === "physics" ? "اسأل الـ AI عن التجربة" : "اسأل الـ AI عن الدرس")}</span>
         </button>
       )}
 

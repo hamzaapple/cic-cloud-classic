@@ -52,7 +52,7 @@ import { PhysicsCircuitDiagram } from "@/components/physics/PhysicsCircuitDiagra
 import { PhysicsCustomCalculator } from "@/components/physics/PhysicsCustomCalculator";
 import { PhysicsExamPaperTrainer } from "@/components/physics/PhysicsExamPaperTrainer";
 import { PhysicsCircuitBuilder } from "@/components/physics/PhysicsCircuitBuilder";
-import { PhysicsComprehensiveExam } from "@/components/physics/PhysicsComprehensiveExam";
+import { PhysicsComprehensiveExam, type PhysicsExamAiSnapshot } from "@/components/physics/PhysicsComprehensiveExam";
 
 const PHYSICS_COURSE_ID = "44fef7f7-f0a1-49af-b861-2407d3c9a6bd";
 const SIDEBAR_COLLAPSED_KEY = "cic_physics_lab_sidebar_collapsed_v1";
@@ -76,11 +76,21 @@ ${eqs}
 ${qaList}`;
 }
 
-export default function LearnPhysicsLabPage() {
-  const { experimentId } = useParams<{ experimentId?: string }>();
+export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: PageMode } = {}) {
+  const { experimentId, modelId } = useParams<{ experimentId?: string; modelId?: string }>();
   const navigate = useNavigate();
 
-  const [mode, setMode] = useState<PageMode>("experiment");
+  const [mode, setMode] = useState<PageMode>(initialMode || "experiment");
+  const [examAiSnap, setExamAiSnap] = useState<PhysicsExamAiSnapshot | null>(null);
+  const [aiOpenReq, setAiOpenReq] = useState<{ nonce: number; prompt?: string } | null>(null);
+
+  useEffect(() => {
+    if (initialMode === "quiz") {
+      setMode("quiz");
+    } else if (experimentId) {
+      setMode("experiment");
+    }
+  }, [initialMode, experimentId, modelId]);
   const [contentLang, setContentLang] = useState<CSharpContentLang>(() => loadCSharpContentLang());
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [desktopSidebarCollapsed, setDesktopSidebarCollapsed] = useState<boolean>(() => {
@@ -228,6 +238,15 @@ export default function LearnPhysicsLabPage() {
     setBuilderExpId(id);
     setMode("builder");
     setSidebarOpen(false);
+    if (initialMode === "quiz") navigate("/learn/physics-lab");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const openPhysicsExamsSubLink = (targetExpId?: PhysicsExperimentId) => {
+    playClickSfx();
+    setMode("quiz");
+    setSidebarOpen(false);
+    navigate(targetExpId ? `/learn/physics-lab/exams/${targetExpId}` : "/learn/physics-lab/exams");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -244,8 +263,7 @@ export default function LearnPhysicsLabPage() {
     if (nextExp) {
       goToExperiment(nextExp.id);
     } else {
-      setMode("quiz");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      openPhysicsExamsSubLink();
     }
   };
 
@@ -396,12 +414,7 @@ export default function LearnPhysicsLabPage() {
           </button>
           <button
             type="button"
-            onClick={() => {
-              playClickSfx();
-              setMode("quiz");
-              setSidebarOpen(false);
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
+            onClick={() => openPhysicsExamsSubLink(examAiSnap?.expId)}
             className={`w-full text-start px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
               mode === "quiz"
                 ? "bg-amber-500 text-white"
@@ -479,6 +492,7 @@ export default function LearnPhysicsLabPage() {
                 onClick={() => {
                   playClickSfx();
                   setMode("experiment");
+                  if (initialMode === "quiz") navigate(`/learn/physics-lab/${experiment.id}`);
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "experiment"
@@ -506,6 +520,7 @@ export default function LearnPhysicsLabPage() {
                 onClick={() => {
                   playClickSfx();
                   setMode("exampaper");
+                  if (initialMode === "quiz") navigate("/learn/physics-lab");
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "exampaper"
@@ -521,6 +536,7 @@ export default function LearnPhysicsLabPage() {
                 onClick={() => {
                   playClickSfx();
                   setMode("cheatsheet");
+                  if (initialMode === "quiz") navigate("/learn/physics-lab");
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "cheatsheet"
@@ -536,6 +552,7 @@ export default function LearnPhysicsLabPage() {
                 onClick={() => {
                   playClickSfx();
                   setMode("calculator");
+                  if (initialMode === "quiz") navigate("/learn/physics-lab");
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "calculator"
@@ -548,10 +565,7 @@ export default function LearnPhysicsLabPage() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  playClickSfx();
-                  setMode("quiz");
-                }}
+                onClick={() => openPhysicsExamsSubLink(examAiSnap?.expId)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "quiz"
                     ? "bg-amber-500 text-white shadow-sm"
@@ -1088,16 +1102,42 @@ export default function LearnPhysicsLabPage() {
         {mode === "quiz" && (
           <PhysicsComprehensiveExam
             isAr={isAr}
+            activeModelId={modelId}
+            onSelectModel={(nextExpId) =>
+              navigate(`/learn/physics-lab/exams/${nextExpId}`, { replace: true })
+            }
             onScoresChange={(total) => setCompExamTotal(total)}
+            onAiContextChange={setExamAiSnap}
+            onAskAi={(prompt) => setAiOpenReq({ nonce: Date.now(), prompt })}
           />
         )}
       </SlideableRightSidebar>
 
-      {/* Embedded AI Lab Tutor aware of the current Physics experiment */}
+      {/* Embedded AI Lab Tutor aware of BOTH active Physics experiment AND active Self-Test Exam Model! */}
       <CodeAiTutorPanel
         language="physics"
-        customTitleAr={`تجربة ${experiment.number}: ${experiment.shortTitleAr}`}
-        customContext={buildExperimentAiContext(experiment)}
+        customTitleAr={
+          mode === "quiz" && examAiSnap
+            ? examAiSnap.titleAr
+            : `تجربة ${experiment.number}: ${experiment.shortTitleAr}`
+        }
+        customContext={
+          mode === "quiz" && examAiSnap
+            ? examAiSnap.contextText
+            : buildExperimentAiContext(experiment)
+        }
+        launcherLabelAr={mode === "quiz" ? "اسأل الـ AI عن الاختبار" : undefined}
+        customQuickPrompts={
+          mode === "quiz"
+            ? [
+                "اشرحلي فكرة النموذج الحالي (الدائرة والقانون والجدول والرسم البياني) ببساطة",
+                "ازاي أحسب الميل (Slope) ووحدته واستخرج الناتج النهائي صح في النموذج ده؟",
+                "راجع إجاباتي الحالية في النموذج وقولي إيه الصح وإيه اللي محتاج تصحيح",
+                "اديني تلميح سريع لخطوات الحل من غير ما تحرق الأرقام كلها",
+              ]
+            : undefined
+        }
+        externalOpenRequest={aiOpenReq}
       />
     </div>
   );

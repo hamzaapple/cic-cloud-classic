@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import {
   Trophy,
   Award,
@@ -14,6 +14,8 @@ import {
   Calculator,
   LineChart,
   Puzzle,
+  Link2,
+  Bot,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -29,9 +31,20 @@ import { PhysicsCircuitBuilder } from "./PhysicsCircuitBuilder";
 import { InteractiveExamGraphCanvas } from "./InteractiveExamGraphCanvas";
 import { AnimatedPhysicsSolution } from "./AnimatedPhysicsSolution";
 
+export interface PhysicsExamAiSnapshot {
+  expId: PhysicsExperimentId;
+  expNumber: number;
+  titleAr: string;
+  contextText: string;
+}
+
 interface PhysicsComprehensiveExamProps {
   isAr: boolean;
+  activeModelId?: string;
+  onSelectModel?: (expId: PhysicsExperimentId) => void;
   onScoresChange?: (totalScoreOutOf40: number, completedModelsCount: number) => void;
+  onAiContextChange?: (snap: PhysicsExamAiSnapshot) => void;
+  onAskAi?: (prompt?: string) => void;
 }
 
 interface ModelAttemptState {
@@ -185,13 +198,39 @@ function ScatteredSymbolSvg({ type }: { type: CircuitCompType }) {
   );
 }
 
+function resolvePhysicsExpId(idOrNum?: string): PhysicsExperimentId {
+  if (!idOrNum) return "voltmeter-rv";
+  const norm = idOrNum.trim().toLowerCase();
+  const found = PHYSICS_EXPERIMENTS.find(
+    (e) => e.id.toLowerCase() === norm || String(e.number) === norm || `model-${e.number}` === norm
+  );
+  return found ? found.id : "voltmeter-rv";
+}
+
 export function PhysicsComprehensiveExam({
   isAr,
+  activeModelId,
+  onSelectModel,
   onScoresChange,
+  onAiContextChange,
+  onAskAi,
 }: PhysicsComprehensiveExamProps) {
   const [subTab, setSubTab] = useState<"models" | "mcq">("models");
-  const [activeExpId, setActiveExpId] = useState<PhysicsExperimentId>("voltmeter-rv");
+  const [activeExpId, setActiveExpId] = useState<PhysicsExperimentId>(() =>
+    resolvePhysicsExpId(activeModelId)
+  );
   const [seedOffset, setSeedOffset] = useState<number>(0);
+
+  useEffect(() => {
+    if (!activeModelId) return;
+    setActiveExpId(resolvePhysicsExpId(activeModelId));
+    setSubTab("models");
+  }, [activeModelId]);
+
+  const selectExpModel = (expId: PhysicsExperimentId) => {
+    setActiveExpId(expId);
+    onSelectModel?.(expId);
+  };
   const [savedScores, setSavedScores] = useState<Partial<Record<PhysicsExperimentId, number>>>(() =>
     loadSavedModelScores()
   );
@@ -220,6 +259,51 @@ export function PhysicsComprehensiveExam({
   );
 
   const attempt = attempts[activeExpId];
+
+  // Report live active Physics Exam model context to AI Tutor!
+  useEffect(() => {
+    if (!onAiContextChange) return;
+    const rowsText = scenario.tableRows
+      .map(
+        (r, i) =>
+          `  Row ${i + 1}: Given=[${r.given.join(", ")}] | Expected=${r.expected}${r.expected2 !== undefined ? `, Expected2=${r.expected2}` : ""} | StudentTyped="${attempt.tableAns1[i] || ""}"`
+      )
+      .join("\n");
+    const contextText = `=== اختبار عملي فيزياء نشط (اختبر نفسك — BS 121) ===
+النموذج الحالي (${activeExp.number}): ${activeExp.titleAr} (${activeExp.titleEn})
+الرابط المباشر: /learn/physics-lab/exams/${activeExpId}
+التوزيع: س1 (درجتان: مكوّنات متفرّقة + توصيل الدائرة) + س2 (درجة: قانون مباشر) + س3 (7 درجات: جدول + رسم بياني + ميل + نواتج)
+حالة التسليم: ${attempt.submitted ? "تم التسليم" : "قيد الحل (ساعد الطالب بالتوضيح والتلميح)"}
+
+[السؤال 1 — المكوّنات المتفرّقة]: ${scenario.scatteredSymbols.map((s) => s.correctOption).join(" ، ")}
+[السؤال 2 — القانون المباشر]: ${scenario.directLaw.promptAr}
+  - القانون: ${scenario.directLaw.formulaHint}
+  - الناتج الصحيح: ${scenario.directLaw.expectedValue} ${scenario.directLaw.unitChoices[scenario.directLaw.correctUnitIdx]}
+  - إجابة الطالب الحالية: "${attempt.directLawVal || "(فارغ)"}"
+
+[السؤال 3 — جدول القراءات والنواتج]:
+  الأعمدة: ${scenario.tableHeaders.join(" | ")}
+${rowsText}
+  - هل يوجد رسم بياني؟ ${scenario.hasGraph ? "نعم" : "لا يوجد رسم بياني (حساب X_av فقط)"}
+  ${scenario.expectedSlope !== undefined && scenario.slopeUnitChoices ? `- الميل الصحيح (Slope): ${scenario.expectedSlope} ${scenario.slopeUnitChoices[scenario.correctSlopeUnitIdx ?? 0]} (الطالب كتب: "${attempt.slopeAns || ""}")` : ""}
+  - الناتج النهائي الصحيح: ${scenario.expectedFinal} ${scenario.unitChoices[scenario.correctUnitIdx]}${scenario.altFinalValue !== undefined ? ` (أو ${scenario.altFinalValue} ${scenario.unitChoices[scenario.altFinalUnitIdx ?? 1]})` : ""} (الطالب كتب: "${attempt.finalAns || ""}")
+  ${scenario.expectedSecondary !== undefined ? `- الناتج الثانوي الصحيح (E): ${scenario.expectedSecondary} V (الطالب كتب: "${attempt.secondaryAns || ""}")` : ""}
+  - ملخص الحل النموذجي: ${scenario.modelSummaryAr}`;
+
+    onAiContextChange({
+      expId: activeExpId,
+      expNumber: activeExp.number,
+      titleAr: `اختبر نفسك — نموذج ${activeExp.number}: ${activeExp.shortTitleAr}`,
+      contextText,
+    });
+  }, [activeExp, activeExpId, scenario, attempt, onAiContextChange]);
+
+  const handleCopyPhysicsSubLink = () => {
+    playClickSfx();
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://cic-cloud.com";
+    navigator.clipboard?.writeText(`${origin}/learn/physics-lab/exams/${activeExpId}`).catch(() => {});
+    toast.success(`تم نسخ رابط النموذج المباشر: /learn/physics-lab/exams/${activeExpId}`);
+  };
 
   const updateAttempt = useCallback(
     (expId: PhysicsExperimentId, patch: Partial<ModelAttemptState>) => {
@@ -500,9 +584,18 @@ export function PhysicsComprehensiveExam({
       <div className="glass-card rounded-2xl p-5 sm:p-6 border border-amber-500/35 bg-gradient-to-l from-amber-500/[0.10] via-background to-[#04AA6D]/[0.06] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
-              <Trophy className="w-3.5 h-3.5" />
-              {isAr ? "اختبر نفسك — نماذج عملي الفيزياء الشاملة (BS 121)" : "Test Yourself — Comprehensive Physics Practical Models"}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
+                <Trophy className="w-3.5 h-3.5" />
+                {isAr ? "اختبر نفسك — نماذج عملي الفيزياء الشاملة (BS 121)" : "Test Yourself — Comprehensive Physics Practical Models"}
+              </div>
+              <span
+                dir="ltr"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/80 border border-border/70 text-[10px] font-mono text-muted-foreground"
+              >
+                <Link2 className="w-3 h-3 text-[#04AA6D]" />
+                /learn/physics-lab/exams/{activeExpId}
+              </span>
             </div>
             <h2 className="text-xl font-display font-extrabold text-foreground">
               {isAr
@@ -578,10 +671,32 @@ export function PhysicsComprehensiveExam({
                 </div>
               </div>
 
-              <Button size="sm" variant="outline" onClick={handleRegenerateAllModels} className="gap-1.5 text-xs">
-                <Shuffle className="w-3.5 h-3.5 text-amber-500" />
-                {isAr ? "توليد أرقام جديدة للنماذج" : "Generate Fresh Numbers"}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                {onAskAi && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      playClickSfx();
+                      onAskAi(
+                        `اشرحلي خطوات حل نموذج (${activeExp.number}: ${activeExp.shortTitleAr}) — الدائرة والجدول والرسم البياني والميل والوحدات ببساطة.`
+                      );
+                    }}
+                    className="gap-1.5 text-xs bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white"
+                  >
+                    <Bot className="w-3.5 h-3.5" />
+                    {isAr ? "اسأل الـ AI عن النموذج ده" : "Ask AI About Model"}
+                  </Button>
+                )}
+                <Button size="sm" variant="outline" onClick={handleCopyPhysicsSubLink} className="gap-1.5 text-xs">
+                  <Link2 className="w-3.5 h-3.5 text-[#04AA6D]" />
+                  {isAr ? "نسخ رابط النموذج" : "Copy Link"}
+                </Button>
+                <Button size="sm" variant="outline" onClick={handleRegenerateAllModels} className="gap-1.5 text-xs">
+                  <Shuffle className="w-3.5 h-3.5 text-amber-500" />
+                  {isAr ? "أرقام جديدة" : "Fresh Numbers"}
+                </Button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -595,7 +710,7 @@ export function PhysicsComprehensiveExam({
                     type="button"
                     onClick={() => {
                       playClickSfx();
-                      setActiveExpId(exp.id);
+                      selectExpModel(exp.id);
                     }}
                     className={`p-3 rounded-xl border text-start transition-all cursor-pointer space-y-1.5 ${
                       isSelected
@@ -687,7 +802,7 @@ export function PhysicsComprehensiveExam({
                       size="sm"
                       onClick={() => {
                         playClickSfx();
-                        setActiveExpId(nextExp.id);
+                        selectExpModel(nextExp.id);
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
                       className="gap-1.5 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white"

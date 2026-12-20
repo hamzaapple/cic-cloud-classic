@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import {
   Trophy,
   Award,
@@ -16,6 +16,9 @@ import {
   Sparkles,
   FileCheck2,
   Copy,
+  Link2,
+  Bot,
+  Languages,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -30,11 +33,28 @@ import {
 } from "@/data/c-practical-exam-models";
 import { AnimatedConversionExplainer } from "./AnimatedConversionExplainer";
 import { AnimatedAlgorithmFlowchart } from "./AnimatedAlgorithmFlowchart";
+import { InteractiveFlowchartBuilder } from "./InteractiveFlowchartBuilder";
 import { InteractiveCodeCard } from "@/components/csharp/InteractiveCodeCard";
+
+export interface CExamAiSnapshot {
+  modelId: string;
+  modelNumber: number;
+  titleAr: string;
+  contextText: string;
+  studentCode: string;
+  lastOutput?: string;
+}
 
 interface CPracticalExamHubProps {
   isAr: boolean;
+  /** Controlled active model id synced with URL sub-link `/learn/c/exams/:modelId` */
+  activeModelId?: string;
+  onSelectModel?: (modelId: string) => void;
   onScoresChange?: (totalScoreOutOf60: number) => void;
+  /** Reports live active exam model + student attempt so the AI Tutor sees the exact exam! */
+  onAiContextChange?: (snapshot: CExamAiSnapshot) => void;
+  /** Opens the AI Tutor directly with an optional starter question */
+  onAskAi?: (prompt?: string) => void;
 }
 
 interface TestCaseEvalResult {
@@ -47,12 +67,15 @@ interface ModelAttempt {
   convAns: [string, string];
   algoChoice: number | null;
   pseudoDraft: string;
+  flowchartSummary: string;
   code: string;
   stdin: string;
   runResult: CRunResult | null;
   testResults: TestCaseEvalResult[] | null;
   submitted: boolean;
 }
+
+type ExamLangView = "both" | "en" | "ar";
 
 const C_PRACTICAL_SCORES_KEY = "cic_c_practical_exam_scores_v1";
 
@@ -61,6 +84,7 @@ function makeInitialAttempt(model: CPracticalExamModel): ModelAttempt {
     convAns: ["", ""],
     algoChoice: null,
     pseudoDraft: "",
+    flowchartSummary: "",
     code: model.starterCode,
     stdin: model.defaultStdin,
     runResult: null,
@@ -86,9 +110,27 @@ function saveCScores(scores: Record<string, number>) {
   } catch {}
 }
 
-export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubProps) {
+function resolveModelIndex(idOrNum?: string): number {
+  if (!idOrNum) return 0;
+  const norm = idOrNum.trim().toLowerCase();
+  const idx = C_PRACTICAL_EXAM_MODELS.findIndex(
+    (m) => m.id.toLowerCase() === norm || String(m.number) === norm || `model-${m.number}` === norm
+  );
+  return idx >= 0 ? idx : 0;
+}
+
+export function CPracticalExamHub({
+  isAr,
+  activeModelId,
+  onSelectModel,
+  onScoresChange,
+  onAiContextChange,
+  onAskAi,
+}: CPracticalExamHubProps) {
   const [subTab, setSubTab] = useState<"models" | "mcq">("models");
-  const [activeModelIdx, setActiveModelIdx] = useState<number>(0);
+  const [activeModelIdx, setActiveModelIdx] = useState<number>(() => resolveModelIndex(activeModelId));
+  // Default to Bilingual (English + Arabic) inside Self-Test Exams so students learn English terms with clear Arabic understanding!
+  const [langView, setLangView] = useState<ExamLangView>("both");
   const [copiedSolution, setCopiedSolution] = useState<boolean>(false);
 
   const [savedScores, setSavedScores] = useState<Record<string, number>>(() => loadSavedCScores());
@@ -97,6 +139,20 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
     for (const m of C_PRACTICAL_EXAM_MODELS) init[m.id] = makeInitialAttempt(m);
     return init;
   });
+
+  // Sync controlled URL `:modelId` param when user navigates via link or browser Back/Forward
+  useEffect(() => {
+    if (!activeModelId) return;
+    const idx = resolveModelIndex(activeModelId);
+    setActiveModelIdx(idx);
+    setSubTab("models");
+  }, [activeModelId]);
+
+  const selectModelByIndex = (idx: number) => {
+    const clamped = Math.max(0, Math.min(C_PRACTICAL_EXAM_MODELS.length - 1, idx));
+    setActiveModelIdx(clamped);
+    onSelectModel?.(C_PRACTICAL_EXAM_MODELS[clamped].id);
+  };
 
   // Secondary 20-Q rapid MCQ state
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
@@ -109,12 +165,87 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
       : null;
   const attempt = attempts[model.id];
 
-  const updateAttempt = (id: string, patch: Partial<ModelAttempt>) => {
+  const showBothLangs = langView === "both";
+  const showArPrimary = langView === "ar" || (langView === "both" && isAr);
+
+  const updateAttempt = useCallback((id: string, patch: Partial<ModelAttempt>) => {
     setAttempts((prev) => ({
       ...prev,
       [id]: { ...prev[id], ...patch },
     }));
-  };
+  }, []);
+
+  const handleFlowchartSummaryChange = useCallback(
+    (summary: string) => {
+      updateAttempt(model.id, { flowchartSummary: summary });
+    },
+    [model.id, updateAttempt]
+  );
+
+  // Continuously publish the active Exam Model + Student Attempt to the AI Tutor!
+  useEffect(() => {
+    if (!onAiContextChange) return;
+    const convLines = model.conversions
+      .map(
+        (c, i) =>
+          `  - Problem ${i + 1}: (${c.value})_${c.fromBase} -> (?)_${c.toBase} | Correct Answer: ${c.answer} | Student typed: "${attempt.convAns[i] || "(empty)"}"`
+      )
+      .join("\n");
+    const sampleLines = model.sampleRuns
+      .map((s) => `  - Input: "${s.input}" -> Expected Output: "${s.output}" (${s.noteAr || s.noteEn || ""})`)
+      .join("\n");
+    const tcSummary = attempt.testResults
+      ? model.testCases
+          .map(
+            (tc, idx) =>
+              `  - ${tc.labelEn}: ${attempt.testResults![idx]?.passed ? "PASSED" : `FAILED (got: "${attempt.testResults![idx]?.output || attempt.testResults![idx]?.error || ""}")`}`
+          )
+          .join("\n")
+      : "  (Student has not submitted automated tests yet)";
+
+    const contextText = `=== اختبار عملي نشط (اختبر نفسك — CS 101) ===
+النموذج الحالي: ${model.titleAr} (${model.titleEn})
+الرابط المباشر: /learn/c/exams/${model.id}
+حالة التسليم: ${attempt.submitted ? "تم التسليم / عرض الحل" : "قيد الحل (ساعد الطالب بالتلميح والشرح الواضح بدون إفساد التعلم لو لم يطلب الحل كاملاً)"}
+
+[السؤال الأول — تحويل أنظمة العد (4 درجات)]:
+${convLines}
+
+[السؤال الثاني — المطلوب البرمجي والخوارزمية (6 درجات)]:
+- المطلوب (EN): ${model.taskPromptEn}
+- المطلوب (AR): ${model.taskPromptAr}
+- المتطلبات: ${model.taskBulletsEn.join(" | ")}
+- أمثلة الإدخال والإخراج (Input / Output):
+${sampleLines}
+- سؤال التحقق من الخوارزمية: ${model.algorithmCheckPromptEn} (الإجابة الصحيحة: ${model.algorithmCheckOptionsEn[model.algorithmCheckCorrectIdx]})
+- مسودة الطالب للـ Flowchart / Pseudocode:
+${attempt.flowchartSummary || "(لم يكتب أو يرسم مسودة بعد)"}
+
+[الـ Pseudocode النموذجي]:
+${model.pseudocodeLines.join("\n")}
+
+[كود C النموذجي المرجعي]:
+\`\`\`c
+${model.modelSolutionCode}
+\`\`\`
+
+[مدخلات الطالب الحالية في stdin]: "${attempt.stdin}"
+[نتائج الاختبارات التلقائية لكود الطالب]:
+${tcSummary}`;
+
+    onAiContextChange({
+      modelId: model.id,
+      modelNumber: model.number,
+      titleAr: `اختبر نفسك — نموذج ${model.number}: ${model.shortTitleAr}`,
+      contextText,
+      studentCode: attempt.code,
+      lastOutput: attempt.runResult
+        ? attempt.runResult.ok
+          ? attempt.runResult.output
+          : attempt.runResult.error
+        : undefined,
+    });
+  }, [model, attempt, onAiContextChange]);
 
   const evaluateAllTestCases = (m: CPracticalExamModel, code: string): TestCaseEvalResult[] => {
     return m.testCases.map((tc) => {
@@ -130,21 +261,15 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
   };
 
   const computeGrade = (m: CPracticalExamModel, att: ModelAttempt, tcResults: TestCaseEvalResult[] | null) => {
-    // Q1: 2 conversions × 2 pts = 4 pts
     let q1 = 0;
     if (isConversionCorrect(att.convAns[0], m.conversions[0].answer, m.conversions[0].toBase)) q1 += 2;
     if (isConversionCorrect(att.convAns[1], m.conversions[1].answer, m.conversions[1].toBase)) q1 += 2;
-
-    // Q2a: Algorithm logic check = 2 pts
     const q2a = att.algoChoice === m.algorithmCheckCorrectIdx ? 2 : 0;
-
-    // Q2b: C implementation automated tests = 4 pts
     let q2b = 0;
     if (tcResults && tcResults.length > 0) {
       const passedCount = tcResults.filter((r) => r.passed).length;
       q2b = Number(((passedCount / tcResults.length) * 4).toFixed(1));
     }
-
     const total = Number(Math.min(10, q1 + q2a + q2b).toFixed(1));
     return { q1, q2a, q2b, total };
   };
@@ -154,10 +279,14 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
     [model, attempt]
   );
 
-  const handleRunCustomCode = () => {
+  const handleRunCustomCode = (overrideStdin?: string) => {
     playClickSfx();
-    const res = runCCode(attempt.code, { stdin: attempt.stdin });
-    updateAttempt(model.id, { runResult: res });
+    const effectiveStdin = overrideStdin !== undefined ? overrideStdin : attempt.stdin;
+    const res = runCCode(attempt.code, { stdin: effectiveStdin });
+    updateAttempt(model.id, {
+      ...(overrideStdin !== undefined ? { stdin: overrideStdin } : {}),
+      runResult: res,
+    });
   };
 
   const handleSubmitModel = () => {
@@ -205,9 +334,9 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
       submitted: true,
     });
     toast.info(
-      isAr
-        ? "تم فتح الإجابة النموذجية والشرح التفاعلي المتحرك لكل خطوة!"
-        : "Model solution and animated step-by-step visualizers unlocked!"
+      showArPrimary
+        ? "تم فتح الإجابة النموذجية والشرح التفاعلي المتحرك (English + عربي) لكل خطوة!"
+        : "Model solution and animated bilingual walkthroughs unlocked!"
     );
   };
 
@@ -227,15 +356,23 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
     setSavedScores({});
     saveCScores({});
     onScoresChange?.(0);
-    toast.info(isAr ? "تمت إعادة تعيين جميع النماذج الستة للبدء من جديد." : "All 6 models reset.");
+    toast.info(showArPrimary ? "تمت إعادة تعيين جميع النماذج الستة للبدء من جديد." : "All 6 models reset.");
   };
 
   const handleCopyModelSolution = () => {
     playClickSfx();
     navigator.clipboard.writeText(model.modelSolutionCode);
     setCopiedSolution(true);
-    toast.success(isAr ? "تم نسخ كود C النموذجي" : "Model C code copied");
+    toast.success(showArPrimary ? "تم نسخ كود C النموذجي" : "Model C code copied");
     setTimeout(() => setCopiedSolution(false), 1600);
+  };
+
+  const handleCopyExamSubLink = () => {
+    playClickSfx();
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://cic-cloud.com";
+    const shareUrl = `${origin}/learn/c/exams/${model.id}`;
+    navigator.clipboard?.writeText(shareUrl).catch(() => {});
+    toast.success(`تم نسخ رابط النموذج المباشر: /learn/c/exams/${model.id}`);
   };
 
   const handleLoadModelSolutionToEditor = () => {
@@ -249,7 +386,7 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
       testResults: tcResults,
     });
     toast.success(
-      isAr
+      showArPrimary
         ? "تم تحميل الحل النموذجي وتشغيله في المحرر — جرّب تعدّل المدخلات وتختبره بنفسك!"
         : "Loaded & executed model solution in editor!"
     );
@@ -275,59 +412,102 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
     <div className="space-y-5">
       {/* Top General Self-Test Hub Header */}
       <div className="glass-card rounded-2xl p-5 sm:p-6 border border-amber-500/35 bg-gradient-to-l from-amber-500/[0.10] via-background to-[#04AA6D]/[0.06] space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
-              <Trophy className="w-3.5 h-3.5" />
-              {isAr ? "اختبر نفسك — نماذج عملي شاملة (CS 101)" : "Test Yourself — Comprehensive Practical Models (CS 101)"}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
+                <Trophy className="w-3.5 h-3.5" />
+                {showArPrimary ? "اختبر نفسك — نماذج عملي شاملة (CS 101)" : "Test Yourself — Practical Models (CS 101)"}
+              </span>
+              <span
+                dir="ltr"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/80 border border-border/70 text-[10px] font-mono text-muted-foreground"
+              >
+                <Link2 className="w-3 h-3 text-[#04AA6D]" />
+                /learn/c/exams/{model.id}
+              </span>
             </div>
             <h2 className="text-xl font-display font-extrabold text-foreground">
-              {isAr
-                ? "اختبر نفسك: 6 نماذج عملية كاملة (أنظمة العد + الخوارزمية + كود C)"
-                : "Test Yourself: 6 Complete Practical Models (Number Systems + Algorithm + C Code)"}
+              {showArPrimary
+                ? "اختبر نفسك: 6 نماذج عملية كاملة (أنظمة العد + رسم Flowchart + كود C)"
+                : "Test Yourself: 6 Practical Models (Number Systems + Draw Flowchart + C Code)"}
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              {isAr
-                ? "كل نموذج مصمّم كاختبار عملي متكامل من 10 درجات: مسألتان تحويل أنظمة عد (4 درجات) + تصميم الخوارزمية Flowchart/Pseudocode (درجتان) + كتابة وتشغيل كود C بتصحيح تلقائي (4 درجات)، وبعد التسليم يفتح لك الشرح التفاعلي المتحرك (Animation) لكل خطوة!"
-                : "Each model is a full 10-mark practical self-test: 2 number conversions (4 pts) + Flowchart/Pseudocode algorithm (2 pts) + live auto-graded C code (4 pts), followed by animated step-by-step visual solutions!"}
+              {showArPrimary
+                ? "كل نموذج من 10 درجات: مسألتان تحويل أنظمة عد (4 درجات) + رسم Flowchart أو Pseudocode بنفسك (درجتان) + كود C بالإنجليزي مع إدخال Input ومخرجات Output حية (4 درجات) + شرح متحرك باللغتين (English + عربي) + مساعد AI شايف النموذج وكودك!"
+                : "10 marks per model: 2 number conversions (4 pts) + interactive Flowchart drawing studio (2 pts) + pure English C editor with live Input/Output & auto-grader (4 pts) + bilingual animated walkthrough + exam-aware AI Tutor!"}
             </p>
           </div>
 
-          <div className="inline-flex rounded-xl bg-secondary/80 p-1 border border-border/60 gap-1">
-            <button
-              type="button"
-              onClick={() => {
-                playClickSfx();
-                setSubTab("models");
-              }}
-              className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                subTab === "models"
-                  ? "bg-amber-500 text-white shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Bilingual Study Mode Switcher */}
+            <div
+              dir="ltr"
+              className="inline-flex items-center rounded-xl bg-background/85 p-1 border border-border/70 gap-0.5"
+              title="لغة الشرح والأسئلة"
             >
-              <FileCheck2 className="w-4 h-4" />
-              {isAr ? "اختبر نفسك (6 نماذج عملية)" : "6 Practical Models (/60)"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                playClickSfx();
-                setSubTab("mcq");
-              }}
-              className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                subTab === "mcq"
-                  ? "bg-[#04AA6D] text-white shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <ListChecks className="w-4 h-4" />
-              {isAr ? "مراجعة سريعة (20 سؤال)" : "Quick Review (20 MCQs)"}
-            </button>
+              <Languages className="w-3.5 h-3.5 text-[#04AA6D] mx-1.5 shrink-0" />
+              {(
+                [
+                  { id: "both", label: "EN + عربي" },
+                  { id: "en", label: "EN" },
+                  { id: "ar", label: "عربي" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    playClickSfx();
+                    setLangView(opt.id);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                    langView === opt.id
+                      ? "bg-[#04AA6D] text-white shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="inline-flex rounded-xl bg-secondary/80 p-1 border border-border/60 gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  setSubTab("models");
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  subTab === "models"
+                    ? "bg-amber-500 text-white shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <FileCheck2 className="w-3.5 h-3.5" />
+                {showArPrimary ? "6 نماذج عملية" : "6 Models (/60)"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  setSubTab("mcq");
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  subTab === "mcq"
+                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <ListChecks className="w-3.5 h-3.5" />
+                {showArPrimary ? "مراجعة (20 سؤال)" : "20 MCQs"}
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* 60-Mark Progress & 6 Model Selector Grid */}
+        {/* 60-Mark Progress & Quick Actions (Share Link + Ask AI) */}
         {subTab === "models" && (
           <>
             <div className="rounded-xl bg-background/80 border border-border/70 p-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -342,7 +522,7 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                 </div>
                 <div className="space-y-1">
                   <div className="text-xs sm:text-sm font-bold text-foreground">
-                    {isAr
+                    {showArPrimary
                       ? `مجموعك في النماذج: ${totalScore} / 60 (${totalPct}%) • أنجزت ${completedModelsCount} من 6 نماذج`
                       : `Total Score: ${totalScore} / 60 (${totalPct}%) • ${completedModelsCount}/6 Models Completed`}
                   </div>
@@ -355,10 +535,38 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                 </div>
               </div>
 
-              <Button size="sm" variant="outline" onClick={handleResetAllModels} className="gap-1.5 text-xs">
-                <RotateCcw className="w-3.5 h-3.5" />
-                {isAr ? "إعادة كل النماذج" : "Reset All Models"}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                {onAskAi && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      playClickSfx();
+                      onAskAi(
+                        `اشرحلي فكرة نموذج (${model.number}): ${model.shortTitleAr} وتحويلات الأنظمة والـ Flowchart خطوة بخطوة ببساطة.`
+                      );
+                    }}
+                    className="gap-1.5 text-xs bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white"
+                  >
+                    <Bot className="w-3.5 h-3.5" />
+                    {showArPrimary ? "اسأل الـ AI عن النموذج ده" : "Ask AI About Model"}
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleCopyExamSubLink}
+                  className="gap-1.5 text-xs"
+                >
+                  <Link2 className="w-3.5 h-3.5 text-[#04AA6D]" />
+                  {showArPrimary ? "نسخ رابط النموذج" : "Copy Link"}
+                </Button>
+                <Button size="sm" variant="outline" onClick={handleResetAllModels} className="gap-1.5 text-xs">
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  {showArPrimary ? "إعادة الكل" : "Reset All"}
+                </Button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -372,7 +580,7 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                     type="button"
                     onClick={() => {
                       playClickSfx();
-                      setActiveModelIdx(idx);
+                      selectModelByIndex(idx);
                     }}
                     className={`p-3 rounded-xl border text-start transition-all cursor-pointer space-y-1.5 ${
                       isSelected
@@ -390,7 +598,7 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                             : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
                         }`}
                       >
-                        {isAr ? `نموذج ${m.number}` : `Model ${m.number}`} • {isAr ? m.badgeAr : m.badgeEn}
+                        {showArPrimary ? `نموذج ${m.number}` : `Model ${m.number}`} • {m.badgeEn}
                       </span>
                       {isDone ? (
                         <span
@@ -408,12 +616,12 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                             isSelected ? "text-emerald-100" : "text-muted-foreground"
                           }`}
                         >
-                          {isAr ? "10 درجات" : "10 pts"}
+                          {showArPrimary ? "10 درجات" : "10 pts"}
                         </span>
                       )}
                     </div>
                     <div className="text-xs font-bold leading-snug">
-                      {m.number}. {isAr ? m.shortTitleAr : m.shortTitleEn}
+                      {m.number}. {showBothLangs ? `${m.shortTitleEn} — ${m.shortTitleAr}` : showArPrimary ? m.shortTitleAr : m.shortTitleEn}
                     </div>
                   </button>
                 );
@@ -441,10 +649,10 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                 <div className="space-y-0.5">
                   <div className="font-extrabold text-sm sm:text-base text-foreground flex items-center gap-1.5">
                     <Award className="w-4 h-4 text-amber-500" />
-                    {isAr ? model.titleAr : model.titleEn}
+                    {showArPrimary ? model.titleAr : model.titleEn}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {isAr
+                    {showArPrimary
                       ? `تحويل الأنظمة: ${currentGrade.q1}/4 • الخوارزمية: ${currentGrade.q2a}/2 • كود C: ${currentGrade.q2b}/4`
                       : `Conversions: ${currentGrade.q1}/4 • Algorithm: ${currentGrade.q2a}/2 • C Code: ${currentGrade.q2b}/4`}
                   </div>
@@ -453,19 +661,19 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
               <div className="flex flex-wrap items-center gap-2">
                 <Button size="sm" variant="outline" onClick={handleResetModel} className="gap-1.5 text-xs">
                   <RotateCcw className="w-3.5 h-3.5" />
-                  {isAr ? "إعادة المحاولة" : "Retry Model"}
+                  {showArPrimary ? "إعادة المحاولة" : "Retry Model"}
                 </Button>
                 {nextModel && (
                   <Button
                     size="sm"
                     onClick={() => {
                       playClickSfx();
-                      setActiveModelIdx(activeModelIdx + 1);
+                      selectModelByIndex(activeModelIdx + 1);
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
                     className="gap-1.5 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white"
                   >
-                    {isAr ? `النموذج التالي: ${nextModel.shortTitleAr}` : `Next: ${nextModel.shortTitleEn}`}
+                    {showArPrimary ? `النموذج التالي: ${nextModel.shortTitleAr}` : `Next: ${nextModel.shortTitleEn}`}
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
                 )}
@@ -476,16 +684,20 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
           {/* QUESTION 1 (4 MARKS): 2 NUMBER SYSTEM CONVERSIONS */}
           <div className="glass-card rounded-2xl p-4 sm:p-5 border border-border/60 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-[#04AA6D]/15 text-[#04AA6D] flex items-center justify-center shrink-0">
-                  <Binary className="w-4 h-4" />
-                </span>
-                {isAr
-                  ? "السؤال الأول (4 درجات): حوّل أنظمة العد التالية"
-                  : "Question 1 (4 Marks): Convert the Following Numbering Systems"}
-              </h3>
+              <div className="space-y-0.5">
+                <h3 className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-lg bg-[#04AA6D]/15 text-[#04AA6D] flex items-center justify-center shrink-0">
+                    <Binary className="w-4 h-4" />
+                  </span>
+                  {showBothLangs
+                    ? "السؤال الأول (4 درجات) — Question 1: Convert Numbering Systems"
+                    : showArPrimary
+                      ? "السؤال الأول (4 درجات): حوّل أنظمة العد التالية"
+                      : "Question 1 (4 Marks): Convert the Following Numbering Systems"}
+                </h3>
+              </div>
               <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-secondary text-muted-foreground">
-                {attempt.submitted ? `${currentGrade.q1} / 4` : isAr ? "4 درجات" : "4 Marks"}
+                {attempt.submitted ? `${currentGrade.q1} / 4` : showArPrimary ? "4 درجات" : "4 Marks"}
               </span>
             </div>
 
@@ -507,7 +719,7 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                   >
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-muted-foreground">
-                        {isAr ? `مسألة (${cIdx + 1}) — درجتان` : `Problem (${cIdx + 1}) — 2 pts`}
+                        {showArPrimary ? `مسألة (${cIdx + 1}) — درجتان` : `Problem (${cIdx + 1}) — 2 pts`}
                       </span>
                       {attempt.submitted &&
                         (ok ? (
@@ -561,7 +773,7 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
             {attempt.submitted && (
               <div className="space-y-3 pt-2 border-t border-border/60">
                 {model.conversions.map((conv) => (
-                  <AnimatedConversionExplainer key={conv.id} question={conv} isAr={isAr} />
+                  <AnimatedConversionExplainer key={conv.id} question={conv} isAr={showArPrimary} />
                 ))}
               </div>
             )}
@@ -569,75 +781,174 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
 
           {/* QUESTION 2 (6 MARKS): ALGORITHM DESIGN (2) + C IMPLEMENTATION (4) */}
           <div className="glass-card rounded-2xl p-4 sm:p-5 border border-border/60 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="space-y-1">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="space-y-1.5 flex-1 min-w-[240px]">
                 <h3 className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
                   <span className="w-6 h-6 rounded-lg bg-[#04AA6D]/15 text-[#04AA6D] flex items-center justify-center shrink-0">
                     <Code2 className="w-4 h-4" />
                   </span>
-                  {isAr
-                    ? `السؤال الثاني (6 درجات): ${model.shortTitleAr}`
-                    : `Question 2 (6 Marks): ${model.shortTitleEn}`}
+                  {showBothLangs
+                    ? `السؤال الثاني (6 درجات): ${model.shortTitleAr} — ${model.shortTitleEn}`
+                    : showArPrimary
+                      ? `السؤال الثاني (6 درجات): ${model.shortTitleAr}`
+                      : `Question 2 (6 Marks): ${model.shortTitleEn}`}
                 </h3>
-                <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
-                  {isAr ? model.taskPromptAr : model.taskPromptEn}
-                </p>
+                {showBothLangs ? (
+                  <div className="space-y-1">
+                    <p dir="ltr" className="text-xs sm:text-sm font-semibold text-foreground text-left leading-relaxed">
+                      {model.taskPromptEn}
+                    </p>
+                    <p dir="rtl" className="text-xs sm:text-sm text-muted-foreground text-right leading-relaxed">
+                      {model.taskPromptAr}
+                    </p>
+                  </div>
+                ) : (
+                  <p
+                    dir={showArPrimary ? "rtl" : "ltr"}
+                    className={`text-xs sm:text-sm text-foreground/90 leading-relaxed ${showArPrimary ? "text-right" : "text-left"}`}
+                  >
+                    {showArPrimary ? model.taskPromptAr : model.taskPromptEn}
+                  </p>
+                )}
               </div>
-              <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-secondary text-muted-foreground">
-                {attempt.submitted ? `${Number((currentGrade.q2a + currentGrade.q2b).toFixed(1))} / 6` : isAr ? "6 درجات" : "6 Marks"}
+              <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-secondary text-muted-foreground shrink-0">
+                {attempt.submitted ? `${Number((currentGrade.q2a + currentGrade.q2b).toFixed(1))} / 6` : showArPrimary ? "6 درجات" : "6 Marks"}
               </span>
             </div>
 
-            {/* Requirements & Sample IO */}
-            <div className="rounded-xl bg-secondary/40 border border-border/60 p-3.5 space-y-2">
-              <ul className="list-disc ps-5 space-y-1 text-xs sm:text-sm text-foreground/90">
-                {(isAr ? model.taskBulletsAr : model.taskBulletsEn).map((b, i) => (
-                  <li key={i}>{b}</li>
-                ))}
-              </ul>
-              <div
-                dir="ltr"
-                className="rounded-lg bg-[#0d1117] border border-slate-700/80 px-3 py-1.5 font-mono text-xs text-emerald-300"
-              >
-                Sample: {model.sampleIO}
+            {/* Bilingual Requirements & Clickable Sample Input / Output Cards */}
+            <div className="rounded-xl bg-secondary/40 border border-border/60 p-3.5 space-y-3">
+              {showBothLangs ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <ul dir="ltr" className="list-disc ps-5 space-y-1 text-xs text-foreground/90 text-left">
+                    {model.taskBulletsEn.map((b, i) => (
+                      <li key={i}>{b}</li>
+                    ))}
+                  </ul>
+                  <ul dir="rtl" className="list-disc ps-5 space-y-1 text-xs text-muted-foreground text-right">
+                    {model.taskBulletsAr.map((b, i) => (
+                      <li key={i}>{b}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <ul
+                  dir={showArPrimary ? "rtl" : "ltr"}
+                  className={`list-disc ps-5 space-y-1 text-xs sm:text-sm text-foreground/90 ${showArPrimary ? "text-right" : "text-left"}`}
+                >
+                  {(showArPrimary ? model.taskBulletsAr : model.taskBulletsEn).map((b, i) => (
+                    <li key={i}>{b}</li>
+                  ))}
+                </ul>
+              )}
+
+              {/* Clear Input -> Output Cards (Click any card to test that exact Input!) */}
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-bold text-muted-foreground">
+                  {showArPrimary
+                    ? "أمثلة الإدخال والإخراج (Input → Output) — اضغط على أي مثال لتجربته مباشرة في المحرر:"
+                    : "Sample Input → Output (Click any example to load its Input & test):"}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2" dir="ltr">
+                  {model.sampleRuns.map((sr, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => handleRunCustomCode(sr.input)}
+                      className="rounded-xl bg-[#0d1117] hover:bg-slate-900 border border-slate-700/80 hover:border-[#04AA6D] p-2.5 text-left transition-all cursor-pointer space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                        <span className="text-sky-400 font-bold">Input: {sr.input}</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#04AA6D]/20 text-emerald-300 font-bold">
+                          Run ❯
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-mono text-emerald-300 font-bold">
+                        Output: {sr.output}
+                      </div>
+                      {(sr.noteEn || sr.noteAr) && (
+                        <div className="text-[10px] text-slate-400">
+                          {showBothLangs
+                            ? `${sr.noteEn || ""} ${sr.noteAr ? `— ${sr.noteAr}` : ""}`
+                            : showArPrimary
+                              ? sr.noteAr || sr.noteEn
+                              : sr.noteEn}
+                        </div>
+                      )}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
-            {/* Q2 PART A: ALGORITHM (PSEUDOCODE / FLOWCHART) — 2 MARKS */}
+            {/* Q2 PART A: INTERACTIVE FLOWCHART DRAWING STUDIO + ALGORITHM CHECK — 2 MARKS */}
             <div className="space-y-3 pt-2 border-t border-border/50">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
-                  <GitBranch className="w-4 h-4 text-[#04AA6D]" />
-                  {isAr
-                    ? `الخطوة (1) — تصميم الخوارزمية (${model.algorithmArtifact === "flowchart" ? "Flowchart" : model.algorithmArtifact === "pseudocode" ? "Pseudocode" : "Flowchart & Pseudocode"}) — درجتان:`
-                    : `Step (1) — Algorithm Design (${model.algorithmArtifact}) — 2 Marks:`}
+                  <GitBranch className="w-4 h-4 text-[#04AA6D] shrink-0" />
+                  {showBothLangs ? (
+                    <span>
+                      الخطوة (1) — ارسم الـ Flowchart أو اكتب Pseudocode{" "}
+                      <span dir="ltr" className="font-mono text-xs text-muted-foreground">
+                        (Step 1 — Algorithm Design: {model.algorithmArtifact})
+                      </span>
+                    </span>
+                  ) : showArPrimary ? (
+                    <span>
+                      الخطوة (1) — تصميم الخوارزمية (
+                      {model.algorithmArtifact === "flowchart"
+                        ? "ارسم Flowchart"
+                        : model.algorithmArtifact === "pseudocode"
+                          ? "اكتب Pseudocode"
+                          : "Flowchart و Pseudocode"}
+                      ) — درجتان
+                    </span>
+                  ) : (
+                    <span dir="ltr">
+                      Step (1) — Algorithm Design ({model.algorithmArtifact}) — 2 Marks
+                    </span>
+                  )}
                 </h4>
                 <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
-                  {attempt.submitted ? `${currentGrade.q2a} / 2` : isAr ? "درجتان" : "2 pts"}
+                  {attempt.submitted ? `${currentGrade.q2a} / 2` : showArPrimary ? "درجتان" : "2 pts"}
                 </span>
               </div>
 
-              {/* Optional Student Scratchpad for Pseudocode / Flowchart Steps */}
-              <textarea
-                rows={3}
+              {/* Interactive Flowchart Drawing Studio (Blocks + Arrows + Freehand Pen + LTR Pseudocode) */}
+              <InteractiveFlowchartBuilder
+                modelId={model.id}
+                algorithmArtifact={model.algorithmArtifact}
+                pseudoDraft={attempt.pseudoDraft}
+                onPseudoDraftChange={(val) => updateAttempt(model.id, { pseudoDraft: val })}
+                onSummaryChange={handleFlowchartSummaryChange}
                 disabled={attempt.submitted}
-                value={attempt.pseudoDraft}
-                onChange={(e) => updateAttempt(model.id, { pseudoDraft: e.target.value })}
-                placeholder={
-                  isAr
-                    ? "اكتب مسودة خطوات الحل (START → READ → شرط/لوب → PRINT → END) للتدريب — اختياري..."
-                    : "Draft your Pseudocode / Flowchart steps here (optional practice)..."
-                }
-                className="w-full rounded-xl bg-background/80 border border-border/70 px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#04AA6D]"
+                isAr={showArPrimary}
+                showBothLangs={showBothLangs}
               />
 
               {/* Graded Algorithm Comprehension Check */}
               <div className="space-y-2">
-                <div className="text-xs font-bold text-foreground">
-                  {isAr ? model.algorithmCheckPromptAr : model.algorithmCheckPromptEn}
-                </div>
+                {showBothLangs ? (
+                  <div className="space-y-0.5">
+                    <div dir="ltr" className="text-xs font-bold text-foreground text-left">
+                      {model.algorithmCheckPromptEn}
+                    </div>
+                    <div dir="rtl" className="text-xs font-semibold text-muted-foreground text-right">
+                      {model.algorithmCheckPromptAr}
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    dir={showArPrimary ? "rtl" : "ltr"}
+                    className={`text-xs font-bold text-foreground ${showArPrimary ? "text-right" : "text-left"}`}
+                  >
+                    {showArPrimary ? model.algorithmCheckPromptAr : model.algorithmCheckPromptEn}
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {(isAr ? model.algorithmCheckOptionsAr : model.algorithmCheckOptionsEn).map((opt, idx) => {
+                  {model.algorithmCheckOptionsEn.map((optEn, idx) => {
+                    const optAr = model.algorithmCheckOptionsAr[idx];
                     const picked = attempt.algoChoice === idx;
                     const isRight = idx === model.algorithmCheckCorrectIdx;
                     let cls = "border-border/70 bg-background/70 hover:border-[#04AA6D]/50";
@@ -659,7 +970,18 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                         }}
                         className={`text-start px-3 py-2.5 rounded-xl border text-xs transition-all flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${cls}`}
                       >
-                        <span>{opt}</span>
+                        <div className="space-y-0.5 flex-1">
+                          {showBothLangs ? (
+                            <>
+                              <div dir="ltr" className="text-left font-semibold">{optEn}</div>
+                              <div dir="rtl" className="text-right text-[11px] opacity-85">{optAr}</div>
+                            </>
+                          ) : (
+                            <div dir={showArPrimary ? "rtl" : "ltr"} className={showArPrimary ? "text-right" : "text-left"}>
+                              {showArPrimary ? optAr : optEn}
+                            </div>
+                          )}
+                        </div>
                         {attempt.submitted && isRight && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />}
                         {attempt.submitted && picked && !isRight && <XCircle className="w-4 h-4 text-rose-500 shrink-0" />}
                       </button>
@@ -669,38 +991,63 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
               </div>
 
               {/* Post-Submit Animated Flowchart + Pseudocode + Live Variable Trace */}
-              {attempt.submitted && <AnimatedAlgorithmFlowchart model={model} isAr={isAr} />}
+              {attempt.submitted && (
+                <AnimatedAlgorithmFlowchart
+                  model={model}
+                  isAr={showArPrimary}
+                  showBothLangs={showBothLangs}
+                />
+              )}
             </div>
 
-            {/* Q2 PART B: LIVE C CODE EDITOR + AUTO-GRADED TEST CASES — 4 MARKS */}
+            {/* Q2 PART B: PURE ENGLISH C CODE EDITOR + LIVE INPUT/OUTPUT + AUTO-GRADER — 4 MARKS */}
             <div className="space-y-3 pt-3 border-t border-border/50">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
                   <Terminal className="w-4 h-4 text-[#04AA6D]" />
-                  {isAr
-                    ? "الخطوة (2) — اكتب وجرّب الكود بلغة C (تصحيح تلقائي بـ Test Cases — 4 درجات):"
-                    : "Step (2) — Implement & Run in C (Auto-Graded Test Cases — 4 Marks):"}
+                  {showBothLangs
+                    ? "الخطوة (2) — اكتب وجرّب كود C بالإنجليزي (Step 2 — C Code with Live Input & Output)"
+                    : showArPrimary
+                      ? "الخطوة (2) — اكتب وجرّب الكود بلغة C (إدخال Input ومخرجات Output + تصحيح تلقائي — 4 درجات)"
+                      : "Step (2) — Implement & Run in C (Live Input/Output & Auto-Grader — 4 Marks)"}
                 </h4>
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
-                    {attempt.submitted ? `${currentGrade.q2b} / 4` : isAr ? "4 درجات" : "4 pts"}
+                    {attempt.submitted ? `${currentGrade.q2b} / 4` : showArPrimary ? "4 درجات" : "4 pts"}
                   </span>
+                  {onAskAi && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        playClickSfx();
+                        onAskAi(
+                          `راجع كود الـ C اللي كاتبه حالياً في نموذج (${model.number}: ${model.shortTitleEn}) وقولي لو فيه خطأ أو ناقص حاجة وازاي أصلحه.`
+                        );
+                      }}
+                      className="h-8 text-xs gap-1 border-[#04AA6D]/40 text-[#04AA6D] hover:bg-[#04AA6D]/10"
+                    >
+                      <Bot className="w-3.5 h-3.5" />
+                      {showArPrimary ? "اسأل الـ AI على كودك" : "Ask AI to Check Code"}
+                    </Button>
+                  )}
                   <Button
                     type="button"
                     size="sm"
-                    onClick={handleRunCustomCode}
+                    onClick={() => handleRunCustomCode()}
                     className="h-8 text-xs gap-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
-                    {isAr ? "تشغيل كودك ❯" : "Run Your C Code ❯"}
+                    {showArPrimary ? "تشغيل كودك ❯" : "Run C Code ❯"}
                   </Button>
                 </div>
               </div>
 
               <div className="rounded-2xl overflow-hidden border border-slate-700/80 grid grid-cols-1 xl:grid-cols-12">
-                <div className="xl:col-span-7 bg-[#0d1117] p-3.5 border-b xl:border-b-0 xl:border-e border-slate-800 space-y-2.5">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400" dir="ltr">
-                    <span>main.c (Editable)</span>
+                <div className="xl:col-span-7 bg-[#0d1117] p-3.5 border-b xl:border-b-0 xl:border-e border-slate-800 space-y-2.5" dir="ltr">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                    <span>main.c (Pure English • Editable)</span>
                     <span>{attempt.code.split("\n").length} lines</span>
                   </div>
                   <textarea
@@ -722,26 +1069,40 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                       }
                     }}
                     rows={13}
-                    className="w-full bg-transparent text-[#e6edf3] font-mono text-xs sm:text-[13px] leading-relaxed focus:outline-none resize-y"
+                    className="w-full bg-transparent text-[#e6edf3] font-mono text-xs sm:text-[13px] leading-relaxed text-left focus:outline-none resize-y"
                   />
-                  <div className="pt-2 border-t border-slate-800 space-y-1">
-                    <label className="text-[11px] text-emerald-400 block">
-                      {isAr ? "مدخلات التجربة (scanf stdin — افصل بين القيم بمسافة):" : "Test stdin for scanf():"}
-                    </label>
+                  <div className="pt-2 border-t border-slate-800 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <label className="text-[11px] text-sky-400 font-mono font-bold">
+                        Input (stdin for scanf):
+                      </label>
+                      <div className="flex flex-wrap items-center gap-1">
+                        {model.sampleRuns.map((sr, i) => (
+                          <button
+                            key={i}
+                            type="button"
+                            onClick={() => handleRunCustomCode(sr.input)}
+                            className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-sky-300 cursor-pointer"
+                          >
+                            Try: {sr.input}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <input
                       type="text"
                       dir="ltr"
                       value={attempt.stdin}
                       onChange={(e) => updateAttempt(model.id, { stdin: e.target.value })}
-                      className="w-full h-8 rounded-lg bg-slate-900 border border-slate-700 px-2.5 text-xs font-mono text-white"
+                      className="w-full h-8 rounded-lg bg-slate-900 border border-slate-700 px-2.5 text-xs font-mono text-white text-left"
                     />
                   </div>
                 </div>
 
                 <div className="xl:col-span-5 bg-[#161b22] p-3.5 flex flex-col justify-between gap-3">
                   <div className="space-y-2">
-                    <div className="text-xs font-semibold text-slate-300 border-b border-slate-800 pb-2 flex items-center justify-between">
-                      <span>{isAr ? "ناتج التشغيل (Output)" : "Console Output"}</span>
+                    <div className="text-xs font-semibold text-slate-300 border-b border-slate-800 pb-2 flex items-center justify-between" dir="ltr">
+                      <span>Output (stdout)</span>
                       {attempt.runResult && (
                         <span className="font-mono text-[11px] text-emerald-400">
                           {attempt.runResult.durationMs}ms
@@ -750,14 +1111,16 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                     </div>
                     {!attempt.runResult ? (
                       <p className="text-xs text-slate-400 py-5 text-center">
-                        {isAr ? "اضغط «تشغيل كودك ❯» لاختبار برنامجك قبل التسليم." : "Click 'Run Your C Code' to test."}
+                        {showArPrimary
+                          ? "اضغط «تشغيل كودك ❯» أو اختر مثال Input لتشوف الـ Output فوراً."
+                          : "Click 'Run C Code' or any sample input to see Output immediately."}
                       </p>
                     ) : attempt.runResult.ok ? (
-                      <pre dir="ltr" className="text-xs font-mono text-emerald-300 whitespace-pre-wrap leading-relaxed">
+                      <pre dir="ltr" className="text-xs font-mono text-emerald-300 whitespace-pre-wrap leading-relaxed text-left">
                         {attempt.runResult.output || "(No output)"}
                       </pre>
                     ) : (
-                      <div className="text-xs font-mono text-rose-300 bg-rose-950/50 border border-rose-500/30 rounded-lg p-2.5">
+                      <div dir="ltr" className="text-xs font-mono text-rose-300 bg-rose-950/50 border border-rose-500/30 rounded-lg p-2.5 text-left">
                         {attempt.runResult.error}
                       </div>
                     )}
@@ -767,7 +1130,7 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                   {attempt.testResults && (
                     <div className="space-y-1.5 pt-2 border-t border-slate-800">
                       <div className="text-[11px] font-bold text-slate-300">
-                        {isAr ? "نتائج الاختبارات التلقائية (Auto-Grader):" : "Automated Test Cases:"}
+                        {showArPrimary ? "نتائج الاختبارات التلقائية (Auto-Grader):" : "Automated Test Cases:"}
                       </div>
                       {model.testCases.map((tc, idx) => {
                         const r = attempt.testResults![idx];
@@ -780,7 +1143,7 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                                 : "bg-rose-500/15 border-rose-500/40 text-rose-300"
                             }`}
                           >
-                            <span className="truncate">{isAr ? tc.labelAr : tc.labelEn}</span>
+                            <span className="truncate">{showArPrimary ? tc.labelAr : tc.labelEn}</span>
                             {r.passed ? (
                               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                             ) : (
@@ -794,15 +1157,17 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                 </div>
               </div>
 
-              {/* Post-Submit Interactive Step-by-Step Model C Solution */}
+              {/* Post-Submit Interactive Step-by-Step Bilingual Model C Solution */}
               {attempt.submitted && (
                 <div className="space-y-2.5 pt-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-[#04AA6D] dark:text-emerald-400 flex items-center gap-1.5">
                       <Sparkles className="w-4 h-4" />
-                      {isAr
-                        ? "الحل النموذجي بلغة C مع الشرح التفاعلي سطر بسطر:"
-                        : "Model C Solution with Interactive Step-by-Step Breakdown:"}
+                      {showBothLangs
+                        ? "الحل النموذجي بلغة C مع الشرح التفاعلي باللغتين (English + عربي):"
+                        : showArPrimary
+                          ? "الحل النموذجي بلغة C مع الشرح التفاعلي سطر بسطر:"
+                          : "Model C Solution with Interactive Step-by-Step Breakdown:"}
                     </span>
                     <Button
                       type="button"
@@ -812,24 +1177,27 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                       className="gap-1.5 text-xs border-[#04AA6D]/40 text-[#04AA6D] hover:bg-[#04AA6D]/10"
                     >
                       <Copy className="w-3.5 h-3.5" />
-                      {isAr ? "تحميل الحل وتشغيله في المحرر" : "Load & Run Model Solution"}
+                      {showArPrimary ? "تحميل الحل وتشغيله في المحرر" : "Load & Run Model Solution"}
                     </Button>
                   </div>
 
                   <InteractiveCodeCard
                     blockKey={`c-model-sol-${model.id}`}
                     language="c"
-                    isAr={isAr}
-                    textDir={isAr ? "rtl" : "ltr"}
+                    isAr={showArPrimary}
+                    textDir={showArPrimary ? "rtl" : "ltr"}
                     title={
-                      isAr
-                        ? `كود C النموذجي — ${model.shortTitleAr}`
-                        : `Model C Code — ${model.shortTitleEn}`
+                      showBothLangs
+                        ? `Model C Code — ${model.shortTitleEn} (${model.shortTitleAr})`
+                        : showArPrimary
+                          ? `كود C النموذجي — ${model.shortTitleAr}`
+                          : `Model C Code — ${model.shortTitleEn}`
                     }
                     code={model.modelSolutionCode}
                     copied={copiedSolution}
                     onCopy={handleCopyModelSolution}
                     explicitSteps={model.modelSolutionSteps}
+                    bilingualSteps={showBothLangs}
                   />
                 </div>
               )}
@@ -845,13 +1213,13 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                 className="gap-2 bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white px-8 shadow-md shadow-emerald-600/20"
               >
                 <CheckCircle2 className="w-5 h-5" />
-                {isAr
+                {showArPrimary
                   ? `تسليم وتصحيح نموذج (${model.number}) وعرض الشرح المتحرك`
                   : `Submit Model (${model.number}) & Show Animated Solution`}
               </Button>
               <Button size="lg" variant="outline" onClick={handleRevealSolution} className="gap-1.5 text-xs sm:text-sm">
                 <Eye className="w-4 h-4" />
-                {isAr ? "عرض الإجابة والشرح المتحرك" : "Show Animated Solution"}
+                {showArPrimary ? "عرض الإجابة والشرح المتحرك" : "Show Animated Solution"}
               </Button>
             </div>
           )}
@@ -864,13 +1232,13 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
           <div className="glass-card rounded-2xl p-4 sm:p-5 border border-border/60 flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#04AA6D]" />
-              {isAr
+              {showArPrimary
                 ? "مراجعة سريعة — 20 سؤال اختيار من متعدد تغطي سكاشن لغة C (سكشن 5 إلى 11)"
                 : "Quick Review — 20 MCQs Covering C Sections 5–11"}
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold px-3 py-1 rounded-full bg-secondary">
-                {isAr
+                {showArPrimary
                   ? `تمت الإجابة: ${Object.keys(quizAnswers).length} / ${C_FINAL_QUIZ.length}`
                   : `Answered: ${Object.keys(quizAnswers).length} / ${C_FINAL_QUIZ.length}`}
               </span>
@@ -886,7 +1254,7 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                   className="gap-1.5 text-xs"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  {isAr ? "إعادة" : "Reset"}
+                  {showArPrimary ? "إعادة" : "Reset"}
                 </Button>
               )}
             </div>
@@ -897,12 +1265,12 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
               <Award className="w-9 h-9 text-amber-500 shrink-0" />
               <div>
                 <div className="text-base font-extrabold text-foreground">
-                  {isAr ? "نتيجتك:" : "Score:"} {mcqScore} / {C_FINAL_QUIZ.length} (
+                  {showArPrimary ? "نتيجتك:" : "Score:"} {mcqScore} / {C_FINAL_QUIZ.length} (
                   {Math.round((mcqScore / C_FINAL_QUIZ.length) * 100)}%)
                 </div>
                 <div className="text-xs text-muted-foreground">
                   {mcqScore >= 14
-                    ? "🎓 ممتاز! انتقل لـ «اختبر نفسك (6 نماذج عملية)» للتدرّب على المسائل الكاملة!"
+                    ? "🎓 ممتاز! انتقل لـ «6 نماذج عملية» للتدرّب على المسائل الكاملة!"
                     : "راجع الشرح تحت كل سؤال وحاول تاني."}
                 </div>
               </div>
@@ -976,7 +1344,7 @@ export function CPracticalExamHub({ isAr, onScoresChange }: CPracticalExamHubPro
                 className="gap-2 bg-[#04AA6D] hover:bg-[#059862] text-white px-8"
               >
                 <CheckCircle2 className="w-5 h-5" />
-                {isAr ? "تصحيح المراجعة السريعة" : "Grade Quick Review"}
+                {showArPrimary ? "تصحيح المراجعة السريعة" : "Grade Quick Review"}
               </Button>
             </div>
           )}

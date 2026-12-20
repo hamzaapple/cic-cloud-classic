@@ -191,11 +191,16 @@ describe("Intro to CS (CS 101) 6 General Self-Test Practical Exam Models", () =>
     expect(totalCases).toBeGreaterThanOrEqual(14);
   });
 
-  it("keeps general CIC framing with zero forbidden strings (academy/institute/version/W3Schools)", () => {
+  it("keeps general CIC framing with zero forbidden strings and pure English C code", () => {
     const raw = JSON.stringify(C_PRACTICAL_EXAM_MODELS);
     expect(raw).not.toContain("أكاديمية");
     expect(raw).not.toContain("شفوي");
     expect(raw).not.toContain("الشروق");
     expect(raw).not.toMatch(/w3schools|Version\s*\(\d+\)/i);
+    for (const model of C_PRACTICAL_EXAM_MODELS) {
+      expect(model.starterCode, `${model.id} starterCode must be pure English`).not.toMatch(/[\u0600-\u06FF]/);
+      expect(model.modelSolutionCode, `${model.id} modelSolutionCode must be pure English`).not.toMatch(/[\u0600-\u06FF]/);
+      expect(model.sampleRuns.length).toBeGreaterThanOrEqual(2);
+    }
   });
 });

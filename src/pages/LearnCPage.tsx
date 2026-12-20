@@ -47,7 +47,7 @@ import { ContentLangToggle } from "@/components/csharp/ContentLangToggle";
 import { SlideableRightSidebar } from "@/components/csharp/SlideableRightSidebar";
 import { LearnCurriculumSidebar } from "@/components/csharp/LearnCurriculumSidebar";
 import { CodeAiTutorPanel } from "@/components/csharp/CodeAiTutorPanel";
-import { CPracticalExamHub } from "@/components/c/CPracticalExamHub";
+import { CPracticalExamHub, type CExamAiSnapshot } from "@/components/c/CPracticalExamHub";
 
 const INTRO_CS_COURSE_ID = "b9ad6dd1-3971-4248-aef2-be9b29d911e8";
 const INTRO_AI_COURSE_ID = "d15f3518-4283-405f-8291-b50839e513b4";
@@ -159,8 +159,8 @@ int main() {
 
 type PageMode = "learn" | "exercises" | "playground" | "quiz";
 
-export default function LearnCPage() {
-  const { lessonId } = useParams<{ lessonId?: string }>();
+export default function LearnCPage({ initialMode }: { initialMode?: PageMode } = {}) {
+  const { lessonId, modelId } = useParams<{ lessonId?: string; modelId?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -175,10 +175,23 @@ export default function LearnCPage() {
   }, []);
 
   const initialExerciseParam = searchParams.get("exercise");
-  const [mode, setMode] = useState<PageMode>(initialExerciseParam ? "exercises" : "learn");
+  const [mode, setMode] = useState<PageMode>(
+    initialMode ? initialMode : initialExerciseParam ? "exercises" : "learn"
+  );
   const [activeExerciseTopic, setActiveExerciseTopic] = useState<string>(
     initialExerciseParam || "syntax"
   );
+  const [examAiSnap, setExamAiSnap] = useState<CExamAiSnapshot | null>(null);
+  const [aiOpenReq, setAiOpenReq] = useState<{ nonce: number; prompt?: string } | null>(null);
+
+  // Sync mode when navigating directly to `/learn/c/exams[/:modelId]` or back to `/learn/c[/:lessonId]`
+  useEffect(() => {
+    if (initialMode === "quiz") {
+      setMode("quiz");
+    } else if (lessonId) {
+      setMode("learn");
+    }
+  }, [initialMode, lessonId, modelId]);
 
   const [bundle, setBundle] = useState<CBundle | null>(null);
   const [bundleError, setBundleError] = useState<string | null>(null);
@@ -438,6 +451,15 @@ export default function LearnCPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, prevLesson?.id, nextLesson?.id]);
 
+  const openExamsSubLink = (targetModelId?: string) => {
+    playClickSfx();
+    setMode("quiz");
+    setSidebarOpen(false);
+    const dest = targetModelId ? `/learn/c/exams/${targetModelId}` : "/learn/c/exams";
+    navigate(dest);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleCompleteAndNext = () => {
     if (!lesson) return;
     playClickSfx();
@@ -451,8 +473,7 @@ export default function LearnCPage() {
     if (nextLesson) {
       goToLesson(nextLesson.id);
     } else {
-      setMode("quiz");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      openExamsSubLink();
     }
   };
 
@@ -471,12 +492,7 @@ export default function LearnCPage() {
       groupAccents={GROUP_ACCENTS}
       onSelectLesson={goToLesson}
       onOpenExercises={() => openExerciseArena(lesson?.exerciseTopic || "syntax")}
-      onOpenQuiz={() => {
-        playClickSfx();
-        setMode("quiz");
-        setSidebarOpen(false);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }}
+      onOpenQuiz={() => openExamsSubLink(examAiSnap?.modelId)}
     />
   );
 
@@ -548,7 +564,8 @@ export default function LearnCPage() {
                 onClick={() => {
                   playClickSfx();
                   setMode("learn");
-                  if (searchParams.has("exercise")) setSearchParams({}, { replace: true });
+                  if (initialMode === "quiz") navigate(lesson ? `/learn/c/${lesson.id}` : "/learn/c");
+                  else if (searchParams.has("exercise")) setSearchParams({}, { replace: true });
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "learn"
@@ -576,6 +593,7 @@ export default function LearnCPage() {
                 onClick={() => {
                   playClickSfx();
                   setMode("playground");
+                  if (initialMode === "quiz") navigate("/learn/c");
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "playground"
@@ -588,10 +606,7 @@ export default function LearnCPage() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  playClickSfx();
-                  setMode("quiz");
-                }}
+                onClick={() => openExamsSubLink(examAiSnap?.modelId)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "quiz"
                     ? "bg-amber-500 text-white shadow-sm"
@@ -748,7 +763,7 @@ export default function LearnCPage() {
                     ) : (
                       <Button
                         size="sm"
-                        onClick={() => setMode("quiz")}
+                        onClick={() => openExamsSubLink(examAiSnap?.modelId)}
                         className="gap-1 text-xs bg-amber-500 hover:bg-amber-600 text-white"
                       >
                         اختبر نفسك (6 نماذج)
@@ -924,17 +939,53 @@ export default function LearnCPage() {
           )}
 
           {/* ==================== SELF-TEST PRACTICAL EXAM HUB (6 MODELS + 20-Q REVIEW) ==================== */}
-          {mode === "quiz" && <CPracticalExamHub isAr={contentLang === "ar"} />}
+          {mode === "quiz" && (
+            <CPracticalExamHub
+              isAr={contentLang === "ar"}
+              activeModelId={modelId}
+              onSelectModel={(nextId) => navigate(`/learn/c/exams/${nextId}`, { replace: true })}
+              onAiContextChange={setExamAiSnap}
+              onAskAi={(prompt) => setAiOpenReq({ nonce: Date.now(), prompt })}
+            />
+          )}
         </SlideableRightSidebar>
       )}
 
-      {/* Embedded AI Programming Tutor linked directly to the platform's /api/gemini */}
+      {/* Embedded AI Programming Tutor linked directly to the platform's /api/gemini — sees BOTH lessons AND active Exam Models! */}
       <CodeAiTutorPanel
         language="c"
-        lesson={lesson}
-        lessonSummaryAr={lesson ? arLessons?.[lesson.id]?.summaryAr : undefined}
-        currentCode={mode === "playground" ? freeCode : undefined}
-        lastOutput={mode === "playground" ? (freeResult?.ok ? freeResult.output : freeResult?.error) : undefined}
+        lesson={mode === "quiz" ? null : lesson}
+        lessonSummaryAr={mode === "quiz" ? undefined : lesson ? arLessons?.[lesson.id]?.summaryAr : undefined}
+        customTitleAr={mode === "quiz" && examAiSnap ? examAiSnap.titleAr : undefined}
+        customContext={mode === "quiz" && examAiSnap ? examAiSnap.contextText : undefined}
+        launcherLabelAr={mode === "quiz" ? "اسأل الـ AI عن الاختبار" : undefined}
+        customQuickPrompts={
+          mode === "quiz"
+            ? [
+                "اشرحلي فكرة النموذج الحالي وتحويلات أنظمة العد خطوة بخطوة",
+                "راجع كود الـ C اللي كاتبه حالياً وقولي لو فيه غلط أو حاجة ناقصة",
+                "ازاي أرسم الـ Flowchart وأكتب الـ Pseudocode بتاع السؤال ده صح؟",
+                "اديني تلميح للحل من غير ما تحرق الكود كامل عشان أجرب بنفسي",
+              ]
+            : undefined
+        }
+        externalOpenRequest={aiOpenReq}
+        currentCode={
+          mode === "quiz" && examAiSnap
+            ? examAiSnap.studentCode
+            : mode === "playground"
+              ? freeCode
+              : undefined
+        }
+        lastOutput={
+          mode === "quiz" && examAiSnap
+            ? examAiSnap.lastOutput
+            : mode === "playground"
+              ? freeResult?.ok
+                ? freeResult.output
+                : freeResult?.error
+              : undefined
+        }
       />
     </div>
   );

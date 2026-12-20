@@ -16,18 +16,27 @@ import type { CPracticalExamModel, FlowchartNode } from "@/data/c-practical-exam
 interface AnimatedAlgorithmFlowchartProps {
   model: CPracticalExamModel;
   isAr: boolean;
+  showBothLangs?: boolean;
 }
 
 function FlowchartShapeCard({
   node,
   active,
   isAr,
+  showBothLangs = false,
 }: {
   node: FlowchartNode;
   active: boolean;
   isAr: boolean;
+  showBothLangs?: boolean;
 }) {
-  const label = isAr ? node.labelAr : node.labelEn;
+  const label = showBothLangs
+    ? node.labelEn === node.labelAr
+      ? node.labelEn
+      : `${node.labelEn} — ${node.labelAr}`
+    : isAr
+      ? node.labelAr
+      : node.labelEn;
 
   if (node.shape === "oval") {
     return (
@@ -111,6 +120,7 @@ function FlowchartShapeCard({
 export function AnimatedAlgorithmFlowchart({
   model,
   isAr,
+  showBothLangs = false,
 }: AnimatedAlgorithmFlowchartProps) {
   const [frameIdx, setFrameIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -219,13 +229,27 @@ export function AnimatedAlgorithmFlowchart({
       </div>
 
       {/* Live Step Narration Banner */}
-      <div className="rounded-xl bg-[#04AA6D]/10 border border-[#04AA6D]/30 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-foreground flex items-center justify-between gap-2">
-        <span>
-          <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#04AA6D] text-white text-[10px] font-bold me-2">
-            {frameIdx + 1}
+      <div className="rounded-xl bg-[#04AA6D]/10 border border-[#04AA6D]/30 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-foreground space-y-1">
+        {showBothLangs ? (
+          <>
+            <div dir="ltr" className="text-left flex items-start gap-2">
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#04AA6D] text-white text-[10px] font-bold shrink-0 mt-0.5">
+                {frameIdx + 1}
+              </span>
+              <span>{frame.noteEn}</span>
+            </div>
+            <div dir="rtl" className="text-right text-xs text-muted-foreground font-medium ps-7">
+              {frame.noteAr}
+            </div>
+          </>
+        ) : (
+          <span>
+            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#04AA6D] text-white text-[10px] font-bold me-2">
+              {frameIdx + 1}
+            </span>
+            {isAr ? frame.noteAr : frame.noteEn}
           </span>
-          {isAr ? frame.noteAr : frame.noteEn}
-        </span>
+        )}
       </div>
 
       {/* Split Layout: Flowchart (Left) + Pseudocode & Live Variables (Right) */}
@@ -241,6 +265,7 @@ export function AnimatedAlgorithmFlowchart({
                 node={node}
                 active={frame.activeNodeId === node.id}
                 isAr={isAr}
+                showBothLangs={showBothLangs}
               />
               {idx < model.flowchartNodes.length - 1 && (
                 <ArrowDown
