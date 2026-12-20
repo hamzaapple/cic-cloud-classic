@@ -469,7 +469,7 @@ const CoursePage = () => {
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                       <Trophy className="w-3 h-3" />
-                      {lang === "ar" ? "اختبار شامل 20 سؤال" : "20-Q Final Exam"}
+                      {lang === "ar" ? "اختبر نفسك (6 نماذج عملي)" : "6 Practical Self-Tests"}
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-display font-extrabold text-foreground flex items-center gap-2.5">
@@ -480,8 +480,8 @@ const CoursePage = () => {
                   </h2>
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
                     {lang === "ar"
-                      ? "منهج لغة C التفاعلي المتكامل داخل CIC Cloud (سكشن 5 – 11): 55 درساً باللغتين الإنجليزية والعربية بالمعنى، محرر كود مباشر داخل المتصفح، و165 تمريناً عملياً + مساعد AI مدمج لأي سؤال."
-                      : "Complete interactive C curriculum inside CIC Cloud (Sections 5–11): 55 bilingual lessons (English default + conceptual Arabic), live in-browser C playground, 165 hands-on exercises, and an embedded AI tutor."}
+                      ? "منهج لغة C التفاعلي المتكامل داخل CIC Cloud (سكشن 5 – 11): 55 درساً باللغتين الإنجليزية والعربية بالمعنى، محرر كود مباشر، 165 تمريناً عملياً، و6 نماذج «اختبر نفسك» شاملة (تحويل الأنظمة + Flowchart/Pseudocode + كود C) بشرح تفاعلي متحرك + مساعد AI."
+                      : "Complete interactive C curriculum inside CIC Cloud (Sections 5–11): 55 bilingual lessons, live in-browser C playground, 165 exercises, 6 animated practical self-test models (Number Systems + Flowchart/Pseudocode + C Code), and an embedded AI tutor."}
                   </p>
                   {doneCount > 0 && (
                     <div className="pt-1 max-w-xs space-y-1">

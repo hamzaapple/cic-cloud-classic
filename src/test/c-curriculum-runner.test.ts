@@ -4,6 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { runCCode, suggestDefaultCStdin } from "../lib/c-runner";
 import type { W3Lesson, W3ExerciseTopic, ArabicLessonsMap, ArabicExercisesMap } from "../data/csharp-w3-types";
+import {
+  C_PRACTICAL_EXAM_MODELS,
+  isConversionCorrect,
+  evaluateTestCaseOutput,
+} from "../data/c-practical-exam-models";
 
 const cDir = path.resolve(process.cwd(), "public/data/c");
 const lessons: W3Lesson[] = JSON.parse(fs.readFileSync(path.join(cDir, "c-lessons.json"), "utf8"));
@@ -138,5 +143,59 @@ describe("Year 1 CS 101 C Curriculum Datasets & In-Browser C Runner", () => {
       }
     }
     expect(unexpectedFailures, `Failed C demos: ${JSON.stringify(unexpectedFailures.slice(0, 10))}`).toEqual([]);
+  });
+});
+
+describe("Intro to CS (CS 101) 6 General Self-Test Practical Exam Models", () => {
+  it("verifies all 12 numbering system conversions mathematically and handles leading zeros & hex case", () => {
+    expect(C_PRACTICAL_EXAM_MODELS.length).toBe(6);
+    for (const model of C_PRACTICAL_EXAM_MODELS) {
+      expect(model.conversions.length).toBe(2);
+      for (const conv of model.conversions) {
+        const expectedCalc = parseInt(conv.value, conv.fromBase).toString(conv.toBase).toUpperCase();
+        expect(conv.answer, `Math mismatch on ${conv.id}`).toBe(expectedCalc);
+        expect(isConversionCorrect(conv.answer, conv.answer, conv.toBase)).toBe(true);
+        expect(isConversionCorrect("00" + conv.answer.toLowerCase(), conv.answer, conv.toBase)).toBe(true);
+        expect(isConversionCorrect("WRONG", conv.answer, conv.toBase)).toBe(false);
+      }
+    }
+  });
+
+  it("executes all 6 model C solutions on c-runner and passes 100% of automated test cases", () => {
+    let totalCases = 0;
+    for (const model of C_PRACTICAL_EXAM_MODELS) {
+      const lines = model.modelSolutionCode.split("\n").length;
+      for (const st of model.modelSolutionSteps) {
+        for (const ln of st.lines) {
+          expect(ln).toBeGreaterThanOrEqual(1);
+          expect(ln).toBeLessThanOrEqual(lines);
+        }
+      }
+      const nodeIds = new Set(model.flowchartNodes.map((n) => n.id));
+      for (const fr of model.traceFrames) {
+        expect(nodeIds.has(fr.activeNodeId), `Unknown flowchart node ${fr.activeNodeId} in ${model.id}`).toBe(true);
+        expect(fr.activePseudoLine).toBeGreaterThanOrEqual(1);
+        expect(fr.activePseudoLine).toBeLessThanOrEqual(model.pseudocodeLines.length);
+      }
+
+      for (const tc of model.testCases) {
+        totalCases++;
+        const res = runCCode(model.modelSolutionCode, { stdin: tc.stdin });
+        expect(res.ok, `${model.id} failed to compile/run on ${tc.stdin}: ${res.error}`).toBe(true);
+        expect(
+          evaluateTestCaseOutput(res.output, tc),
+          `${model.id} test "${tc.labelEn}" failed! Output was: ${JSON.stringify(res.output)}`
+        ).toBe(true);
+      }
+    }
+    expect(totalCases).toBeGreaterThanOrEqual(14);
+  });
+
+  it("keeps general CIC framing with zero forbidden strings (academy/institute/version/W3Schools)", () => {
+    const raw = JSON.stringify(C_PRACTICAL_EXAM_MODELS);
+    expect(raw).not.toContain("أكاديمية");
+    expect(raw).not.toContain("شفوي");
+    expect(raw).not.toContain("الشروق");
+    expect(raw).not.toMatch(/w3schools|Version\s*\(\d+\)/i);
   });
 });

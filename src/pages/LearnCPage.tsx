@@ -3,7 +3,6 @@ import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom"
 import {
   Code2,
   Play,
-  RotateCcw,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -13,8 +12,6 @@ import {
   Sparkles,
   Menu,
   ArrowRight,
-  Award,
-  XCircle,
   Layers,
   ListChecks,
   Loader2,
@@ -34,7 +31,6 @@ import {
   saveCCompletedIds,
   loadCCompletedExerciseKeys,
   saveCCompletedExerciseKeys,
-  C_FINAL_QUIZ,
   type CBundle,
 } from "@/data/c-curriculum-types";
 import {
@@ -51,6 +47,7 @@ import { ContentLangToggle } from "@/components/csharp/ContentLangToggle";
 import { SlideableRightSidebar } from "@/components/csharp/SlideableRightSidebar";
 import { LearnCurriculumSidebar } from "@/components/csharp/LearnCurriculumSidebar";
 import { CodeAiTutorPanel } from "@/components/csharp/CodeAiTutorPanel";
+import { CPracticalExamHub } from "@/components/c/CPracticalExamHub";
 
 const INTRO_CS_COURSE_ID = "b9ad6dd1-3971-4248-aef2-be9b29d911e8";
 const INTRO_AI_COURSE_ID = "d15f3518-4283-405f-8291-b50839e513b4";
@@ -206,10 +203,6 @@ export default function LearnCPage() {
   const [freeCode, setFreeCode] = useState(C_PLAYGROUND_TEMPLATES[0].code);
   const [freeStdin, setFreeStdin] = useState(C_PLAYGROUND_TEMPLATES[0].stdin || "");
   const [freeResult, setFreeResult] = useState<CRunResult | null>(null);
-
-  // Final Quiz State
-  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
-  const [quizSubmitted, setQuizSubmitted] = useState(false);
 
   const handleDesktopSidebarCollapsedChange = (collapsed: boolean) => {
     setDesktopSidebarCollapsed(collapsed);
@@ -463,14 +456,6 @@ export default function LearnCPage() {
     }
   };
 
-  const quizScore = useMemo(() => {
-    let correct = 0;
-    for (const q of C_FINAL_QUIZ) {
-      if (quizAnswers[q.id] === q.correctIndex) correct++;
-    }
-    return correct;
-  }, [quizAnswers]);
-
   const sidebarNode = (
     <LearnCurriculumSidebar
       trackLabel="مسار لغة C"
@@ -482,7 +467,7 @@ export default function LearnCPage() {
       solvedExercisesCount={completedExKeys.length}
       exerciseCountByTopic={exerciseCountByTopic}
       totalExercisesCount={totalExercisesCount}
-      examLabel="20 سؤال CS 101"
+      examLabel="اختبر نفسك (6 نماذج)"
       groupAccents={GROUP_ACCENTS}
       onSelectLesson={goToLesson}
       onOpenExercises={() => openExerciseArena(lesson?.exerciseTopic || "syntax")}
@@ -524,7 +509,8 @@ export default function LearnCPage() {
             <p className="text-xs sm:text-sm text-muted-foreground">
               {lessons.length || 55} درساً تفاعلياً باللغتين الإنجليزية والعربية بالمعنى •{" "}
               {Object.keys(demos).length || 185} مثال قابل للتشغيل المباشر •{" "}
-              {exercises.length || 38} موضوع تمارين ({totalExercisesCount || 165} تمرين عملي) + مساعد AI مدمج
+              {exercises.length || 38} موضوع تمارين ({totalExercisesCount || 165} تمرين عملي) •{" "}
+              6 نماذج «اختبر نفسك» بشرح متحرك (تحويل الأنظمة + Flowchart/Pseudocode + كود C) + مساعد AI
             </p>
           </div>
 
@@ -608,12 +594,12 @@ export default function LearnCPage() {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "quiz"
-                    ? "bg-background text-foreground shadow-sm"
+                    ? "bg-amber-500 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <Trophy className="w-3.5 h-3.5 text-amber-500" />
-                الاختبار الشامل
+                <Trophy className={`w-3.5 h-3.5 ${mode === "quiz" ? "text-white" : "text-amber-500"}`} />
+                اختبر نفسك (6 نماذج)
               </button>
             </div>
           </div>
@@ -765,7 +751,7 @@ export default function LearnCPage() {
                         onClick={() => setMode("quiz")}
                         className="gap-1 text-xs bg-amber-500 hover:bg-amber-600 text-white"
                       >
-                        الاختبار الشامل
+                        اختبر نفسك (6 نماذج)
                         <Trophy className="w-3.5 h-3.5" />
                       </Button>
                     )}
@@ -842,7 +828,7 @@ export default function LearnCPage() {
                     className="gap-1.5 bg-amber-500 hover:bg-amber-600 text-white shadow-md text-xs sm:text-sm"
                   >
                     <Trophy className="w-4 h-4" />
-                    تقدّم للاختبار الشامل (20 سؤال)
+                    تقدّم إلى «اختبر نفسك — 6 نماذج عملي شاملة»
                   </Button>
                 )}
               </div>
@@ -937,141 +923,8 @@ export default function LearnCPage() {
             </div>
           )}
 
-          {/* ==================== FINAL 20-QUESTION CS 101 EXAM MODE ==================== */}
-          {mode === "quiz" && (
-            <div className="space-y-5">
-              <div className="glass-card rounded-2xl p-5 sm:p-6 border border-amber-500/30 bg-gradient-to-l from-amber-500/[0.08] to-background">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-xl font-display font-bold flex items-center gap-2">
-                      <Trophy className="w-5 h-5 text-amber-500" />
-                      الاختبار الشامل: لغة C (Intro to CS — CS 101)
-                    </h2>
-                    <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                      20 سؤالاً تغطي جميع سكاشن لغة C (سكشن 5 إلى 11) — احصل على 70% فأكثر لإتقان المنهج!
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold px-3 py-1 rounded-full bg-secondary">
-                      تمت الإجابة: {Object.keys(quizAnswers).length} / {C_FINAL_QUIZ.length}
-                    </span>
-                    {quizSubmitted && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          playClickSfx();
-                          setQuizAnswers({});
-                          setQuizSubmitted(false);
-                        }}
-                        className="gap-1.5 text-xs"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        إعادة الاختبار
-                      </Button>
-                    )}
-                  </div>
-                </div>
-
-                {quizSubmitted && (
-                  <div className="mt-4 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <Award className="w-10 h-10 text-amber-500 shrink-0" />
-                      <div>
-                        <div className="text-base font-extrabold text-foreground">
-                          نتيجتك: {quizScore} / {C_FINAL_QUIZ.length} (
-                          {Math.round((quizScore / C_FINAL_QUIZ.length) * 100)}%)
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {quizScore >= 14
-                            ? "🎓 ممتاز! جاهز تماماً لامتحان العملي والنظري في Intro to Computer Science (CS 101)!"
-                            : "مجهود جميل! راجع الشرح تحت كل سؤال وحاول تاني للوصول لـ 70% فأكثر."}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-3.5">
-                {C_FINAL_QUIZ.map((q) => {
-                  const picked = quizAnswers[q.id];
-                  return (
-                    <div key={q.id} className="glass-card rounded-2xl p-4 sm:p-5 border border-border/60 space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-sm font-bold text-foreground leading-relaxed">
-                          <span className="text-primary me-1.5">س{q.id}.</span>
-                          {q.question}
-                        </h3>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-secondary text-muted-foreground shrink-0">
-                          {q.topic}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {q.options.map((opt, idx) => {
-                          const isSelected = picked === idx;
-                          const isRight = idx === q.correctIndex;
-                          let styleCls = "border-border/70 bg-background/70 hover:border-primary/40";
-                          if (!quizSubmitted && isSelected) {
-                            styleCls = "border-primary bg-primary/12 text-primary font-semibold";
-                          } else if (quizSubmitted) {
-                            if (isRight) {
-                              styleCls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold";
-                            } else if (isSelected) {
-                              styleCls = "border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300";
-                            } else {
-                              styleCls = "border-border/40 opacity-65";
-                            }
-                          }
-                          return (
-                            <button
-                              key={idx}
-                              type="button"
-                              disabled={quizSubmitted}
-                              onClick={() => {
-                                playClickSfx();
-                                setQuizAnswers((prev) => ({ ...prev, [q.id]: idx }));
-                              }}
-                              className={`text-start px-3 py-2 rounded-xl border text-xs sm:text-sm transition-all flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${styleCls}`}
-                            >
-                              <span>{opt}</span>
-                              {quizSubmitted && isRight && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />}
-                              {quizSubmitted && isSelected && !isRight && <XCircle className="w-4 h-4 text-rose-500 shrink-0" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {quizSubmitted && (
-                        <div className="text-xs text-muted-foreground bg-secondary/50 rounded-lg px-3 py-2">
-                          <strong className="text-foreground">الشرح: </strong>
-                          {q.explanation}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {!quizSubmitted && (
-                <div className="flex justify-center pt-2">
-                  <Button
-                    size="lg"
-                    onClick={() => {
-                      playClickSfx();
-                      setQuizSubmitted(true);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="gap-2 bg-[#04AA6D] hover:bg-[#059862] text-white px-8"
-                  >
-                    <CheckCircle2 className="w-5 h-5" />
-                    تصحيح الاختبار وعرض النتيجة
-                  </Button>
-                </div>
-              )}
-            </div>
-          )}
+          {/* ==================== SELF-TEST PRACTICAL EXAM HUB (6 MODELS + 20-Q REVIEW) ==================== */}
+          {mode === "quiz" && <CPracticalExamHub isAr={contentLang === "ar"} />}
         </SlideableRightSidebar>
       )}
 
