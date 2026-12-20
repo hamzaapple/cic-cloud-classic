@@ -133,7 +133,7 @@ function AnalogDialGauge({
       </svg>
       <div
         dir="ltr"
-        className={`font-mono text-sm font-extrabold ${overload ? "text-rose-400" : "text-emerald-300"}`}
+        className={`font-mono text-sm font-extrabold ${overload ? "text-rose-400" : "text-sky-300"}`}
       >
         {valueText}
       </div>
@@ -213,9 +213,9 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
   return (
     <div className="space-y-4">
       {/* ==================== DEDICATED CIC INTERACTIVE LAB BENCH ==================== */}
-      <div className="glass-card rounded-2xl overflow-hidden border border-[#04AA6D]/35 shadow-lg">
+      <div className="glass-card rounded-2xl overflow-hidden border border-blue-600/35 shadow-lg">
         {/* Top Bench Header */}
-        <div className="bg-gradient-to-l from-[#04AA6D] to-teal-600 text-white px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-gradient-to-l from-blue-600 to-indigo-600 text-white px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
               <FlaskConical className="w-4 h-4" />
@@ -226,7 +226,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                   ? `المعمل التفاعلي المباشر — تجربة ${experiment.number}`
                   : `Interactive Virtual Lab Bench — Exp ${experiment.number}`}
               </div>
-              <div className="text-[11px] text-emerald-50/90">
+              <div className="text-[11px] text-blue-50/90">
                 {isAr
                   ? "غيّر القيم بإيدك، شوف قراءة الأجهزة لحظياً، سجّل في الجدول، وشوف الرسم البياني والميل بيتحسبوا فوراً!"
                   : "Adjust controls, watch live instruments respond, record into the lab table, and see the live graph & calculations!"}
@@ -269,7 +269,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                         R = <span className="text-sky-400 font-bold">{exp1BoxR} Ω</span>
                       </div>
                       <div>
-                        V = <span className="text-emerald-300 font-bold">{exp1LiveV.toFixed(2)} V</span>
+                        V = <span className="text-sky-300 font-bold">{exp1LiveV.toFixed(2)} V</span>
                       </div>
                       <div>
                         1/V ={" "}
@@ -293,7 +293,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
               <div className="lg:col-span-6 space-y-3.5 rounded-xl bg-secondary/40 border border-border/70 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold flex items-center gap-1.5">
-                    <Sliders className="w-3.5 h-3.5 text-[#04AA6D]" />
+                    <Sliders className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     {isAr ? "أدوات التحكم في المعمل" : "Lab Bench Controls"}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -337,7 +337,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                     <label className="font-semibold">
                       {isAr ? "صندوق المقاومات (Resistance Box R):" : "Resistance Box (R):"}
                     </label>
-                    <span dir="ltr" className="font-mono font-bold text-[#04AA6D]">
+                    <span dir="ltr" className="font-mono font-bold text-blue-600 dark:text-blue-400">
                       {exp1BoxR} Ω
                     </span>
                   </div>
@@ -348,7 +348,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                     step={200}
                     value={exp1BoxR}
                     onChange={(e) => setExp1BoxR(Number(e.target.value))}
-                    className="w-full accent-[#04AA6D] cursor-pointer"
+                    className="w-full accent-[#2563eb] cursor-pointer"
                   />
                   <div className="flex flex-wrap gap-1.5" dir="ltr">
                     {[1000, 2000, 3000, 4000, 5000].map((val) => (
@@ -361,8 +361,8 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                         }}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border cursor-pointer ${
                           exp1BoxR === val
-                            ? "bg-[#04AA6D] text-white border-[#04AA6D]"
-                            : "bg-background border-border hover:border-[#04AA6D]"
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-background border-border hover:border-blue-600"
                         }`}
                       >
                         {val} Ω
@@ -406,7 +406,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                       });
                       toast.success(`تم تسجيل القراءة: R = ${exp1BoxR} Ω → V = ${exp1LiveV} V`);
                     }}
-                    className="gap-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white text-xs"
+                    className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs"
                   >
                     <PlusCircle className="w-3.5 h-3.5" />
                     {isAr ? "سجّل القراءة في الجدول" : "Record Reading"}
@@ -467,7 +467,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                           <tr key={row.r} className="hover:bg-secondary/30">
                             <td className="py-1.5 px-2 font-bold text-sky-600 dark:text-sky-400">{row.r}</td>
                             <td className="py-1.5 px-2">{row.v.toFixed(2)}</td>
-                            <td className="py-1.5 px-2 text-emerald-600 dark:text-emerald-400 font-bold">
+                            <td className="py-1.5 px-2 text-emerald-600 dark:text-sky-400 font-bold">
                               {(1 / row.v).toFixed(3)}
                             </td>
                             <td className="py-1.5 px-1">
@@ -488,8 +488,8 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                 </div>
 
                 {exp1Analysis.rvOhm !== null && exp1Analysis.emfE !== null && (
-                  <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 space-y-1.5 text-xs">
-                    <div className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                  <div className="rounded-xl bg-emerald-500/10 border border-blue-500/25 p-3.5 space-y-1.5 text-xs">
+                    <div className="font-bold text-emerald-700 dark:text-sky-300 flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4" />
                       {isAr ? "النتائج المحسوبة من الرسم البياني:" : "Calculated Results from Graph:"}
                     </div>
@@ -568,7 +568,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                     <div className="flex items-center justify-between">
                       <span className="text-slate-400 font-semibold">{isAr ? "مسطرة القنطرة (100 سم)" : "100 cm Scale"}</span>
                       {exp2Balanced && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-[10px] font-bold">
                           Null ✓
                         </span>
                       )}
@@ -585,7 +585,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                       </div>
                       <div className="pt-1 border-t border-slate-800">
                         X = S·(L₁/L₂) ={" "}
-                        <span className="text-emerald-300 font-bold">
+                        <span className="text-sky-300 font-bold">
                           {((exp2BoxS * exp2Jockey) / Math.max(0.1, 100 - exp2Jockey)).toFixed(2)} Ω
                         </span>
                       </div>
@@ -604,7 +604,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
               <div className="lg:col-span-6 space-y-3.5 rounded-xl bg-secondary/40 border border-border/70 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold flex items-center gap-1.5">
-                    <Sliders className="w-3.5 h-3.5 text-[#04AA6D]" />
+                    <Sliders className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     {isAr ? "حرك قلم التلامس (Jockey) وابحث عن الصفر" : "Slide Jockey to Find Zero Deflection"}
                   </span>
                   <button
@@ -631,7 +631,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold">{isAr ? "صندوق المقاومات المعلومة (S):" : "Resistance Box (S):"}</span>
-                    <span dir="ltr" className="font-mono font-bold text-[#04AA6D]">
+                    <span dir="ltr" className="font-mono font-bold text-blue-600 dark:text-blue-400">
                       {exp2BoxS} Ω
                     </span>
                   </div>
@@ -646,8 +646,8 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                         }}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border cursor-pointer ${
                           exp2BoxS === sVal
-                            ? "bg-[#04AA6D] text-white border-[#04AA6D]"
-                            : "bg-background border-border hover:border-[#04AA6D]"
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-background border-border hover:border-blue-600"
                         }`}
                       >
                         {sVal} Ω
@@ -673,7 +673,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                     step={0.1}
                     value={exp2Jockey}
                     onChange={(e) => setExp2Jockey(Number(e.target.value))}
-                    className="w-full accent-[#04AA6D] cursor-pointer"
+                    className="w-full accent-[#2563eb] cursor-pointer"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-1.5" dir="ltr">
                     <div className="flex gap-1">
@@ -684,7 +684,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                           onClick={() =>
                             setExp2Jockey((v) => Number(Math.max(5, Math.min(95, v + delta)).toFixed(1)))
                           }
-                          className="px-2 py-1 rounded-md bg-background border border-border text-[11px] font-mono hover:border-[#04AA6D] cursor-pointer"
+                          className="px-2 py-1 rounded-md bg-background border border-border text-[11px] font-mono hover:border-blue-600 cursor-pointer"
                         >
                           {delta > 0 ? `+${delta}` : delta} cm
                         </button>
@@ -696,7 +696,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                         playClickSfx();
                         setExp2Jockey(Number(exp2NullL1.toFixed(1)));
                       }}
-                      className="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-bold cursor-pointer"
+                      className="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-sky-300 border border-blue-500/25 text-[11px] font-bold cursor-pointer"
                     >
                       {isAr ? "تثبيت عند الاتزان 🎯" : "Snap to Null 🎯"}
                     </button>
@@ -720,7 +720,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                       });
                       toast.success(`تم تسجيل نقطة الاتزان عند S = ${exp2BoxS} Ω, L₁ = ${exp2Jockey.toFixed(1)} cm`);
                     }}
-                    className="gap-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white text-xs"
+                    className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs"
                   >
                     <PlusCircle className="w-3.5 h-3.5" />
                     {isAr ? "سجّل نقطة الاتزان في الجدول" : "Record Null Point"}
@@ -778,7 +778,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                           <td className="py-1.5 px-2 font-bold text-sky-600 dark:text-sky-400">{r.s}</td>
                           <td className="py-1.5 px-2">{r.l1.toFixed(1)}</td>
                           <td className="py-1.5 px-2">{r.l2.toFixed(1)}</td>
-                          <td className="py-1.5 px-2 font-bold text-emerald-600 dark:text-emerald-400">
+                          <td className="py-1.5 px-2 font-bold text-emerald-600 dark:text-sky-400">
                             {r.x.toFixed(2)} Ω
                           </td>
                           <td className="py-1.5 px-1">
@@ -799,8 +799,8 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
 
               <div className="lg:col-span-4 space-y-3">
                 {exp2Analysis.xAvg !== null && (
-                  <div className="rounded-xl bg-emerald-500/12 border border-emerald-500/35 p-4 text-center space-y-1">
-                    <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                  <div className="rounded-xl bg-emerald-500/12 border border-blue-500/30 p-4 text-center space-y-1">
+                    <div className="text-xs font-bold text-emerald-700 dark:text-sky-300">
                       {isAr ? "المتوسط الحسابي للمقاومة المجهولة" : "Average Unknown Resistance"}
                     </div>
                     <div dir="ltr" className="text-2xl font-mono font-extrabold text-foreground">
@@ -869,7 +869,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
               <div className="lg:col-span-6 space-y-3.5 rounded-xl bg-secondary/40 border border-border/70 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold flex items-center gap-1.5">
-                    <Sliders className="w-3.5 h-3.5 text-[#04AA6D]" />
+                    <Sliders className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     {isAr ? "تحكم في مجزّئ الجهد والمقاومة الكبيرة R" : "Potential Divider & Big R Controls"}
                   </span>
                   <button
@@ -898,7 +898,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                     <span className="font-semibold">
                       {isAr ? "زالق الريوستات (مجزّئ الجهد):" : "Rheostat Slider (Potential Divider):"}
                     </span>
-                    <span dir="ltr" className="font-mono font-bold text-[#04AA6D]">
+                    <span dir="ltr" className="font-mono font-bold text-blue-600 dark:text-blue-400">
                       {exp3SliderPct}% → V = {exp3LiveV} V
                     </span>
                   </div>
@@ -909,7 +909,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                     step={1}
                     value={exp3SliderPct}
                     onChange={(e) => setExp3SliderPct(Number(e.target.value))}
-                    className="w-full accent-[#04AA6D] cursor-pointer"
+                    className="w-full accent-[#2563eb] cursor-pointer"
                   />
                 </div>
 
@@ -934,7 +934,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                           }}
                           className={`px-2 py-1 rounded-md text-[11px] font-mono font-bold border cursor-pointer ${
                             !exp3SmallRDemo && exp3SeriesR === p.r
-                              ? "bg-[#04AA6D] text-white border-[#04AA6D]"
+                              ? "bg-blue-600 text-white border-blue-600"
                               : "bg-background border-border"
                           }`}
                         >
@@ -983,7 +983,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                       });
                       toast.success(`تم تسجيل القراءة: V = ${exp3LiveV} V, θ = ${exp3LiveTheta}°`);
                     }}
-                    className="gap-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white text-xs"
+                    className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs"
                   >
                     <PlusCircle className="w-3.5 h-3.5" />
                     {isAr ? "سجّل القراءة في الجدول" : "Record Reading"}
@@ -1059,8 +1059,8 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                 </div>
 
                 {exp3Analysis.sensitivityK !== null && exp3Analysis.slopeDegPerA !== null && (
-                  <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 space-y-1.5 text-xs">
-                    <div className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                  <div className="rounded-xl bg-emerald-500/10 border border-blue-500/25 p-3.5 space-y-1.5 text-xs">
+                    <div className="font-bold text-emerald-700 dark:text-sky-300 flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4" />
                       {isAr ? "الميل وحساسية الجلفانوميتر K:" : "Slope & Sensitivity K:"}
                     </div>
@@ -1071,7 +1071,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                           {(exp3Analysis.slopeDegPerA / 1e4).toFixed(2)} × 10⁴ deg/A
                         </span>
                       </div>
-                      <div className="text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
+                      <div className="text-sm font-extrabold text-emerald-700 dark:text-sky-300">
                         K = 1 / Slope = {(exp3Analysis.sensitivityK * 1e5).toFixed(2)} × 10⁻⁵ A/deg
                       </div>
                     </div>
@@ -1139,7 +1139,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
               <div className="lg:col-span-6 space-y-3.5 rounded-xl bg-secondary/40 border border-border/70 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold flex items-center gap-1.5">
-                    <Sliders className="w-3.5 h-3.5 text-[#04AA6D]" />
+                    <Sliders className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     {isAr ? "أدوات التحكم — تجربة قانون أوم" : "Ohm's Law Bench Controls"}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -1181,7 +1181,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold">{isAr ? "مقاومة الريوستات (تغيير التيار):" : "Rheostat Resistance:"}</span>
-                    <span dir="ltr" className="font-mono font-bold text-[#04AA6D]">
+                    <span dir="ltr" className="font-mono font-bold text-blue-600 dark:text-blue-400">
                       {exp4RheoR} Ω
                     </span>
                   </div>
@@ -1192,7 +1192,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                     step={5}
                     value={exp4RheoR}
                     onChange={(e) => setExp4RheoR(Number(e.target.value))}
-                    className="w-full accent-[#04AA6D] cursor-pointer"
+                    className="w-full accent-[#2563eb] cursor-pointer"
                   />
                 </div>
 
@@ -1233,7 +1233,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                       });
                       toast.success(`تم تسجيل القراءة: V = ${exp4LiveV} V, I = ${exp4LiveIMa} mA`);
                     }}
-                    className="gap-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white text-xs"
+                    className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs"
                   >
                     <PlusCircle className="w-3.5 h-3.5" />
                     {isAr ? "سجّل القراءة في الجدول" : "Record Reading"}
@@ -1283,7 +1283,7 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                       ) : (
                         exp4Analysis.points.map((pt, idx) => (
                           <tr key={idx} className="hover:bg-secondary/30">
-                            <td className="py-1.5 px-2 font-bold text-emerald-600 dark:text-emerald-400">
+                            <td className="py-1.5 px-2 font-bold text-emerald-600 dark:text-sky-400">
                               {pt.v.toFixed(2)}
                             </td>
                             <td className="py-1.5 px-2">{pt.iMa.toFixed(1)}</td>
@@ -1307,8 +1307,8 @@ export function PhysicsVirtualLab({ experiment, isAr }: PhysicsVirtualLabProps) 
                 </div>
 
                 {exp4Analysis.resistanceOhm !== null && (
-                  <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 space-y-1 text-xs">
-                    <div className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                  <div className="rounded-xl bg-emerald-500/10 border border-blue-500/25 p-3.5 space-y-1 text-xs">
+                    <div className="font-bold text-emerald-700 dark:text-sky-300 flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4" />
                       {isAr ? "قيمة المقاومة من ميل الخط (Slope = R):" : "Resistance from Slope (Slope = R):"}
                     </div>

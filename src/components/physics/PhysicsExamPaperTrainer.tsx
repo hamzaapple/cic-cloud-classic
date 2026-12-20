@@ -231,11 +231,11 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
   return (
     <div className="space-y-5">
       {/* Top Exam Paper Header + Experiment Switcher */}
-      <div className="glass-card rounded-2xl p-5 border border-[#04AA6D]/35 bg-gradient-to-l from-[#04AA6D]/[0.08] to-background space-y-4">
+      <div className="glass-card rounded-2xl p-5 border border-blue-600/35 bg-gradient-to-l from-[#2563eb]/[0.08] to-background space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg sm:text-xl font-display font-extrabold flex items-center gap-2 text-foreground">
-              <FileCheck2 className="w-5 h-5 text-[#04AA6D]" />
+              <FileCheck2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               {isAr
                 ? "محاكي ورقة امتحان العملي (أكمل الرسمة + الجدول + النواتج — من 10)"
                 : "Practical Exam Sheet Trainer (Complete Circuit + Table + Results — /10)"}
@@ -248,7 +248,7 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={handleRandomExam} className="gap-1.5 text-xs">
-              <Shuffle className="w-3.5 h-3.5 text-[#04AA6D]" />
+              <Shuffle className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               {isAr ? "توليد ورقة امتحان عشوائية 🎲" : "Random Exam Paper 🎲"}
             </Button>
             <Button
@@ -271,8 +271,8 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
               onClick={() => switchExam(e.id, 0)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                 expId === e.id
-                  ? "bg-[#04AA6D] text-white border-[#04AA6D] shadow-sm"
-                  : "bg-secondary/60 text-foreground/80 border-border/60 hover:border-[#04AA6D]/50"
+                  ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                  : "bg-secondary/60 text-foreground/80 border-border/60 hover:border-blue-600/50"
               }`}
             >
               {e.number}. {isAr ? e.shortTitleAr : e.shortTitleEn}
@@ -281,10 +281,10 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
         </div>
 
         {submitted && (
-          <div className="p-4 rounded-xl border border-emerald-500/35 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-xl border border-blue-500/30 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-14 h-14 rounded-full border-2 border-emerald-500 bg-background flex flex-col items-center justify-center shrink-0">
-                <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400" dir="ltr">
+                <span className="text-base font-extrabold text-emerald-600 dark:text-sky-400" dir="ltr">
                   {grade.total}
                 </span>
                 <span className="text-[10px] text-muted-foreground font-mono" dir="ltr">
@@ -359,7 +359,7 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
                     onChange={(e) =>
                       setCircuitAns((prev) => ({ ...prev, [blank.id]: e.target.value }))
                     }
-                    className="w-full h-9 px-3 rounded-lg bg-background border border-border text-xs font-semibold focus:outline-none focus:border-[#04AA6D]"
+                    className="w-full h-9 px-3 rounded-lg bg-background border border-border text-xs font-semibold focus:outline-none focus:border-blue-600"
                   >
                     <option value="">-- اختر المكوّن الصحيح للفراغ ({blank.id}) --</option>
                     {scenario.circuitChoices.map((opt) => (
@@ -369,7 +369,7 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
                     ))}
                   </select>
                   {isWrong && (
-                    <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                    <div className="text-[11px] font-bold text-emerald-700 dark:text-sky-300">
                       ✓ الإجابة الصحيحة: {blank.correctOption}
                     </div>
                   )}
@@ -432,14 +432,14 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
                           placeholder={scenario.missingColLabel}
                           className={`w-28 h-8 px-2 text-center rounded-lg border text-xs font-mono font-bold ${
                             ok1
-                              ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                              ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-sky-300"
                               : bad1
                                 ? "bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-300"
                                 : "bg-background border-border"
                           }`}
                         />
                         {bad1 && (
-                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+                          <span className="text-[10px] text-emerald-600 dark:text-sky-400 font-bold">
                             ✓ {row.expected}
                           </span>
                         )}
@@ -459,14 +459,14 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
                             placeholder={scenario.missingCol2Label}
                             className={`w-28 h-8 px-2 text-center rounded-lg border text-xs font-mono font-bold ${
                               ok2
-                                ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                                ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-sky-300"
                                 : bad2
                                   ? "bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-300"
                                   : "bg-background border-border"
                             }`}
                           />
                           {bad2 && (
-                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+                            <span className="text-[10px] text-emerald-600 dark:text-sky-400 font-bold">
                               ✓ {row.expected2}
                             </span>
                           )}
@@ -501,10 +501,10 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
             {scenario.axesChoices.map((opt, idx) => {
               const selected = axesChoice === idx;
               const isRight = idx === scenario.correctAxesIdx;
-              let cls = "border-border/70 bg-background/70 hover:border-[#04AA6D]/50";
-              if (!submitted && selected) cls = "border-[#04AA6D] bg-[#04AA6D]/12 font-bold text-[#04AA6D] dark:text-emerald-300";
+              let cls = "border-border/70 bg-background/70 hover:border-blue-600/50";
+              if (!submitted && selected) cls = "border-blue-600 bg-blue-600/12 font-bold text-blue-600 dark:text-blue-400";
               else if (submitted) {
-                if (isRight) cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold";
+                if (isRight) cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-bold";
                 else if (selected) cls = "border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300";
                 else cls = "border-border/40 opacity-60";
               }
@@ -543,13 +543,13 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
               className={`w-full h-10 px-3 rounded-xl border text-sm font-mono font-bold ${
                 submitted
                   ? isCloseEnough(finalAns, scenario.expectedFinal)
-                    ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                    ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-sky-300"
                     : "bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-300"
                   : "bg-background border-border"
               }`}
             />
             {submitted && !isCloseEnough(finalAns, scenario.expectedFinal) && (
-              <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400" dir="ltr">
+              <div className="text-xs font-bold text-emerald-600 dark:text-sky-400" dir="ltr">
                 ✓ Expected ≈ {scenario.expectedFinal}
               </div>
             )}
@@ -571,13 +571,13 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
                 className={`w-full h-10 px-3 rounded-xl border text-sm font-mono font-bold ${
                   submitted
                     ? isCloseEnough(secondaryAns, scenario.expectedSecondary)
-                      ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                      ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-sky-300"
                       : "bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-300"
                     : "bg-background border-border"
                 }`}
               />
               {submitted && !isCloseEnough(secondaryAns, scenario.expectedSecondary) && (
-                <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400" dir="ltr">
+                <div className="text-xs font-bold text-emerald-600 dark:text-sky-400" dir="ltr">
                   ✓ Expected E ≈ {scenario.expectedSecondary} V
                 </div>
               )}
@@ -592,8 +592,8 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
             {scenario.unitChoices.map((u, idx) => {
               const selected = unitChoice === idx;
               const isRight = idx === scenario.correctUnitIdx;
-              let cls = "border-border bg-background hover:border-[#04AA6D]";
-              if (!submitted && selected) cls = "border-[#04AA6D] bg-[#04AA6D] text-white font-bold";
+              let cls = "border-border bg-background hover:border-blue-600";
+              if (!submitted && selected) cls = "border-blue-600 bg-blue-600 text-white font-bold";
               else if (submitted) {
                 if (isRight) cls = "border-emerald-500 bg-emerald-600 text-white font-bold";
                 else if (selected) cls = "border-rose-500 bg-rose-600 text-white";
@@ -628,7 +628,7 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
                   setSubmitted(true);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="gap-2 bg-[#04AA6D] hover:bg-[#059862] text-white px-7"
+                className="gap-2 bg-blue-600 hover:bg-blue-700 text-white px-7"
               >
                 <CheckCircle2 className="w-5 h-5" />
                 صحّح ورقة الامتحان (احسب درجتك من 10)
@@ -646,7 +646,7 @@ export function PhysicsExamPaperTrainer({ isAr }: { isAr: boolean }) {
           ) : (
             <div className="w-full space-y-4">
               <div className="rounded-xl bg-secondary/50 border border-border/70 p-4 text-xs sm:text-sm text-foreground/90 leading-relaxed">
-                <strong className="text-[#04AA6D]">ملخص الحل النموذجي: </strong>
+                <strong className="text-blue-600 dark:text-blue-400">ملخص الحل النموذجي: </strong>
                 {scenario.modelSummaryAr}
               </div>
               {scenario.graphConfig && (

@@ -42,7 +42,7 @@ export function ContentLangToggle({
         className={`px-2.5 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1 ${
           value === "en"
             ? inverted
-              ? "bg-white text-[#04AA6D] shadow-sm"
+              ? "bg-white text-blue-600 dark:text-blue-400 shadow-sm"
               : "bg-background text-foreground shadow-sm"
             : inverted
               ? "text-white/85 hover:text-white"
@@ -63,8 +63,8 @@ export function ContentLangToggle({
         className={`px-2.5 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1 ${
           value === "ar"
             ? inverted
-              ? "bg-white text-[#04AA6D] shadow-sm"
-              : "bg-[#04AA6D] text-white shadow-sm"
+              ? "bg-white text-blue-600 dark:text-blue-400 shadow-sm"
+              : "bg-blue-600 text-white shadow-sm"
             : inverted
               ? "text-white/85 hover:text-white"
               : "text-muted-foreground hover:text-foreground"

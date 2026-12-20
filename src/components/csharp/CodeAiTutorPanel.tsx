@@ -71,7 +71,7 @@ function renderTutorText(text: string) {
         <pre
           key={i}
           dir="ltr"
-          className="my-2 rounded-lg bg-[#0d1117] text-emerald-300 p-2.5 text-[11px] sm:text-xs font-mono overflow-x-auto border border-slate-700/80 leading-relaxed"
+          className="my-2 rounded-lg bg-[#0d1117] text-sky-300 p-2.5 text-[11px] sm:text-xs font-mono overflow-x-auto border border-slate-700/80 leading-relaxed"
         >
           {inner}
         </pre>
@@ -92,7 +92,7 @@ function renderTutorText(text: string) {
                     <code
                       key={ti}
                       dir="ltr"
-                      className="inline-block px-1.5 py-0.5 rounded bg-secondary text-rose-600 dark:text-emerald-300 font-mono text-[0.88em] [unicode-bidi:isolate]"
+                      className="inline-block px-1.5 py-0.5 rounded bg-secondary text-rose-600 dark:text-sky-300 font-mono text-[0.88em] [unicode-bidi:isolate]"
                     >
                       {tok.slice(1, -1)}
                     </code>
@@ -221,19 +221,20 @@ export function CodeAiTutorPanel({
           }`
         : "";
 
-      const systemInstruction =
+          const systemInstruction =
         language === "physics"
           ? `أنت معيد فيزياء عملية ذكي وودود في منصة CIC Cloud تشرح ${langLabel} لطلاب الفرقة الأولى حاسبات.
-القواعد:
-1. أجب باللغة العربية الواضحة والسلسة مع الحفاظ على الرموز والقوانين ووحدات القياس بالإنجليزية بشكل مرتب وواضح.
-2. اربط إجابتك مباشرة بالتجربة الحالية المرفقة (توصيل ورسم الدائرة، الاشتقاق، ملء الجدول، المحاور، الميل، التقاطع، واستخراج النواتج) بدون إطالة مملة.
-3. لو الطالب أعطاك قراءات جدول، احسبها بدقة ووضح الخطوات والوحدة النهائية.`
+القواعد (أسلوب CIC Cloud الموحّد):
+1. اشرح بالعربية الواضحة السلسة (فهم ومعنى بدون حشو أو مقدمات مملة)، مع الحفاظ على الرموز والقوانين ووحدات القياس بالإنجليزية بشكل مرتب وواضح ($...$ للمعادلات).
+2. اربط إجابتك مباشرة بالتجربة أو نموذج الاختبار الحالي المرفق (توصيل ورسم الدائرة، القانون المباشر، ملء الجدول، رسم المحاور والخط المستقيم، حساب الميل ΔY/ΔX ووحدته، واستخراج النواتج النهائية).
+3. لو الطالب أعطاك قراءات جدول أو سأل عن إجابته، راجعها بدقة واشرح الخطوة والوحدة النهائية بوضوح.
+4. لا تذكر أسماء مزودي الذكاء الاصطناعي أو W3Schools نهائياً.`
           : `أنت معيد برمجة ذكي وودود في منصة CIC Cloud تشرح ${langLabel} لطلاب حاسبات.
-القواعد:
-1. أجب باللغة العربية الواضحة والسلسة (ترجمة وفهم ومعنى)، مع إبقاء الأكواد والمصطلحات البرمجية بالإنجليزية داخل \`code\` أو بلوكات \`\`\`${language}.
-2. اربط إجابتك مباشرة بسياق الدرس الحالي المرفق بدون حشو أو إطالة مملة.
-3. لو الطالب بيسأل عن خطأ في كوده، حدد السطر وسبب الخطأ واكتب التصحيح الصحيح بوضوح.
-4. ممنوع ذكر W3Schools نهائياً.`;
+القواعد (أسلوب CIC Cloud الموحّد):
+1. اشرح بالعربية الواضحة السلسة (بالفهم والمعنى بدون ترجمة حرفية أو حشو)، مع إبقاء الأكواد والمصطلحات البرمجية بالإنجليزية النقية 100% داخل \`code\` أو بلوكات \`\`\`${language}.
+2. اربط إجابتك مباشرة بسياق الدرس أو نموذج «اختبر نفسك» الحالي المرفق (مسائل تحويل أنظمة العد، خريطة التدفق Flowchart، الـ Pseudocode، وكود الطالب في المحرر).
+3. لو الطالب بيسأل عن خطأ في كوده، حدّد السطر وسبب الخطأ واكتب التصحيح الإنجليزي النظيف مع شرح مبسّط ليه صح.
+4. ممنوع ذكر W3Schools أو أسماء مزودي الذكاء الاصطناعي نهائياً.`;
 
       const res = await callGeminiApiWithMeta({
         prompt: q,
@@ -275,7 +276,7 @@ export function CodeAiTutorPanel({
 
   return (
     <>
-      {/* Floating Bottom-Start AI Tutor Launcher Pill (never overlaps right pull-tab!) */}
+      {/* Floating Bottom-Start AI Tutor Launcher Pill (calm Apple Slate/Blue — zero neon green!) */}
       {!open && (
         <button
           type="button"
@@ -283,7 +284,7 @@ export function CodeAiTutorPanel({
             playClickSfx();
             setOpen(true);
           }}
-          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-xl shadow-emerald-700/30 border border-white/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-900/20 border border-white/15 transition-all hover:scale-[1.03] active:scale-95 cursor-pointer"
           aria-label="اسأل المساعد الذكي AI"
         >
           <Sparkles className="w-4 h-4 shrink-0" />
@@ -298,17 +299,17 @@ export function CodeAiTutorPanel({
           role="dialog"
           aria-modal="true"
           aria-label={`المساعد الذكي — ${langLabel}`}
-          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-[420px] z-50 rounded-2xl overflow-hidden bg-background border border-emerald-500/35 shadow-2xl flex flex-col max-h-[82dvh]"
+          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-[420px] z-50 rounded-2xl overflow-hidden bg-background border border-blue-500/30 shadow-2xl flex flex-col max-h-[82dvh]"
         >
           {/* Header */}
-          <div className="bg-gradient-to-l from-[#04AA6D] to-teal-600 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+          <div className="bg-gradient-to-l from-blue-600 to-indigo-600 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
                 <Bot className="w-4 h-4" />
               </span>
               <div className="min-w-0">
                 <div className="font-bold text-sm truncate">مساعد CIC الذكي — {langLabel}</div>
-                <div className="text-[11px] text-emerald-50/90 truncate">
+                <div className="text-[11px] text-blue-50/90 truncate">
                   {customTitleAr || (lesson ? `الدرس: ${lesson.titleAr}` : "جاهز للإجابة على أي سؤال")}
                 </div>
               </div>
@@ -346,8 +347,8 @@ export function CodeAiTutorPanel({
           <div ref={scrollRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 min-h-[260px] bg-card/50">
             {messages.length === 0 ? (
               <div className="space-y-3 py-2">
-                <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3 text-xs text-foreground/90 leading-relaxed flex items-start gap-2">
-                  <MessageSquare className="w-4 h-4 text-[#04AA6D] shrink-0 mt-0.5" />
+                <div className="rounded-xl bg-emerald-500/10 border border-blue-500/20 p-3 text-xs text-foreground/90 leading-relaxed flex items-start gap-2">
+                  <MessageSquare className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
                   <div>
                     أهلاً بيك! أنا مرتبط مباشرة بـ{" "}
                     <strong className="text-foreground">{customTitleAr || lesson?.titleAr || langLabel}</strong>{" "}
@@ -363,9 +364,9 @@ export function CodeAiTutorPanel({
                       key={idx}
                       type="button"
                       onClick={() => handleSend(qp)}
-                      className="w-full text-start px-3 py-2 rounded-xl border border-border/70 bg-background hover:border-[#04AA6D]/60 hover:bg-emerald-500/[0.06] text-xs font-medium text-foreground transition-all cursor-pointer flex items-center gap-2"
+                      className="w-full text-start px-3 py-2 rounded-xl border border-border/70 bg-background hover:border-blue-600/60 hover:bg-blue-500/[0.06] text-xs font-medium text-foreground transition-all cursor-pointer flex items-center gap-2"
                     >
-                      <Code2 className="w-3.5 h-3.5 text-[#04AA6D] shrink-0" />
+                      <Code2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                       <span>{qp}</span>
                     </button>
                   ))}
@@ -380,7 +381,7 @@ export function CodeAiTutorPanel({
                   <div
                     className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] ${
                       m.role === "user"
-                        ? "bg-[#04AA6D] text-white rounded-tr-sm font-medium"
+                        ? "bg-blue-600 text-white rounded-tr-sm font-medium"
                         : "bg-background border border-border/70 text-foreground/95 rounded-tl-sm shadow-sm"
                     }`}
                   >
@@ -393,7 +394,7 @@ export function CodeAiTutorPanel({
             {loading && (
               <div className="flex justify-end">
                 <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-background border border-border/70 text-xs text-muted-foreground">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#04AA6D]" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600 dark:text-blue-400" />
                   <span>المساعد الذكي بيفكر...</span>
                 </div>
               </div>
@@ -414,13 +415,13 @@ export function CodeAiTutorPanel({
               onChange={(e) => setInput(e.target.value)}
               placeholder={`اسأل عن ${customTitleAr || lesson?.titleAr || langLabel}...`}
               disabled={loading}
-              className="flex-1 h-9 px-3 rounded-xl bg-secondary/60 border border-border/60 text-xs sm:text-sm focus:outline-none focus:border-[#04AA6D]"
+              className="flex-1 h-9 px-3 rounded-xl bg-secondary/60 border border-border/60 text-xs sm:text-sm focus:outline-none focus:border-blue-600"
             />
             <Button
               type="submit"
               size="sm"
               disabled={loading || !input.trim()}
-              className="h-9 px-3 rounded-xl bg-[#04AA6D] hover:bg-[#059862] text-white shrink-0"
+              className="h-9 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shrink-0"
               aria-label="إرسال"
             >
               <Send className="w-4 h-4" />

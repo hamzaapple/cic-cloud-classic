@@ -65,16 +65,7 @@ import {
   callGeminiApiWithMeta,
   getCachedAiContent,
   setCachedAiContent,
-  hasGeminiApiKey,
-  setGeminiApiKey,
-  getAiProvidersConfig,
-  saveAiProvidersConfig,
   getExternalModelUrls,
-  DEFAULT_GEMINI_KEY,
-  DEFAULT_GEMINI_KEYS,
-  DEFAULT_GROQ_KEY,
-  DEFAULT_OPENROUTER_KEY,
-  DEFAULT_CEREBRAS_KEY,
   type QuizQuestion,
 } from "@/lib/gemini";
 import {
@@ -211,21 +202,6 @@ export const AiLectureExplainerModal: React.FC<Props> = ({
   const [isFromCache, setIsFromCache] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
 
-  // API Key Settings Modal
-  const [showKeyDialog, setShowKeyDialog] = useState(false);
-  const [showKeyPassword, setShowKeyPassword] = useState(false);
-  const [selectedProvider, setSelectedProvider] = useState<"auto" | "groq" | "gemini" | "cerebras" | "openrouter">(() => {
-    return (getAiProvidersConfig().preferredProvider as any) || "auto";
-  });
-  const [inputKey, setInputKey] = useState(() => {
-    const config = getAiProvidersConfig();
-    const pref = config.preferredProvider || "auto";
-    if (pref === "groq") return config.groqKey || DEFAULT_GROQ_KEY;
-    if (pref === "cerebras") return config.cerebrasKey || DEFAULT_CEREBRAS_KEY;
-    if (pref === "openrouter") return config.openRouterKey || DEFAULT_OPENROUTER_KEY;
-    return config.geminiKeys?.[0] || DEFAULT_GEMINI_KEY;
-  });
-
   // Progressive batch generation state for large slide decks
   const [generationProgress, setGenerationProgress] = useState<{
     isActive: boolean;
@@ -323,11 +299,6 @@ export const AiLectureExplainerModal: React.FC<Props> = ({
       abortGenerationRef.current = true;
       setGenerationProgress((prev) => ({ ...prev, isActive: false }));
       return;
-    }
-
-    const currentConfig = getAiProvidersConfig();
-    if (currentConfig.preferredProvider) {
-      setSelectedProvider(currentConfig.preferredProvider as any);
     }
 
     // Load cached content only on open; wait for user to choose their study mode & click Generate
@@ -458,12 +429,6 @@ export const AiLectureExplainerModal: React.FC<Props> = ({
   ) => {
     if (type === "chat" || type === "external") return;
     const targetLang = overrideLang || studyLang;
-
-    if (!hasGeminiApiKey()) {
-      setShowKeyDialog(true);
-      return;
-    }
-
     const effectiveDays = customPlanDays ?? planDays;
 
     // Check cache first unless forced or resuming
@@ -693,18 +658,14 @@ export const AiLectureExplainerModal: React.FC<Props> = ({
       if (err.message === "RATE_LIMIT_EXCEEDED") {
         toast.error(
           lang === "ar"
-            ? "تم الوصول للحد الأقصى لطلبات اليوم في الـ API. يمكنك استخدام تبويب 'النماذج الخارجية' مجاناً!"
-            : "Rate limit reached. Try the External Models tab!"
+            ? "الضغط مرتفع لحظياً على المساعد الذكي — جرّب تاني بعد ثوانٍ أو استخدم تبويب النماذج الخارجية!"
+            : "Temporary high load. Please retry in a few seconds!"
         );
-        setActiveTab("external");
-      } else if (err.message === "INVALID_API_KEY" || err.message === "NO_API_KEY") {
-        toast.error(lang === "ar" ? "مفتاح الـ API غير صالح، يرجى التحقق منه" : "Invalid API key");
-        setShowKeyDialog(true);
       } else if (err?.message?.includes("fetch") || err?.message?.includes("NetworkError")) {
         toast.error(
           lang === "ar"
-            ? "تعذر الاتصال بالذكاء الاصطناعي بسبب الشبكة. يمكنك استخدام تبويب 'النماذج الخارجية' مجاناً!"
-            : "Network issue connecting to AI. Try External Models!"
+            ? "تعذر الاتصال بالمساعد الذكي بسبب الشبكة. جرّب مرة أخرى!"
+            : "Network issue connecting to AI. Please try again!"
         );
       } else {
         toast.error(err?.message || (lang === "ar" ? "حدث خطأ أثناء الاتصال بالذكاء الاصطناعي" : "AI generation failed"));
@@ -717,10 +678,6 @@ export const AiLectureExplainerModal: React.FC<Props> = ({
 
   // Explain a single day/session block inside Lecture Plan (/api/block equivalent)
   const handleExplainPlanDay = async (dayIdx: number, focus: string, tasks: string[]) => {
-    if (!hasGeminiApiKey()) {
-      setShowKeyDialog(true);
-      return;
-    }
     playClickSfx();
     setExplainingDayIdx(dayIdx);
     try {
@@ -753,11 +710,6 @@ export const AiLectureExplainerModal: React.FC<Props> = ({
   ) => {
     const cleanQ = questionText.trim();
     if (!cleanQ || isChatLoading) return;
-
-    if (!hasGeminiApiKey()) {
-      setShowKeyDialog(true);
-      return;
-    }
 
     setChatInput("");
     const prevHistory = chatMessages;
@@ -909,77 +861,6 @@ export const AiLectureExplainerModal: React.FC<Props> = ({
     toast.success(lang === "ar" ? "تم حفظ التعديلات بنجاح ✨" : "Edits saved ✨");
   };
 
-  // Provider Dialog Handlers (ALL existing providers preserved!)
-  const handleSelectProvider = (prov: "auto" | "groq" | "gemini" | "cerebras" | "openrouter") => {
-    playClickSfx();
-    setSelectedProvider(prov);
-    let keyToUse = "";
-    if (prov === "groq") keyToUse = DEFAULT_GROQ_KEY;
-    else if (prov === "gemini") keyToUse = DEFAULT_GEMINI_KEY;
-    else if (prov === "cerebras") keyToUse = DEFAULT_CEREBRAS_KEY;
-    else if (prov === "openrouter") keyToUse = DEFAULT_OPENROUTER_KEY;
-    else keyToUse = DEFAULT_GEMINI_KEY || DEFAULT_GROQ_KEY;
-    setInputKey(keyToUse);
-
-    const providerNameMap: Record<string, string> = {
-      auto: lang === "ar" ? "التبديل التلقائي الذكي" : "Smart Auto Rotation",
-      groq: "Groq Cloud (120B)",
-      gemini: "Google Gemini (Gemini 3.8 Flash)",
-      cerebras: "Cerebras Cloud (120B)",
-      openrouter: "OpenRouter (Nemotron)",
-    };
-    toast.success(
-      lang === "ar"
-        ? `تم تعليم نموذج [${providerNameMap[prov] || prov}] ووضع المفتاح الافتراضي الخاص بك تلقائياً! ✅`
-        : `Selected [${providerNameMap[prov] || prov}] with default key applied! ✅`
-    );
-  };
-
-  const handleResetToDefaultKey = () => {
-    playClickSfx();
-    if (selectedProvider === "groq") setInputKey(DEFAULT_GROQ_KEY);
-    else if (selectedProvider === "cerebras") setInputKey(DEFAULT_CEREBRAS_KEY);
-    else if (selectedProvider === "openrouter") setInputKey(DEFAULT_OPENROUTER_KEY);
-    else setInputKey(DEFAULT_GEMINI_KEY);
-    toast.success(lang === "ar" ? "تم وضع المفتاح الافتراضي الخاص بك لهذا النموذج بنجاح ✅" : "Default admin key applied ✅");
-  };
-
-  const handleSaveApiKey = () => {
-    const cleanKey = inputKey.trim();
-    saveAiProvidersConfig({
-      preferredProvider: selectedProvider,
-      ...(selectedProvider === "groq" || cleanKey.startsWith("gsk_") ? { groqKey: cleanKey || DEFAULT_GROQ_KEY } : {}),
-      ...(selectedProvider === "cerebras" || cleanKey.startsWith("csk-") ? { cerebrasKey: cleanKey || DEFAULT_CEREBRAS_KEY } : {}),
-      ...(selectedProvider === "openrouter" || cleanKey.startsWith("sk-or-") ? { openRouterKey: cleanKey || DEFAULT_OPENROUTER_KEY } : {}),
-      ...(selectedProvider === "gemini" ||
-      selectedProvider === "auto" ||
-      (!cleanKey.startsWith("gsk_") && !cleanKey.startsWith("csk-") && !cleanKey.startsWith("sk-or-"))
-        ? { geminiKeys: cleanKey ? [cleanKey, ...DEFAULT_GEMINI_KEYS] : DEFAULT_GEMINI_KEYS }
-        : {}),
-    });
-
-    if (cleanKey && !cleanKey.startsWith("gsk_") && !cleanKey.startsWith("csk-") && !cleanKey.startsWith("sk-or-")) {
-      setGeminiApiKey(cleanKey);
-    }
-
-    setShowKeyDialog(false);
-    const providerNameMap: Record<string, string> = {
-      auto: lang === "ar" ? "التبديل التلقائي الذكي بين الجميع" : "Smart Auto Rotation",
-      groq: "Groq Cloud (120B)",
-      gemini: "Google Gemini (Gemini 3.8 Flash)",
-      cerebras: "Cerebras Cloud (120B)",
-      openrouter: "OpenRouter (Nemotron)",
-    };
-    toast.success(
-      lang === "ar"
-        ? `تم حفظ وتفعيل نموذج [${providerNameMap[selectedProvider] || selectedProvider}] والمفتاح بنجاح! ✨`
-        : `Provider [${selectedProvider}] activated! ✨`
-    );
-    if (activeTab !== "chat" && activeTab !== "external") {
-      handleGenerate(activeTab, true);
-    }
-  };
-
   const externalModels = getExternalModelUrls({
     title: material.title,
     courseName: course?.name,
@@ -1086,11 +967,6 @@ export const AiLectureExplainerModal: React.FC<Props> = ({
                       ✓ {lang === "ar" ? `تم استخراج ${pdfDoc.pageCount} صفحة لكل النماذج` : `${pdfDoc.pageCount} pages indexed`}
                     </span>
                   )}
-                  {lastModelUsed && (
-                    <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-secondary text-muted-foreground border border-border/50">
-                      {lastModelUsed}
-                    </span>
-                  )}
                 </div>
               </div>
 
@@ -1142,19 +1018,6 @@ export const AiLectureExplainerModal: React.FC<Props> = ({
                 >
                   <CalendarRange className="w-3.5 h-3.5 text-primary" />
                   <span className="hidden md:inline">{lang === "ar" ? "جدول عدة مواد" : "Multi-Plan"}</span>
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowKeyDialog(true)}
-                  className="h-8 text-xs gap-1.5 bg-background/50 border-border/50"
-                  title={lang === "ar" ? "إعدادات النماذج ومفاتيح API" : "AI Provider & API Settings"}
-                >
-                  <Key className="w-3.5 h-3.5 text-primary" />
-                  <span className="hidden sm:inline">
-                    {hasGeminiApiKey() ? (lang === "ar" ? "النماذج / API" : "Models") : (lang === "ar" ? "إدخال API" : "Set Key")}
-                  </span>
                 </Button>
 
                 <Button
@@ -1213,32 +1076,6 @@ export const AiLectureExplainerModal: React.FC<Props> = ({
 
           {/* Modal Body */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-            {/* Banner if no API key */}
-            {!hasGeminiApiKey() && activeTab !== "external" && (
-              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold text-amber-500">
-                    {lang === "ar"
-                      ? "💡 يمكنك تفعيل الشرح الفوري الداخلي أو استخدام النماذج الخارجية مباشرة!"
-                      : "💡 Enable in-app AI or use external models directly!"}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    {lang === "ar"
-                      ? "أدخل مفتاح API أو اختر النموذج من الإعدادات، أو استخدم تبويب 'النماذج الخارجية' مجاناً."
-                      : "Configure an API key in settings or switch to External Models."}
-                  </p>
-                </div>
-                <div className="flex gap-2 shrink-0">
-                  <Button size="sm" variant="default" onClick={() => setShowKeyDialog(true)} className="h-7 text-xs">
-                    {lang === "ar" ? "إدخال المفتاح" : "Set Key"}
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => setActiveTab("external")} className="h-7 text-xs">
-                    {lang === "ar" ? "النماذج الخارجية" : "External"}
-                  </Button>
-                </div>
-              </div>
-            )}
-
             {/* ====================================================================
                 TAB 0: FULL SLIDE-BY-SLIDE EXPLANATION
             ==================================================================== */}
@@ -2808,146 +2645,6 @@ export const AiLectureExplainerModal: React.FC<Props> = ({
         initialCourse={course}
         initialPdfText={formatPdfFullText(pdfDoc, 18000)}
       />
-
-      {/* Multi-Provider AI Key & Model Dialog (ALL existing models preserved!) */}
-      <Dialog open={showKeyDialog} onOpenChange={setShowKeyDialog}>
-        <DialogContent className="max-w-md bg-background text-foreground border-border/60 z-[85] rounded-2xl shadow-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 font-display text-base">
-              <Key className="w-4 h-4 text-primary" />
-              {lang === "ar" ? "ضبط النماذج ومفتاح الذكاء الاصطناعي" : "AI Provider & Fallback Settings"}
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="space-y-4 py-2">
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {lang === "ar"
-                ? "اختر النموذج الذي تريده وسيقوم الموقع تلقائياً بوضع المفتاح الافتراضي الخاص به، أو ضع مفتاحك الشخصي."
-                : "Select your preferred provider to automatically use its default key or paste your custom key."}
-            </p>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold flex items-center justify-between">
-                <span>{lang === "ar" ? "1. اختر النموذج أو المزود المفضل:" : "1. Select Preferred Provider:"}</span>
-              </label>
-
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  {
-                    id: "auto",
-                    name: lang === "ar" ? "التبديل التلقائي الذكي (Auto)" : "Smart Auto Rotation",
-                    desc: lang === "ar" ? "تبديل تلقائي ذكي بين جميع النماذج" : "Smart fallback across all providers",
-                    badge: lang === "ar" ? "موصى به 🔥" : "Recommended",
-                    borderActive: "border-primary bg-primary/10 text-primary ring-2 ring-primary/40",
-                  },
-                  {
-                    id: "groq",
-                    name: "Groq Cloud (120B)",
-                    desc: lang === "ar" ? "14,400 طلب/يوم - سريع جداً" : "14.4k req/day - Ultra Fast 120B",
-                    badge: lang === "ar" ? "120B ⚡" : "Fastest 120B",
-                    borderActive: "border-amber-500 bg-amber-500/10 text-amber-500 ring-2 ring-amber-500/40",
-                  },
-                  {
-                    id: "gemini",
-                    name: "Google Gemini (3.8 Flash)",
-                    desc: lang === "ar" ? "قراءة بصرية للـ PDF + Structured Output" : "Vision PDF + Structured Output",
-                    badge: lang === "ar" ? "بصري 📄" : "Vision",
-                    borderActive: "border-blue-500 bg-blue-500/10 text-blue-500 ring-2 ring-blue-500/40",
-                  },
-                  {
-                    id: "cerebras",
-                    name: "Cerebras Cloud (120B)",
-                    desc: lang === "ar" ? "مليون توكن/يوم بسرعة فائقة" : "Fast Inference (1M Tokens)",
-                    badge: lang === "ar" ? "مليون توكن 🚀" : "1M Tokens",
-                    borderActive: "border-purple-500 bg-purple-500/10 text-purple-500 ring-2 ring-purple-500/40",
-                  },
-                  {
-                    id: "openrouter",
-                    name: "OpenRouter (Nemotron)",
-                    desc: lang === "ar" ? "بوابة النماذج المفتوحة المجانية" : "Free Open Models Gateway",
-                    badge: lang === "ar" ? "متعدد 🌐" : "Multiple",
-                    borderActive: "border-emerald-500 bg-emerald-500/10 text-emerald-500 ring-2 ring-emerald-500/40",
-                  },
-                ].map((prov) => {
-                  const isSelected = selectedProvider === prov.id;
-                  return (
-                    <button
-                      key={prov.id}
-                      type="button"
-                      onClick={() => handleSelectProvider(prov.id as any)}
-                      className={`p-2.5 rounded-xl border text-right transition-all flex flex-col justify-between gap-1.5 cursor-pointer ${
-                        isSelected
-                          ? `${prov.borderActive} shadow-xs font-semibold`
-                          : "border-border/50 bg-secondary/30 hover:border-border hover:bg-secondary/60 text-foreground"
-                      } ${prov.id === "auto" ? "col-span-2" : ""}`}
-                    >
-                      <div className="flex items-center justify-between w-full">
-                        <span className="text-xs font-bold flex items-center gap-2">
-                          <span
-                            className={`w-4 h-4 rounded-full flex items-center justify-center border ${
-                              isSelected
-                                ? "bg-primary border-primary text-primary-foreground"
-                                : "border-muted-foreground/60 bg-background/50"
-                            }`}
-                          >
-                            {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                          </span>
-                          <span>{prov.name}</span>
-                        </span>
-                        <span className="text-[9px] px-1.5 py-0.2 rounded-full font-bold bg-background/60 border border-border/40">
-                          {prov.badge}
-                        </span>
-                      </div>
-                      <span className="text-[10px] text-muted-foreground leading-tight">{prov.desc}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold">
-                  {lang === "ar" ? "2. المفتاح المستخدم لهذا النموذج:" : "2. Active Key:"}
-                </label>
-                <button
-                  type="button"
-                  onClick={handleResetToDefaultKey}
-                  className="text-[10px] text-primary hover:underline font-semibold flex items-center gap-1"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>{lang === "ar" ? "استعادة المفتاح الافتراضي" : "Reset Default"}</span>
-                </button>
-              </div>
-              <div className="relative">
-                <Input
-                  type={showKeyPassword ? "text" : "password"}
-                  placeholder="AIzaSy... / gsk_... / csk-... / sk-or-..."
-                  value={inputKey}
-                  onChange={(e) => setInputKey(e.target.value)}
-                  className="bg-secondary/50 font-mono text-xs pr-9 ltr:pr-9 rtl:pl-9"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowKeyPassword(!showKeyPassword)}
-                  className="absolute top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground ltr:right-2.5 rtl:left-2.5 p-1"
-                >
-                  {showKeyPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="flex gap-2 pt-2">
-              <Button onClick={handleSaveApiKey} className="flex-1 text-xs">
-                {lang === "ar" ? "حفظ وتفعيل" : "Save & Activate"}
-              </Button>
-              <Button variant="outline" onClick={() => setShowKeyDialog(false)} className="text-xs">
-                {lang === "ar" ? "إلغاء" : "Cancel"}
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </>
   );
 };

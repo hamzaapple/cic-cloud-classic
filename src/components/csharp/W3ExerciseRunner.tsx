@@ -322,7 +322,7 @@ export function W3ExerciseRunner({
                         ? isSlotWrong
                           ? "bg-rose-500/25 border-rose-400 text-rose-200 border-solid cursor-pointer"
                           : isSlotCorrect
-                            ? "bg-emerald-500/25 border-emerald-400 text-emerald-200 border-solid cursor-pointer"
+                            ? "bg-emerald-500/25 border-emerald-400 text-sky-200 border-solid cursor-pointer"
                             : "bg-sky-500/25 border-sky-400 text-sky-200 border-solid cursor-pointer hover:bg-sky-500/35"
                         : "bg-slate-800/80 border-slate-500 text-slate-400 hover:border-emerald-400"
                     }`}
@@ -363,7 +363,7 @@ export function W3ExerciseRunner({
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-mono text-sm font-bold border transition-all ${
                     isUsed
                       ? "opacity-35 border-dashed border-border bg-secondary/40 text-muted-foreground cursor-not-allowed"
-                      : "bg-emerald-600/15 hover:bg-emerald-600/25 border-emerald-500/50 text-emerald-700 dark:text-emerald-300 shadow-sm cursor-grab active:cursor-grabbing hover:-translate-y-0.5"
+                      : "bg-emerald-600/15 hover:bg-emerald-600/25 border-emerald-500/50 text-emerald-700 dark:text-sky-300 shadow-sm cursor-grab active:cursor-grabbing hover:-translate-y-0.5"
                   }`}
                 >
                   <GripVertical className="w-3.5 h-3.5 opacity-60" />
@@ -441,7 +441,7 @@ export function W3ExerciseRunner({
                       isFieldWrong
                         ? "bg-rose-950/70 border-rose-400 text-rose-200"
                         : isFieldRight && (status === "correct" || showAnswer)
-                          ? "bg-emerald-950/70 border-emerald-400 text-emerald-200"
+                          ? "bg-emerald-950/70 border-emerald-400 text-sky-200"
                           : "bg-slate-900 border-emerald-500/60 text-white focus:border-emerald-400 focus:bg-slate-800"
                     }`}
                   />
@@ -474,11 +474,11 @@ export function W3ExerciseRunner({
           let cls =
             "border-border/70 bg-background/80 hover:border-emerald-500/60 hover:bg-emerald-500/[0.04] text-foreground";
           if (showAnswer && isRight) {
-            cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold";
+            cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-semibold";
           } else if (status === "idle" && isPicked) {
             cls = "border-emerald-500 bg-emerald-500/12 text-foreground font-semibold ring-1 ring-emerald-500/40";
           } else if (status === "correct" && isRight) {
-            cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold";
+            cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-semibold";
           } else if (status === "wrong") {
             if (isPicked) {
               cls = "border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300 font-semibold";
@@ -543,7 +543,7 @@ export function W3ExerciseRunner({
             <ListChecks className="w-4 h-4 text-emerald-500" />
             بنك تمارين {languageLabel} ({allTopics.length} موضوع)
           </span>
-          <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+          <span className="text-[11px] font-bold text-emerald-600 dark:text-sky-400">
             {completedKeys.length} / {totalExercisesCount}
           </span>
         </div>
@@ -597,7 +597,7 @@ export function W3ExerciseRunner({
                 <div
                   dir="ltr"
                   className={`text-[10px] truncate font-mono ${
-                    active ? "text-emerald-100" : "text-muted-foreground"
+                    active ? "text-blue-100" : "text-muted-foreground"
                   }`}
                 >
                   {t.titleEn}
@@ -608,7 +608,7 @@ export function W3ExerciseRunner({
                   done
                     ? active
                       ? "bg-white/25 text-white"
-                      : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                      : "bg-emerald-500/15 text-emerald-600 dark:text-sky-400"
                     : active
                       ? "bg-white/20 text-white"
                       : "bg-secondary text-muted-foreground"
@@ -633,9 +633,9 @@ export function W3ExerciseRunner({
   const promptIsRtl = Boolean(isAr && arQuestion?.promptAr);
 
   const exerciseCard = (
-    <div className="glass-card rounded-2xl overflow-hidden border border-emerald-500/30 shadow-lg">
+    <div className="glass-card rounded-2xl overflow-hidden border border-blue-500/25 shadow-lg">
       {/* Dark emerald interactive exercise header */}
-      <div className="bg-gradient-to-l from-[#04AA6D] to-[#059862] text-white px-4 sm:px-6 py-4 space-y-3">
+      <div className="bg-gradient-to-l from-[#2563eb] to-[#1d4ed8] text-white px-4 sm:px-6 py-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
@@ -650,7 +650,7 @@ export function W3ExerciseRunner({
                   {topic.titleAr}
                 </span>
               </div>
-              <p className="text-[11px] text-emerald-50/90 mt-0.5">
+              <p className="text-[11px] text-blue-50/90 mt-0.5">
                 التمرين {qIdx + 1} من {topic.questions.length} —{" "}
                 {question.type === "dragdrop"
                   ? "سحب وإفلات (Drag & Drop)"
@@ -725,9 +725,9 @@ export function W3ExerciseRunner({
                 }}
                 className={`h-7 min-w-[2.2rem] px-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
                   isCurr
-                    ? "bg-white text-[#04AA6D] shadow-sm scale-105"
+                    ? "bg-white text-blue-600 dark:text-blue-400 shadow-sm scale-105"
                     : solved
-                      ? "bg-emerald-950/40 text-emerald-100 border border-white/30 hover:bg-emerald-950/60"
+                      ? "bg-emerald-950/40 text-blue-100 border border-white/30 hover:bg-emerald-950/60"
                       : "bg-white/15 text-white/90 hover:bg-white/25"
                 }`}
               >
@@ -744,7 +744,7 @@ export function W3ExerciseRunner({
         {/* Question prompt (English default LTR, or meaning-based Arabic RTL with inline LTR code spans) */}
         <div
           dir={promptIsRtl ? "rtl" : "ltr"}
-          className="text-sm sm:text-base font-semibold text-foreground leading-relaxed w3-inline-prompt [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-secondary [&_code]:text-emerald-600 dark:[&_code]:text-emerald-400 [&_code]:font-mono [&_code]:text-[0.9em] [&_code]:inline-block [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate]"
+          className="text-sm sm:text-base font-semibold text-foreground leading-relaxed w3-inline-prompt [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-secondary [&_code]:text-emerald-600 dark:[&_code]:text-sky-400 [&_code]:font-mono [&_code]:text-[0.9em] [&_code]:inline-block [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate]"
           dangerouslySetInnerHTML={{
             __html: sanitizeW3InlineHtml(activePromptHtml),
           }}
@@ -777,7 +777,7 @@ export function W3ExerciseRunner({
         {/* Feedback Banner */}
         {status === "correct" && (
           <div className="rounded-xl p-4 bg-emerald-500/15 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-emerald-700 dark:text-emerald-300 font-bold text-sm">
+            <div className="flex items-center gap-2.5 text-emerald-700 dark:text-sky-300 font-bold text-sm">
               <CheckCircle2 className="w-5 h-5 shrink-0" />
               <span>إجابة صحيحة! (Correct!) — ممتاز 🎉</span>
             </div>
@@ -788,7 +788,7 @@ export function W3ExerciseRunner({
                   playClickSfx();
                   setQIdx(qIdx + 1);
                 }}
-                className="bg-[#04AA6D] hover:bg-[#059862] text-white gap-1 text-xs"
+                className="bg-blue-600 hover:bg-blue-700 text-white gap-1 text-xs"
               >
                 التمرين التالي ({qIdx + 2}/{topic.questions.length})
                 <ChevronLeft className="w-4 h-4" />
@@ -800,7 +800,7 @@ export function W3ExerciseRunner({
                   playClickSfx();
                   onSelectTopic(nextTopic.topicSlug);
                 }}
-                className="bg-[#04AA6D] hover:bg-[#059862] text-white gap-1 text-xs"
+                className="bg-blue-600 hover:bg-blue-700 text-white gap-1 text-xs"
               >
                 الموضوع التالي: {nextTopic.titleAr}
                 <ChevronLeft className="w-4 h-4" />
@@ -827,7 +827,7 @@ export function W3ExerciseRunner({
           <div className="flex flex-wrap items-center gap-2">
             <Button
               onClick={handleSubmit}
-              className="bg-[#04AA6D] hover:bg-[#059862] text-white font-bold gap-1.5 text-xs sm:text-sm"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold gap-1.5 text-xs sm:text-sm"
             >
               <CheckCircle2 className="w-4 h-4" />
               تحقق من الإجابة (Submit)
@@ -898,7 +898,7 @@ export function W3ExerciseRunner({
   return (
     <SlideableRightSidebar
       title={`تمارين ${languageLabel} (${allTopics.length})`}
-      icon={<ListChecks className="w-4 h-4 text-[#04AA6D] shrink-0" />}
+      icon={<ListChecks className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />}
       desktopCollapsed={desktopCollapsed}
       onDesktopCollapsedChange={setDesktopCollapsed}
       mobileOpen={mobileMenuOpen}

@@ -82,7 +82,7 @@ function getRankInfo(pct: number): { label: string; badgeCls: string } {
   if (pct >= 25) {
     return {
       label: "بطل الكود 🔥",
-      badgeCls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+      badgeCls: "bg-emerald-500/15 text-emerald-700 dark:text-sky-300 border-blue-500/25",
     };
   }
   if (pct >= 1) {
@@ -279,7 +279,7 @@ export function LearnCurriculumSidebar({
   };
 
   const renderGroupCard = (grp: LessonGroupBucket) => {
-    const accent = groupAccents[grp.group] || (grp.isExtra ? "from-amber-500 to-orange-500" : "from-emerald-500 to-teal-500");
+    const accent = groupAccents[grp.group] || (grp.isExtra ? "from-amber-500 to-orange-500" : "from-blue-600 to-indigo-500");
     const grpPct = grp.totalInGroup ? Math.round((grp.doneInGroup / grp.totalInGroup) * 100) : 0;
     const grpComplete = grp.totalInGroup > 0 && grp.doneInGroup === grp.totalInGroup;
     const isCollapsed = !isFiltering && Boolean(collapsedGroups[grp.key]);
@@ -313,7 +313,7 @@ export function LearnCurriculumSidebar({
             {grp.doneInGroup > 0 && (
               <div className="h-1 rounded-full bg-secondary overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[#04AA6D] transition-all duration-300"
+                  className="h-full rounded-full bg-blue-600 transition-all duration-300"
                   style={{ width: `${grpPct}%` }}
                 />
               </div>
@@ -324,7 +324,7 @@ export function LearnCurriculumSidebar({
             <span
               className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${
                 grpComplete
-                  ? "bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400"
+                  ? "bg-blue-600/15 text-blue-600 dark:text-blue-400"
                   : "text-muted-foreground"
               }`}
             >
@@ -360,7 +360,7 @@ export function LearnCurriculumSidebar({
                     isActive
                       ? grp.isExtra
                         ? "bg-amber-600 text-white font-semibold shadow-sm"
-                        : "bg-[#04AA6D] text-white font-semibold shadow-sm !border-s-emerald-200"
+                        : "bg-blue-600 text-white font-semibold shadow-sm !border-s-emerald-200"
                       : isDone
                         ? "hover:bg-secondary/80 text-foreground/75"
                         : "hover:bg-secondary/80 text-foreground/90"
@@ -371,7 +371,7 @@ export function LearnCurriculumSidebar({
                       {isDone && (
                         <CheckCircle2
                           className={`w-3.5 h-3.5 shrink-0 ${
-                            isActive ? "text-white" : "text-[#04AA6D]"
+                            isActive ? "text-white" : "text-blue-600 dark:text-blue-400"
                           }`}
                         />
                       )}
@@ -398,7 +398,7 @@ export function LearnCurriculumSidebar({
                         className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${
                           isActive
                             ? "bg-white/20 text-white"
-                            : "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                            : "bg-emerald-500/12 text-emerald-700 dark:text-sky-400"
                         }`}
                       >
                         {qCount}q
@@ -425,7 +425,7 @@ export function LearnCurriculumSidebar({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={searchPlaceholder}
-            className="ps-8 pe-7 h-8 text-xs bg-background/80 border-border/70 focus-visible:ring-[#04AA6D]"
+            className="ps-8 pe-7 h-8 text-xs bg-background/80 border-border/70 focus-visible:ring-blue-600"
           />
           {searchQuery && (
             <button
@@ -472,13 +472,13 @@ export function LearnCurriculumSidebar({
             <span className="text-muted-foreground truncate">
               {syllabusConfig ? `تقدّمك في ${syllabusConfig.syllabusLabel}` : `تقدّمك في ${trackLabel}`}
             </span>
-            <span className="text-[#04AA6D] dark:text-emerald-400 font-bold shrink-0">
+            <span className="text-blue-600 dark:text-blue-400 font-bold shrink-0">
               {progressDone} / {progressTotal} ({completionPct}%)
             </span>
           </div>
           <div className="h-2 rounded-full bg-secondary overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#04AA6D] via-emerald-400 to-teal-400 transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-[#2563eb] via-emerald-400 to-teal-400 transition-all duration-500"
               style={{ width: `${completionPct}%` }}
             />
           </div>
@@ -504,7 +504,7 @@ export function LearnCurriculumSidebar({
       <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5">
         {!hasAnyMatches ? (
           <div className="py-8 px-3 text-center space-y-2">
-            <Sparkles className="w-6 h-6 text-[#04AA6D] mx-auto opacity-70" />
+            <Sparkles className="w-6 h-6 text-blue-600 dark:text-blue-400 mx-auto opacity-70" />
             <p className="text-xs font-medium text-muted-foreground">
               {filter === "remaining" && progressDone === progressTotal
                 ? "ممتاز! أنهيت كل دروس المنهج 🎉"
@@ -516,7 +516,7 @@ export function LearnCurriculumSidebar({
                 setSearchQuery("");
                 setFilter("all");
               }}
-              className="text-xs font-bold text-[#04AA6D] hover:underline cursor-pointer"
+              className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
             >
               عرض كل الدروس
             </button>
@@ -525,7 +525,7 @@ export function LearnCurriculumSidebar({
           <>
             {/* Syllabus Header Badge when syllabusConfig is active */}
             {syllabusConfig && syllabusGroups.length > 0 && (
-              <div className="px-2 py-1 flex items-center justify-between text-[11px] font-bold text-[#04AA6D] dark:text-emerald-400">
+              <div className="px-2 py-1 flex items-center justify-between text-[11px] font-bold text-blue-600 dark:text-blue-400">
                 <span className="flex items-center gap-1.5">
                   <BookMarked className="w-3.5 h-3.5" />
                   <span>{syllabusConfig.syllabusLabel} (المقرر الأساسي)</span>
@@ -590,8 +590,8 @@ export function LearnCurriculumSidebar({
             onClick={onOpenExercises}
             className={`w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-all cursor-pointer ${
               mode === "exercises"
-                ? "bg-[#04AA6D] text-white shadow-md"
-                : "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20"
+                ? "bg-blue-600 text-white shadow-md"
+                : "bg-emerald-500/12 text-emerald-700 dark:text-sky-400 hover:bg-emerald-500/20"
             }`}
           >
             <span className="flex items-center gap-2">

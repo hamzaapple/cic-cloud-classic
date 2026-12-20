@@ -41,11 +41,11 @@ export function PhysicsCustomCalculator({ isAr }: PhysicsCustomCalculatorProps) 
 
   return (
     <div className="space-y-5">
-      <div className="glass-card rounded-2xl p-5 border border-[#04AA6D]/30 space-y-4">
+      <div className="glass-card rounded-2xl p-5 border border-blue-600/30 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg sm:text-xl font-display font-bold flex items-center gap-2">
-              <Calculator className="w-5 h-5 text-[#04AA6D]" />
+              <Calculator className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               {isAr
                 ? "حاسبة قراءاتك والرسم البياني (تأكّد من حسابات المعمل)"
                 : "Your Lab Readings & Graph Calculator (BS 121)"}
@@ -70,8 +70,8 @@ export function PhysicsCustomCalculator({ isAr }: PhysicsCustomCalculatorProps) 
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                 selectedExp === exp.id
-                  ? "bg-[#04AA6D] text-white border-[#04AA6D] shadow-sm"
-                  : "bg-secondary/60 text-foreground/80 border-border/60 hover:border-[#04AA6D]/50"
+                  ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                  : "bg-secondary/60 text-foreground/80 border-border/60 hover:border-blue-600/50"
               }`}
             >
               {exp.number}. {isAr ? exp.shortTitleAr : exp.shortTitleEn}
@@ -98,7 +98,7 @@ export function PhysicsCustomCalculator({ isAr }: PhysicsCustomCalculatorProps) 
                 </Button>
                 <Button
                   size="sm"
-                  className="h-7 text-[11px] gap-1 bg-[#04AA6D] text-white"
+                  className="h-7 text-[11px] gap-1 bg-blue-600 text-white"
                   onClick={() =>
                     setVRows((p) => [...p, { r: (p[p.length - 1]?.r || 0) + 1000, v: 1.0 }])
                   }
@@ -137,7 +137,7 @@ export function PhysicsCustomCalculator({ isAr }: PhysicsCustomCalculatorProps) 
                     }}
                     className="col-span-3 h-8 px-2 rounded-lg bg-secondary/70 border border-border text-xs font-mono"
                   />
-                  <div className="col-span-4 h-8 px-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                  <div className="col-span-4 h-8 px-2 rounded-lg bg-emerald-500/10 border border-blue-500/20 flex items-center text-xs font-mono font-bold text-emerald-700 dark:text-sky-300">
                     {row.v > 0 ? (1 / row.v).toFixed(3) : "—"}
                   </div>
                   <button
@@ -152,8 +152,8 @@ export function PhysicsCustomCalculator({ isAr }: PhysicsCustomCalculatorProps) 
             </div>
 
             {vRes.rvOhm !== null && vRes.emfE !== null && (
-              <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 space-y-1.5 text-xs">
-                <div className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+              <div className="rounded-xl bg-emerald-500/10 border border-blue-500/25 p-3.5 space-y-1.5 text-xs">
+                <div className="font-bold text-emerald-700 dark:text-sky-300 flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" />
                   {isAr ? "الحل النهائي الجاهز لورقة الإجابة:" : "Exam-Ready Solution:"}
                 </div>
@@ -200,7 +200,7 @@ export function PhysicsCustomCalculator({ isAr }: PhysicsCustomCalculatorProps) 
               </Button>
               <Button
                 size="sm"
-                className="h-7 text-xs gap-1 bg-[#04AA6D] text-white"
+                className="h-7 text-xs gap-1 bg-blue-600 text-white"
                 onClick={() => setMRows((p) => [...p, { s: (p[p.length - 1]?.s || 0) + 100, l1: 25 }])}
               >
                 <Plus className="w-3 h-3" />
@@ -244,7 +244,7 @@ export function PhysicsCustomCalculator({ isAr }: PhysicsCustomCalculatorProps) 
                   <div className="col-span-2 h-8 px-2 rounded-lg bg-secondary/40 flex items-center text-xs font-mono">
                     {(100 - row.l1).toFixed(1)}
                   </div>
-                  <div className="col-span-3 h-8 px-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                  <div className="col-span-3 h-8 px-2 rounded-lg bg-emerald-500/10 border border-blue-500/20 flex items-center text-xs font-mono font-bold text-emerald-700 dark:text-sky-300">
                     {row.l1 > 0 && row.l1 < 100 ? `${x.toFixed(2)} Ω` : "—"}
                   </div>
                   <button
@@ -261,8 +261,8 @@ export function PhysicsCustomCalculator({ isAr }: PhysicsCustomCalculatorProps) 
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             {mRes.xAvg !== null && (
-              <div className="rounded-xl bg-emerald-500/12 border border-emerald-500/35 p-4 text-center">
-                <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+              <div className="rounded-xl bg-emerald-500/12 border border-blue-500/30 p-4 text-center">
+                <div className="text-xs font-bold text-emerald-700 dark:text-sky-300">
                   {isAr ? "المتوسط الحسابي X_av" : "Average Unknown Resistance X_av"}
                 </div>
                 <div dir="ltr" className="text-2xl font-mono font-extrabold mt-1">
@@ -303,7 +303,7 @@ export function PhysicsCustomCalculator({ isAr }: PhysicsCustomCalculatorProps) 
                 </Button>
                 <Button
                   size="sm"
-                  className="h-7 text-[11px] gap-1 bg-[#04AA6D] text-white"
+                  className="h-7 text-[11px] gap-1 bg-blue-600 text-white"
                   onClick={() => setGRows((p) => [...p, { v: 14, theta: 22 }])}
                 >
                   <Plus className="w-3 h-3" />
@@ -366,11 +366,11 @@ export function PhysicsCustomCalculator({ isAr }: PhysicsCustomCalculatorProps) 
             </div>
 
             {gRes.sensitivityK !== null && gRes.slopeDegPerA !== null && (
-              <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 space-y-1 text-xs" dir="ltr">
+              <div className="rounded-xl bg-emerald-500/10 border border-blue-500/25 p-3.5 space-y-1 text-xs" dir="ltr">
                 <div className="font-mono">
                   Slope = Δθ / ΔI = {(gRes.slopeDegPerA / 1e4).toFixed(2)} × 10⁴ deg/A
                 </div>
-                <div className="font-mono text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
+                <div className="font-mono text-sm font-extrabold text-emerald-700 dark:text-sky-300">
                   ∴ K = 1 / Slope = {(gRes.sensitivityK * 1e5).toFixed(2)} × 10⁻⁵ A/deg
                 </div>
               </div>
@@ -406,7 +406,7 @@ export function PhysicsCustomCalculator({ isAr }: PhysicsCustomCalculatorProps) 
                 </Button>
                 <Button
                   size="sm"
-                  className="h-7 text-[11px] gap-1 bg-[#04AA6D] text-white"
+                  className="h-7 text-[11px] gap-1 bg-blue-600 text-white"
                   onClick={() => setORows((p) => [...p, { v: 3.0, iMa: 53 }])}
                 >
                   <Plus className="w-3 h-3" />
@@ -459,8 +459,8 @@ export function PhysicsCustomCalculator({ isAr }: PhysicsCustomCalculatorProps) 
             </div>
 
             {oRes.resistanceOhm !== null && (
-              <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 space-y-1 text-xs" dir="ltr">
-                <div className="font-mono text-base font-extrabold text-emerald-700 dark:text-emerald-300">
+              <div className="rounded-xl bg-emerald-500/10 border border-blue-500/25 p-3.5 space-y-1 text-xs" dir="ltr">
+                <div className="font-mono text-base font-extrabold text-emerald-700 dark:text-sky-300">
                   Slope = R = ΔV / ΔI = {oRes.resistanceOhm.toFixed(2)} Ω
                 </div>
                 <div className="font-mono text-[11px] text-muted-foreground">

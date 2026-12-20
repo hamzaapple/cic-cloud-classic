@@ -113,9 +113,9 @@ export function FileProcessingSimulator({
   const fixedIndexText = useMemo(() => buildFixedIndexFileText(idxState.entries, 10, 10), [idxState.entries]);
 
   return (
-    <div className="glass-card rounded-2xl overflow-hidden border border-[#04AA6D]/35 shadow-lg">
+    <div className="glass-card rounded-2xl overflow-hidden border border-blue-600/35 shadow-lg">
       {/* Header + Sub-tabs */}
-      <div className="bg-gradient-to-l from-[#04AA6D] to-teal-600 text-white px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-gradient-to-l from-blue-600 to-indigo-600 text-white px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
             <HardDrive className="w-4 h-4" />
@@ -126,7 +126,7 @@ export function FileProcessingSimulator({
                 ? "محاكي FileStream والـ Primary Index الحيّ (سكاشن 4 – 8)"
                 : "Live FileStream, Byte-Offset & Primary Index Simulator (Labs 4–8)"}
             </div>
-            <div className="text-[11px] text-emerald-50/90">
+            <div className="text-[11px] text-blue-50/90">
               {isAr
                 ? "شوف البايتات الحقيقية (+2 CRLF) والمؤشر وحذف النجمة (*) والـ Squeeze ومصفوفة الفهرس لحظياً!"
                 : "Inspect real byte offsets (+2 CRLF), Seek cursor, '*' Logical Delete, Squeeze & Lab 8 Sorted Index live!"}
@@ -148,7 +148,7 @@ export function FileProcessingSimulator({
                 setTab(t.id);
               }}
               className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                tab === t.id ? "bg-white text-[#04AA6D] shadow-sm" : "text-white/90 hover:bg-white/15"
+                tab === t.id ? "bg-white text-blue-600 dark:text-blue-400 shadow-sm" : "text-white/90 hover:bg-white/15"
               }`}
             >
               {isAr ? t.ar : t.en}
@@ -176,8 +176,8 @@ export function FileProcessingSimulator({
                     }}
                     className={`px-3 py-2 rounded-xl font-mono text-xs font-bold border transition-all cursor-pointer ${
                       selectedMode === m
-                        ? "bg-[#04AA6D] text-white border-[#04AA6D] shadow-sm"
-                        : "bg-background border-border hover:border-[#04AA6D]"
+                        ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                        : "bg-background border-border hover:border-blue-600"
                     }`}
                   >
                     FileMode.{m}
@@ -222,7 +222,7 @@ export function FileProcessingSimulator({
               <div
                 className={`rounded-xl p-4 border space-y-2 ${
                   modeOutcome.ok
-                    ? "bg-emerald-500/10 border-emerald-500/35"
+                    ? "bg-emerald-500/10 border-blue-500/30"
                     : "bg-rose-500/10 border-rose-500/40"
                 }`}
               >
@@ -232,7 +232,7 @@ export function FileProcessingSimulator({
                   ) : (
                     <XCircle className="w-5 h-5 text-rose-500 shrink-0" />
                   )}
-                  <span className={modeOutcome.ok ? "text-emerald-700 dark:text-emerald-300" : "text-rose-600 dark:text-rose-300"}>
+                  <span className={modeOutcome.ok ? "text-emerald-700 dark:text-sky-300" : "text-rose-600 dark:text-rose-300"}>
                     {modeOutcome.ok
                       ? isAr
                         ? "نجح فتح الملف بدون أخطاء ✓"
@@ -252,7 +252,7 @@ export function FileProcessingSimulator({
 
               <pre
                 dir="ltr"
-                className="rounded-xl bg-[#0d1117] text-emerald-300 p-3.5 text-xs font-mono border border-slate-700/80 overflow-x-auto"
+                className="rounded-xl bg-[#0d1117] text-sky-300 p-3.5 text-xs font-mono border border-slate-700/80 overflow-x-auto"
               >
 {`// C# Lab 4 Constructor
 FileStream myFile = new FileStream(
@@ -274,7 +274,7 @@ FileStream myFile = new FileStream(
             <div className="lg:col-span-5 rounded-xl bg-secondary/40 border border-border/70 p-4 space-y-3">
               <div className="flex items-center justify-between border-b border-border/60 pb-2">
                 <span className="text-xs font-bold flex items-center gap-1.5">
-                  <FileCode2 className="w-4 h-4 text-[#04AA6D]" />
+                  <FileCode2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                   Bank Form (WinForms — Labs 5–7)
                 </span>
                 <button
@@ -345,7 +345,7 @@ FileStream myFile = new FileStream(
                     setSeqLog(`Seek(0, End) [byte ${endPos}] -> WriteLine("${rec}") + Flush()`);
                     toast.success("Record saved at End of File!");
                   }}
-                  className="h-8 text-xs gap-1 bg-[#04AA6D] hover:bg-[#059862] text-white"
+                  className="h-8 text-xs gap-1 bg-blue-600 hover:bg-blue-700 text-white"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
                   Insert
@@ -496,7 +496,7 @@ FileStream myFile = new FileStream(
               <div className="rounded-xl bg-[#0d1117] border border-slate-700/80 overflow-hidden" dir="ltr">
                 <div className="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                   <span className="text-slate-200 font-bold">Sec6.txt — Live Byte-Offset Map (+2 for \r\n)</span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px]">
+                  <span className="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[11px]">
                     Position = {currentBytePos} / {mappedSeq.totalBytes} bytes
                   </span>
                 </div>
@@ -510,7 +510,7 @@ FileStream myFile = new FileStream(
                           rec.isDeleted
                             ? "bg-rose-950/40 border-rose-500/40 text-rose-300"
                             : isAtCursor
-                              ? "bg-emerald-500/15 border-emerald-400/70 text-emerald-200"
+                              ? "bg-emerald-500/15 border-emerald-400/70 text-sky-200"
                               : "bg-slate-900/70 border-slate-800 text-slate-200"
                         }`}
                       >
@@ -548,7 +548,7 @@ FileStream myFile = new FileStream(
               {/* Operation Console Log */}
               <div
                 dir="ltr"
-                className="rounded-xl bg-slate-900 text-emerald-300 px-3.5 py-2.5 text-xs font-mono border border-slate-700/80"
+                className="rounded-xl bg-slate-900 text-sky-300 px-3.5 py-2.5 text-xs font-mono border border-slate-700/80"
               >
                 &gt; {seqLog}
               </div>
@@ -575,7 +575,7 @@ FileStream myFile = new FileStream(
           <div className="rounded-xl bg-secondary/40 border border-border/70 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold flex items-center gap-1.5">
-                <Database className="w-4 h-4 text-[#04AA6D]" />
+                <Database className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 {isAr
                   ? "سكشن 8: أدخل رقم حساب (بأي ترتيب!) وشوف Shift Down والبحث المباشر والـ Shift Up:"
                   : "Lab 8: Insert out-of-order Account IDs and watch Shift Down, O(1) Seek & Shift Up:"}
@@ -652,7 +652,7 @@ FileStream myFile = new FileStream(
                   );
                   toast.success(`تم الإدراج عند byte ${res.loc} مع Shift Down لـ ${res.shiftedCount} عنصر!`);
                 }}
-                className="h-8 text-xs gap-1 bg-[#04AA6D] hover:bg-[#059862] text-white"
+                className="h-8 text-xs gap-1 bg-blue-600 hover:bg-blue-700 text-white"
               >
                 <ArrowDown className="w-3.5 h-3.5" />
                 Insert (Shift Down)
@@ -731,7 +731,7 @@ FileStream myFile = new FileStream(
                         rec.isDeleted
                           ? "bg-rose-950/40 border-rose-500/40 text-rose-300"
                           : isHit
-                            ? "bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold"
+                            ? "bg-emerald-500/20 border-emerald-400 text-sky-200 font-bold"
                             : "bg-slate-900/70 border-slate-800 text-slate-200"
                       }`}
                     >
@@ -739,7 +739,7 @@ FileStream myFile = new FileStream(
                         <span className="text-amber-300 me-1.5">@{rec.startByte}</span>
                         {rec.line}
                       </span>
-                      {isHit && !rec.isDeleted && <span className="text-[10px] text-emerald-300">◀ Seek Hit!</span>}
+                      {isHit && !rec.isDeleted && <span className="text-[10px] text-sky-300">◀ Seek Hit!</span>}
                     </div>
                   );
                 })}
@@ -762,7 +762,7 @@ FileStream myFile = new FileStream(
                   {idxState.entries.map((entry, idx) => (
                     <tr
                       key={entry.key}
-                      className={highlightedByteLoc === entry.loc ? "bg-emerald-500/20 text-emerald-200 font-bold" : ""}
+                      className={highlightedByteLoc === entry.loc ? "bg-emerald-500/20 text-sky-200 font-bold" : ""}
                     >
                       <td className="py-1.5 text-slate-500">{idx}</td>
                       <td className="py-1.5 text-sky-300 font-bold">{entry.key}</td>
@@ -777,7 +777,7 @@ FileStream myFile = new FileStream(
               <div className="px-3 py-2 bg-slate-900 border-b border-slate-800 text-[11px] font-mono font-bold text-fuchsia-300">
                 index_test.txt (fixed_length 10 + 10)
               </div>
-              <pre className="p-2.5 text-[11px] font-mono text-emerald-300 whitespace-pre overflow-x-auto leading-relaxed">
+              <pre className="p-2.5 text-[11px] font-mono text-sky-300 whitespace-pre overflow-x-auto leading-relaxed">
                 {fixedIndexText
                   ? fixedIndexText
                       .split("\n")
@@ -790,7 +790,7 @@ FileStream myFile = new FileStream(
 
           <div
             dir="ltr"
-            className="rounded-xl bg-slate-900 text-emerald-300 px-3.5 py-2.5 text-xs font-mono border border-slate-700/80"
+            className="rounded-xl bg-slate-900 text-sky-300 px-3.5 py-2.5 text-xs font-mono border border-slate-700/80"
           >
             &gt; {idxLog}
           </div>

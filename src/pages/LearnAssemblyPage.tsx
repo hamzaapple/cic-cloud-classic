@@ -57,12 +57,12 @@ const COA_AI_COURSE_ID = "b14a5e5c-da49-4d20-bd71-70a7ae38d1ea";
 const SIDEBAR_COLLAPSED_KEY = "cic_asm_sidebar_collapsed_v1";
 
 const GROUP_ACCENTS: Record<string, string> = {
-  "COA Basics (Sec 1–2)": "from-emerald-500 to-teal-500",
-  "8086 Basics & Bitwise (Sec 3)": "from-teal-500 to-cyan-500",
+  "COA Basics (Sec 1–2)": "from-blue-600 to-indigo-500",
+  "8086 Basics & Bitwise (Sec 3)": "from-sky-500 to-blue-600",
   "MUL & DIV (Sec 4)": "from-violet-500 to-purple-500",
   "CMP & Jumps (Sec 5)": "from-amber-500 to-orange-500",
   "Loops & Arrays (Sec 6–7)": "from-rose-500 to-pink-500",
-  "Cache & Performance (Sec 8–10)": "from-emerald-600 to-teal-600",
+  "Cache & Performance (Sec 8–10)": "from-slate-600 to-blue-600",
 };
 
 const ASM_PLAYGROUND_TEMPLATES: Array<{ label: string; code: string }> = [
@@ -501,7 +501,7 @@ export default function LearnAssemblyPage() {
   return (
     <div className="min-h-screen pb-20 pt-20 sm:pt-24 px-3 sm:px-6 max-w-[1440px] mx-auto" dir="rtl">
       {/* Top Learning Path Hero Header */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5 mb-5 border border-[#04AA6D]/30 bg-gradient-to-l from-[#04AA6D]/[0.08] via-background to-primary/[0.05]">
+      <div className="glass-card rounded-2xl p-4 sm:p-5 mb-5 border border-blue-600/30 bg-gradient-to-l from-blue-600/[0.06] via-background to-slate-500/[0.04]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -513,13 +513,13 @@ export default function LearnAssemblyPage() {
                 العودة لمقرر Computer Organization & Assembly (CS 220)
               </Link>
               <span className="text-muted-foreground/50">•</span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600/15 text-blue-600 dark:text-blue-400">
                 <Sparkles className="w-3 h-3" />
                 مسار CIC التفاعلي للغة التجميع 8086 — سنة تانية (سكشن 1 – 10)
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-display font-extrabold flex items-center gap-2.5 text-foreground">
-              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#04AA6D] to-teal-600 text-white flex items-center justify-center shadow-md shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
                 <Cpu className="w-5 h-5" />
               </span>
               تعلّم لغة التجميع (Assembly) مع CIC!
@@ -542,7 +542,7 @@ export default function LearnAssemblyPage() {
                 }}
                 className="hidden lg:inline-flex gap-1.5"
               >
-                <PanelRightOpen className="w-4 h-4 text-[#04AA6D]" />
+                <PanelRightOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 إظهار الفهرس
               </Button>
             )}
@@ -569,7 +569,7 @@ export default function LearnAssemblyPage() {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "learn"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -581,7 +581,7 @@ export default function LearnAssemblyPage() {
                 onClick={() => openExerciseArena(lesson?.exerciseTopic || activeExerciseTopic)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "exercises"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -626,7 +626,7 @@ export default function LearnAssemblyPage() {
       {/* Loading / Error State */}
       {!bundle && !bundleError && (
         <div className="glass-card rounded-2xl p-12 text-center space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin text-[#04AA6D] mx-auto" />
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600 dark:text-blue-400 mx-auto" />
           <p className="text-sm font-medium text-muted-foreground">
             جاري تحميل منهج تنظيم الحاسب ولغة التجميع 8086 (24 درساً و 46 تمريناً)...
           </p>
@@ -669,7 +669,7 @@ export default function LearnAssemblyPage() {
       {bundle && mode !== "exercises" && (
         <SlideableRightSidebar
           title={`فهرس الدروس (${lessons.length})`}
-          icon={<Layers className="w-4 h-4 text-[#04AA6D] shrink-0" />}
+          icon={<Layers className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />}
           desktopCollapsed={desktopSidebarCollapsed}
           onDesktopCollapsedChange={handleDesktopSidebarCollapsedChange}
           mobileOpen={sidebarOpen}
@@ -684,7 +684,7 @@ export default function LearnAssemblyPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white bg-gradient-to-r ${
-                        GROUP_ACCENTS[lesson.group] || "from-[#04AA6D] to-teal-500"
+                        GROUP_ACCENTS[lesson.group] || "from-[#2563eb] to-teal-500"
                       }`}
                     >
                       {lesson.groupAr}
@@ -704,7 +704,7 @@ export default function LearnAssemblyPage() {
                       <button
                         type="button"
                         onClick={() => openExerciseArena(lesson.exerciseTopic!)}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400 hover:bg-[#04AA6D]/25 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600/25 transition-colors cursor-pointer"
                       >
                         <ListChecks className="w-3 h-3" />
                         تمارين الدرس ({exerciseCountByTopic[lesson.exerciseTopic] || 0})
@@ -719,7 +719,7 @@ export default function LearnAssemblyPage() {
                       }}
                       className={`h-7 text-xs gap-1.5 rounded-full ${
                         completedIdSet.has(lesson.id)
-                          ? "bg-[#04AA6D] hover:bg-[#059862] text-white"
+                          ? "bg-blue-600 hover:bg-blue-700 text-white"
                           : ""
                       }`}
                     >
@@ -757,7 +757,7 @@ export default function LearnAssemblyPage() {
                       <Button
                         size="sm"
                         onClick={() => goToLesson(nextLesson.id)}
-                        className="gap-1 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white"
+                        className="gap-1 text-xs bg-blue-600 hover:bg-blue-700 text-white"
                       >
                         الدرس التالي
                         <ChevronLeft className="w-4 h-4" />
@@ -775,7 +775,7 @@ export default function LearnAssemblyPage() {
                   </div>
                   <div className="h-1 rounded-full bg-secondary overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#04AA6D] to-teal-400 transition-all duration-300"
+                      className="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-500 transition-all duration-300"
                       style={{
                         width: `${Math.round(((activeLessonIndex + 1) / Math.max(1, lessons.length)) * 100)}%`,
                       }}
@@ -826,7 +826,7 @@ export default function LearnAssemblyPage() {
                 {nextLesson ? (
                   <Button
                     onClick={handleCompleteAndNext}
-                    className="gap-2 bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white shadow-md shadow-emerald-600/20 text-xs sm:text-sm"
+                    className="gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-900/15 text-xs sm:text-sm"
                   >
                     {!completedIdSet.has(lesson.id) && (
                       <span
@@ -863,7 +863,7 @@ export default function LearnAssemblyPage() {
               <div className="p-4 sm:p-5 border-b border-border/60 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-bold flex items-center gap-2">
-                    <Cpu className="w-5 h-5 text-[#04AA6D]" />
+                    <Cpu className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                     محاكي معالج Intel 8086 الحر — CIC 8086 Emulator (CS 220)
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -889,7 +889,7 @@ export default function LearnAssemblyPage() {
                   <Button
                     size="sm"
                     onClick={handleRunFreeCode}
-                    className="h-8 text-xs gap-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white"
+                    className="h-8 text-xs gap-1.5 bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     تشغيل 8086
@@ -916,7 +916,7 @@ export default function LearnAssemblyPage() {
                 <div className="xl:col-span-5 bg-[#161b22] p-4 min-h-[260px]">
                   <div className="text-xs font-semibold text-slate-300 border-b border-slate-800 pb-2 mb-3 flex items-center justify-between">
                     <span>حالة المعالج والذاكرة (8086 State)</span>
-                    {freeResult && <span className="font-mono text-emerald-400">{freeResult.durationMs}ms</span>}
+                    {freeResult && <span className="font-mono text-sky-400">{freeResult.durationMs}ms</span>}
                   </div>
                   {!freeResult ? (
                     <p className="text-xs text-slate-400 py-8 text-center">
@@ -925,7 +925,7 @@ export default function LearnAssemblyPage() {
                   ) : freeResult.ok ? (
                     <pre
                       dir="ltr"
-                      className="text-xs sm:text-[13px] font-mono text-emerald-300 whitespace-pre-wrap leading-relaxed"
+                      className="text-xs sm:text-[13px] font-mono text-sky-300 whitespace-pre-wrap leading-relaxed"
                     >
                       {freeResult.output || "(No output)"}
                     </pre>
@@ -976,7 +976,7 @@ export default function LearnAssemblyPage() {
                 </div>
 
                 {quizSubmitted && (
-                  <div className="mt-4 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
+                  <div className="mt-4 p-4 rounded-xl border border-blue-500/25 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <Award className="w-10 h-10 text-amber-500 shrink-0" />
                       <div>
@@ -1020,7 +1020,7 @@ export default function LearnAssemblyPage() {
                           } else if (quizSubmitted) {
                             if (isRight) {
                               styleCls =
-                                "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold";
+                                "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-semibold";
                             } else if (isSelected) {
                               styleCls = "border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300";
                             } else {
@@ -1070,7 +1070,7 @@ export default function LearnAssemblyPage() {
                       setQuizSubmitted(true);
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
-                    className="gap-2 bg-[#04AA6D] hover:bg-[#059862] text-white px-8"
+                    className="gap-2 bg-blue-600 hover:bg-blue-700 text-white px-8"
                   >
                     <CheckCircle2 className="w-5 h-5" />
                     تصحيح الاختبار وعرض النتيجة

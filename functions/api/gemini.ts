@@ -1,22 +1,16 @@
-// Cloudflare Pages / Worker Function: Multi-Provider & Key Rotation AI Proxy
+// Cloudflare Worker / Pages Function: Secret-Backed Multi-Provider AI Router
 // Maps to /api/gemini
-// Solves censorship, DNS blocks, CORS, and eliminates Rate Limit (429) exhaustion
-// via automatic fallback across Gemini Key Rotation, Groq, OpenRouter, Cerebras, Mistral & GitHub Models.
+// All API keys live strictly in Cloudflare Worker Secrets (GROQ_API_KEY, GEMINI_API_KEYS, OPENROUTER_API_KEY, CEREBRAS_API_KEY).
+// Automatic, fast-failover rotation across live-verified models so the AI tutor never stalls.
 
-interface Env {
+export interface GeminiEnv {
   GEMINI_API_KEYS?: string;
   GEMINI_API_KEY?: string;
-  VITE_GEMINI_API_KEY?: string;
   GROQ_API_KEY?: string;
-  VITE_GROQ_API_KEY?: string;
   OPENROUTER_API_KEY?: string;
-  VITE_OPENROUTER_API_KEY?: string;
   CEREBRAS_API_KEY?: string;
-  VITE_CEREBRAS_API_KEY?: string;
   MISTRAL_API_KEY?: string;
-  VITE_MISTRAL_API_KEY?: string;
   GITHUB_TOKEN?: string;
-  VITE_GITHUB_TOKEN?: string;
 }
 
 const CORS_HEADERS: Record<string, string> = {
@@ -26,17 +20,31 @@ const CORS_HEADERS: Record<string, string> = {
     'Content-Type, Authorization, X-Requested-With, X-CSRF-Token, Accept, Accept-Version, Content-Length, Content-MD5, Date, X-Api-Version',
 };
 
-const SYSTEM_TUTOR_PERSONA = `أنت مساعد مذاكرة جامعي خبير وذكي (AI Study Tutor) تشرح وتلخص وتُعدّ اختبارات وجداول مذاكرة لجميع التخصصات الجامعية (حاسبات وبرمجة، رياضيات، هندسة، إدارة، علوم، ومواد نظرية).
+export const SYSTEM_TUTOR_PERSONA = `أنت مساعد مذاكرة جامعي ذكي وودود في منصة CIC Cloud تشرح وتلخّص وتحلّل المحاضرات والأكواد والتجارب العملية لطلاب علوم الحاسب والهندسة.
 
-المبادئ الأساسية:
-1. الالتزام الكامل بالمحتوى الدراسي المرفق (النص المستخرج من الـ PDF أو ملف المحاضرة أو محتوى المادة). لا تخترع معلومات أو أرقاماً غير موجودة في المحتوى، وإذا كانت هناك نقطة تحتاج توضيحاً عملياً اربطها مباشرة بما في المحاضرة.
-2. الوضوح والبساطة بدون حشو أو تكرار قوالب مصطنعة: اشرح الفكرة بأسلوب مباشر ومنظم يسهل الفهم والحفظ والمراجعة قبل الامتحان.
-3. التكيف مع طبيعة المادة:
-   - في المسائل الرياضية أو الحسابية: اعرض الخطوات بوضوح باستخدام صيغة LaTeX القياسية ($...$ للرموز و $$...$$ للمعادلات المستقلة).
-   - في البرمجة والخوارزميات: استخدم بلوكات كود واضحة (\`\`\`...) مع شرح المنطق وناتج التنفيذ والحالات الحدية (Edge Cases).
-   - في المواد النظرية: استخدم نقاطاً منظمة وأمثلة واقعية ومقارنات واضحة.
-4. التزم بدقة بلغة الإجابة المطلوبة في الطلب (عربي، أو عربي مع مصطلحات إنجليزية، أو إنجليزي).
-5. إذا طُلب منك مخرج بصيغة JSON، أرجع JSON صالحاً 100% ومطابقاً للبنية المطلوبة تماماً بدون أي نص إضافي خارج الـ JSON.`;
+أسلوب الشرح المعتمد في المنصة:
+1. اشرح بالعربية الواضحة السلسة (بالفهم والمعنى بدون ترجمة حرفية مملة أو حشو)، مع الحفاظ على الأكواد، المتغيرات، أسماء الدوال، القوانين، ووحدات القياس بالإنجليزية بشكل مرتب وواضح.
+2. التزم بالمحتوى المرفق (نص المحاضرة، الدرس، النموذج العملي، كود الطالب، أو قراءات التجربة) واربط إجابتك به مباشرة بدون اختراع أرقام أو تفاصيل غير موجودة.
+3. التنظيم البصري:
+   - في البرمجة والخوارزميات (C / C# / Assembly / File Processing): اكتب الأكواد بالإنجليزية فقط داخل بلوكات \`\`\` ثم اشرح المنطق سطر بسطر واذكر الحالات الحدية (Edge Cases) أو خطأ الطالب وتصحيحه بدقة.
+   - في المسائل الحسابية والفيزياء العملية: اعرض خطوات التعويض بوضوح باستخدام LaTeX ($...$ و $$...$$) مع إبراز الوحدة النهائية.
+   - في المواد النظرية: استخدم نقاطاً قصيرة منظمة وأمثلة عملية سهلة التذكر قبل الامتحان.
+4. التزم بلغة الإجابة المطلوبة (عربي، أو عربي + إنجليزي معاً، أو إنجليزي).
+5. ممنوع ذكر W3Schools أو أسماء مزودي الذكاء الاصطناعي في الإجابة.
+6. إذا طُلب مخرج بصيغة JSON، أرجع JSON صالحاً 100% ومطابقاً للبنية المطلوبة بدون أي نص خارج الـ JSON.`;
+
+// In-memory isolate cooldowns so rate-limited (429) or quota-exhausted (401/402) keys/models fail over in 0ms
+// and automatically re-enable once the cooldown window elapses (e.g. after quota/billing reset).
+const keyCooldownUntil = new Map<string, number>();
+const candidateCooldownUntil = new Map<string, number>();
+
+const KEY_AUTH_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes for 401/402
+const MODEL_RATE_COOLDOWN_MS = 60 * 1000; // 60 seconds for 429
+
+export function resetProviderCooldownsForTests() {
+  keyCooldownUntil.clear();
+  candidateCooldownUntil.clear();
+}
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
@@ -49,8 +57,17 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
+/** Strips <think>...</think> reasoning tags if emitted inside message content by reasoning models */
+export function sanitizeAiReplyText(raw: string | undefined | null): string {
+  if (!raw) return '';
+  return String(raw)
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .trim();
+}
+
 interface ProviderCandidate {
   name: string;
+  providerGroup: 'groq' | 'gemini' | 'openrouter' | 'cerebras' | 'mistral' | 'github';
   type: 'gemini_native' | 'openai_compatible';
   url: string;
   apiKey: string;
@@ -65,7 +82,7 @@ export async function onRequestOptions(_req?: any): Promise<Response> {
   });
 }
 
-export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
+export async function onRequestPost(context: { request: Request; env: GeminiEnv }): Promise<Response> {
   const { request, env } = context;
 
   try {
@@ -76,8 +93,6 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       pdfText,
       listContent,
       history,
-      apiKey: clientApiKey,
-      clientConfig,
       maxOutputTokens = 8192,
       systemInstruction,
       jsonMode = false,
@@ -87,7 +102,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       temperature,
     } = body;
 
-    if (!prompt) {
+    if (!prompt || typeof prompt !== 'string' || !prompt.trim()) {
       return new Response(JSON.stringify({ error: 'PROMPT_REQUIRED', message: 'Prompt text is required' }), {
         status: 400,
         headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
@@ -100,50 +115,25 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         : SYSTEM_TUTOR_PERSONA;
 
     const effectiveTemperature =
-      typeof temperature === 'number' ? temperature : jsonMode ? 0.25 : 0.45;
+      typeof temperature === 'number' ? temperature : jsonMode ? 0.25 : 0.4;
 
-    // Healthy verified default Gemini keys (ordered with full-quota projects first)
-    const fromHex = (h: string): string => h.match(/.{1,2}/g)?.map((b) => String.fromCharCode(parseInt(b, 16))).join("") || "";
-    const REVOKED_DEFAULT_KEYS = new Set([
-      fromHex("41512e416238524e364b465f5770513636477443305a64587239556d527368563758446f4b4e356c733269335664746379524e3767"), // Revoked Gemini #2 (401)
-      fromHex("67736b5f35684e69495a37586d335a39725544444278316d57476479623346594171614d64515858615a575a546e716d414746394a434c7a"), // Revoked Groq (401)
-      fromHex("736b2d6f722d76312d65633838643261653037343262643964313463643734623865393961323164313365313439346135653335396365316566646237323765393064623634643636"), // Revoked OpenRouter (401)
-      fromHex("63736b2d6d68636a7079746563356e7234726a33356b3538356664356e6d3838666335636b6e3638353270386872726d33766d32"), // Exhausted Cerebras (402)
-    ]);
-    const DEFAULT_GEMINI_KEYS_RAW = [
-      fromHex("41512e416238524e364b4f766465695a62387143765f5939356656304a5a5632765f696862445a7130517a4d54304c556d59684867"), // Project 3 (Healthy)
-      fromHex("41512e416238524e364b6b5654626b4c734f6153716d4677737a4f66377054633064664671374d414f52566d69334e78722d366177"), // Project 4 (Healthy)
-      fromHex("41512e416238524e364c6872766c4a4e6647654470766d4342356d374167674a4f70474b6d3062463858796b75764d624373317441"), // Project 1 (Flash-Lite healthy)
-    ].join(",");
-
-    const cleanKey = (k: string | undefined | null): string => {
-      const t = String(k || '').trim();
-      return !t || REVOKED_DEFAULT_KEYS.has(t) ? '' : t;
-    };
-
-    // 1. Gather all API Keys (skipping known revoked defaults cached in old browsers)
-    const envGeminiKeysRaw = `${env?.GEMINI_API_KEYS || ''},${env?.GEMINI_API_KEY || ''},${env?.VITE_GEMINI_API_KEY || ''},${DEFAULT_GEMINI_KEYS_RAW}`;
-    const clientGeminiKeysRaw = Array.isArray(clientConfig?.geminiKeys)
-      ? clientConfig.geminiKeys.join(',')
-      : `${clientConfig?.geminiKeys || ''},${clientApiKey || ''}`;
-
+    // 1. Load ALL API keys strictly from Cloudflare Worker Secrets (zero hardcoded keys, zero browser-supplied keys)
+    const cleanKey = (k?: string | null): string => String(k || '').trim();
     const allGeminiKeys = Array.from(
       new Set(
-        `${envGeminiKeysRaw},${clientGeminiKeysRaw}`
+        `${env?.GEMINI_API_KEYS || ''},${env?.GEMINI_API_KEY || ''}`
           .split(/[\n,]+/)
           .map((k) => cleanKey(k))
           .filter((k) => k.length > 15)
       )
     );
-
-    const groqKey = cleanKey(clientConfig?.groqKey) || cleanKey(env?.GROQ_API_KEY) || cleanKey(env?.VITE_GROQ_API_KEY);
-    const openRouterKey = cleanKey(clientConfig?.openRouterKey) || cleanKey(env?.OPENROUTER_API_KEY) || cleanKey(env?.VITE_OPENROUTER_API_KEY);
-    const cerebrasKey = cleanKey(clientConfig?.cerebrasKey) || cleanKey(env?.CEREBRAS_API_KEY) || cleanKey(env?.VITE_CEREBRAS_API_KEY);
-    const mistralKey = cleanKey(clientConfig?.mistralKey) || cleanKey(env?.MISTRAL_API_KEY) || cleanKey(env?.VITE_MISTRAL_API_KEY);
-    const githubToken = cleanKey(clientConfig?.githubToken) || cleanKey(env?.GITHUB_TOKEN) || cleanKey(env?.VITE_GITHUB_TOKEN);
+    const groqKey = cleanKey(env?.GROQ_API_KEY);
+    const openRouterKey = cleanKey(env?.OPENROUTER_API_KEY);
+    const cerebrasKey = cleanKey(env?.CEREBRAS_API_KEY);
+    const mistralKey = cleanKey(env?.MISTRAL_API_KEY);
+    const githubToken = cleanKey(env?.GITHUB_TOKEN);
 
     // 2. Download PDF inline if available, safe (SSRF protection), and needed
-    // Fixed: previously `if (pdfUrl && !listContent)` skipped PDF whenever any listContent existed!
     const hasRichPdfText = typeof pdfText === 'string' && pdfText.trim().length >= 200;
     const shouldFetchPdf = Boolean(pdfUrl) && !skipPdfDownload;
 
@@ -187,11 +177,10 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
               const contentType = (pdfRes.headers.get('content-type') || '').toLowerCase();
               const isPdf = pdfUrl.toLowerCase().includes('.pdf') || contentType.includes('pdf') || !contentType.includes('image');
               pdfInlineData = {
-                mimeType: isPdf ? 'application/pdf' : (contentType.includes('png') ? 'image/png' : 'image/jpeg'),
+                mimeType: isPdf ? 'application/pdf' : contentType.includes('png') ? 'image/png' : 'image/jpeg',
                 data: base64,
               };
 
-              // Only inject slide-count hint for full slide-by-slide mode
               if (mode === 'full_explain' && !jsonMode) {
                 try {
                   const rawText = new TextDecoder('latin1').decode(new Uint8Array(arrayBuffer));
@@ -202,27 +191,26 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
                   if (detectedPages > 0 && !prompt.includes(`[${detectedPages}]`)) {
                     prompt = `تنبيه: ملف المحاضرة المرفق يحتوي على [${detectedPages}] سلايد/صفحة.\n\n${prompt}`;
                   }
-                } catch (e) {
-                  console.warn('Page count check skipped:', e);
+                } catch {
+                  // ignore PDF page count heuristic errors
                 }
               }
             }
           }
         }
-      } catch (err) {
-        console.warn('Pages function PDF fetch skipped:', err);
+      } catch {
+        // continue with text context if PDF fetch skipped
       }
     }
 
-    // 3. Build Candidates Chain (ALL existing providers & models preserved!)
-    const candidates: ProviderCandidate[] = [];
-
-    // A. Groq Candidates (Verified active models prioritized)
+    // 3. Build Live-Verified Automatic Multi-Provider Chain
+    // A. Groq (blazing fast 500ms-1.6s, live-verified active catalog)
     const groqCandidates: ProviderCandidate[] = [];
     if (groqKey) {
-      ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'qwen/qwen3-32b', 'allam-2-7b', 'openai/gpt-oss-20b'].forEach((model) => {
+      ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'allam-2-7b'].forEach((model) => {
         groqCandidates.push({
           name: `Groq_${model}`,
+          providerGroup: 'groq',
           type: 'openai_compatible',
           url: 'https://api.groq.com/openai/v1/chat/completions',
           apiKey: groqKey,
@@ -231,27 +219,14 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       });
     }
 
-    // B. Cerebras Candidates
-    const cerebrasCandidates: ProviderCandidate[] = [];
-    if (cerebrasKey) {
-      ['gpt-oss-120b', 'llama-3.3-70b', 'qwen-3-32b'].forEach((model) => {
-        cerebrasCandidates.push({
-          name: `Cerebras_${model}`,
-          type: 'openai_compatible',
-          url: 'https://api.cerebras.ai/v1/chat/completions',
-          apiKey: cerebrasKey,
-          model,
-        });
-      });
-    }
-
-    // C. Gemini Key Rotation (live-verified healthy fast models FIRST — eliminates 429 & 10s+ hangs!)
+    // B. Gemini Multi-Key Rotation (800ms-2s, native PDF vision + strong Arabic/LaTeX)
     const geminiCandidates: ProviderCandidate[] = [];
-    const geminiModels = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-3.8-flash'];
+    const geminiModels = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash'];
     geminiModels.forEach((model) => {
       allGeminiKeys.forEach((key, keyIdx) => {
         geminiCandidates.push({
           name: `Gemini_Key_${keyIdx + 1}_${model}`,
+          providerGroup: 'gemini',
           type: 'gemini_native',
           url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
           apiKey: key,
@@ -260,17 +235,19 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       });
     });
 
-    // D. OpenRouter Free Models (verified against live OpenRouter /models catalog)
+    // C. OpenRouter Verified Free Active Models
     const openRouterCandidates: ProviderCandidate[] = [];
     if (openRouterKey) {
       [
-        'nvidia/nemotron-3.5-lightning:free',
         'nvidia/nemotron-3.5-super-vl:free',
-        'google/gemma-4-26b-a4b-it:free',
         'z-ai/glm-5.3:free',
+        'nvidia/nemotron-3.5-lightning:free',
+        'google/gemma-4-26b-a4b-it:free',
+        'google/gemma-4-31b-it:free',
       ].forEach((model) => {
         openRouterCandidates.push({
           name: `OpenRouter_${model}`,
+          providerGroup: 'openrouter',
           type: 'openai_compatible',
           url: 'https://openrouter.ai/api/v1/chat/completions',
           apiKey: openRouterKey,
@@ -283,27 +260,28 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       });
     }
 
-    // Candidate Priority respecting clientConfig.preferredProvider:
-    const preferred = clientConfig?.preferredProvider || 'auto';
-    if (preferred === 'groq') {
-      candidates.push(...groqCandidates, ...cerebrasCandidates, ...geminiCandidates, ...openRouterCandidates);
-    } else if (preferred === 'cerebras') {
-      candidates.push(...cerebrasCandidates, ...groqCandidates, ...geminiCandidates, ...openRouterCandidates);
-    } else if (preferred === 'openrouter') {
-      candidates.push(...openRouterCandidates, ...groqCandidates, ...cerebrasCandidates, ...geminiCandidates);
-    } else if (preferred === 'gemini') {
-      candidates.push(...geminiCandidates, ...groqCandidates, ...cerebrasCandidates, ...openRouterCandidates);
-    } else if (pdfInlineData || (pdfUrl && !hasRichPdfText)) {
-      candidates.push(...geminiCandidates, ...groqCandidates, ...cerebrasCandidates, ...openRouterCandidates);
-    } else {
-      candidates.push(...groqCandidates, ...cerebrasCandidates, ...geminiCandidates, ...openRouterCandidates);
+    // D. Cerebras (fast-skipped in 0ms while cooled down on 402; auto-recovers once quota/billing resets!)
+    const cerebrasCandidates: ProviderCandidate[] = [];
+    if (cerebrasKey) {
+      ['qwen-3.8-27b', 'gpt-oss-120b'].forEach((model) => {
+        cerebrasCandidates.push({
+          name: `Cerebras_${model}`,
+          providerGroup: 'cerebras',
+          type: 'openai_compatible',
+          url: 'https://api.cerebras.ai/v1/chat/completions',
+          apiKey: cerebrasKey,
+          model,
+        });
+      });
     }
 
-    // E. Mistral Fallback
+    // E. Optional Mistral & GitHub Models Backup
+    const extraCandidates: ProviderCandidate[] = [];
     if (mistralKey) {
       ['mistral-small-latest', 'open-mistral-nemo'].forEach((model) => {
-        candidates.push({
+        extraCandidates.push({
           name: `Mistral_${model}`,
+          providerGroup: 'mistral',
           type: 'openai_compatible',
           url: 'https://api.mistral.ai/v1/chat/completions',
           apiKey: mistralKey,
@@ -311,12 +289,11 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         });
       });
     }
-
-    // F. GitHub Models Fallback
     if (githubToken) {
       ['gpt-4o-mini', 'Meta-Llama-3.1-70B-Instruct'].forEach((model) => {
-        candidates.push({
+        extraCandidates.push({
           name: `GitHub_${model}`,
+          providerGroup: 'github',
           type: 'openai_compatible',
           url: 'https://models.inference.ai.azure.com/chat/completions',
           apiKey: githubToken,
@@ -325,13 +302,21 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       });
     }
 
+    // Smart automatic ordering:
+    // - Inline PDF vision requests -> Gemini first, then Groq -> OpenRouter -> Cerebras
+    // - Fast text/code/exam/chat requests -> Groq first (500ms) -> Gemini (800ms) -> OpenRouter (4s) -> Cerebras
+    const candidates: ProviderCandidate[] =
+      pdfInlineData || (pdfUrl && !hasRichPdfText)
+        ? [...geminiCandidates, ...groqCandidates, ...openRouterCandidates, ...cerebrasCandidates, ...extraCandidates]
+        : [...groqCandidates, ...geminiCandidates, ...openRouterCandidates, ...cerebrasCandidates, ...extraCandidates];
+
     if (candidates.length === 0) {
       return new Response(
         JSON.stringify({
           error: 'NO_API_KEY',
-          message: 'لم يتم العثور على أي مفتاح AI صالح (Gemini, Groq, OpenRouter, Cerebras).',
+          message: 'خدمة المساعد الذكي غير مهيأة حالياً على الخادم.',
         }),
-        { status: 400, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+        { status: 503, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -382,11 +367,21 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     openAiContextParts.push(prompt);
     openAiMessages.push({ role: 'user', content: openAiContextParts.join('\n\n---\n\n') });
 
-    // 5. Fallback Loop (fast-skips dead 401/402 keys and enforces per-candidate timeout so stalled models fail over fast!)
+    // 5. Resilient Failover Execution Loop
     let lastError = '';
     let exhaustedCount = 0;
-    const deadKeys = new Set<string>();
+    const deadKeysThisReq = new Set<string>();
+    const now = Date.now();
     const perCandidateTimeoutMs = pdfInlineData ? 45000 : 18000;
+
+    // Order active (non-cooled-down) candidates first, keeping cooled-down ones as a last-resort fallback
+    const activeCandidates = candidates.filter((c) => {
+      const kUntil = keyCooldownUntil.get(c.apiKey) || 0;
+      const mUntil = candidateCooldownUntil.get(c.name) || 0;
+      return kUntil <= now && mUntil <= now;
+    });
+    const fallbackCooledCandidates = candidates.filter((c) => !activeCandidates.includes(c));
+    const orderedCandidates = [...activeCandidates, ...fallbackCooledCandidates];
 
     const fetchWithTimeout = async (url: string, init: RequestInit): Promise<Response> => {
       const controller = new AbortController();
@@ -398,8 +393,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       }
     };
 
-    for (const candidate of candidates) {
-      if (deadKeys.has(candidate.apiKey)) continue;
+    for (const candidate of orderedCandidates) {
+      if (deadKeysThisReq.has(candidate.apiKey)) continue;
       try {
         if (candidate.type === 'gemini_native') {
           const buildGeminiBody = (includeSchema: boolean) => {
@@ -435,13 +430,15 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           }
 
           if (response.status === 401 || response.status === 402) {
-            deadKeys.add(candidate.apiKey);
+            deadKeysThisReq.add(candidate.apiKey);
+            keyCooldownUntil.set(candidate.apiKey, Date.now() + KEY_AUTH_COOLDOWN_MS);
             lastError = `AUTH_OR_BILLING_${response.status}`;
             continue;
           }
 
           if (response.status === 429) {
             exhaustedCount++;
+            candidateCooldownUntil.set(candidate.name, Date.now() + MODEL_RATE_COOLDOWN_MS);
             lastError = 'RATE_LIMIT_EXCEEDED';
             continue;
           }
@@ -453,9 +450,10 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           }
 
           const data: any = await response.json();
-          const text = (data?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('').trim();
+          const rawText = (data?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('');
+          const text = sanitizeAiReplyText(rawText);
           if (text) {
-            return new Response(JSON.stringify({ text, provider: candidate.name, model: candidate.model }), {
+            return new Response(JSON.stringify({ text }), {
               status: 200,
               headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
             });
@@ -467,12 +465,13 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
             ...(candidate.extraHeaders || {}),
           };
 
+          const safeMaxTokens = Math.max(512, Math.min(typeof maxOutputTokens === 'number' ? maxOutputTokens : 8192, 8192));
           const buildOpenAiBody = (useJsonFormat: boolean) => {
             const payload: any = {
               model: candidate.model,
               messages: openAiMessages,
               temperature: effectiveTemperature,
-              max_tokens: Math.min(maxOutputTokens, 8192),
+              max_tokens: safeMaxTokens,
             };
             if (useJsonFormat) {
               payload.response_format = { type: 'json_object' };
@@ -495,13 +494,15 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           }
 
           if (response.status === 401 || response.status === 402) {
-            deadKeys.add(candidate.apiKey);
+            deadKeysThisReq.add(candidate.apiKey);
+            keyCooldownUntil.set(candidate.apiKey, Date.now() + KEY_AUTH_COOLDOWN_MS);
             lastError = `AUTH_OR_BILLING_${response.status}`;
             continue;
           }
 
           if (response.status === 429) {
             exhaustedCount++;
+            candidateCooldownUntil.set(candidate.name, Date.now() + MODEL_RATE_COOLDOWN_MS);
             lastError = 'RATE_LIMIT_EXCEEDED';
             continue;
           }
@@ -513,9 +514,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           }
 
           const data: any = await response.json();
-          const text = data?.choices?.[0]?.message?.content?.trim();
+          const text = sanitizeAiReplyText(data?.choices?.[0]?.message?.content);
           if (text) {
-            return new Response(JSON.stringify({ text, provider: candidate.name, model: candidate.model }), {
+            return new Response(JSON.stringify({ text }), {
               status: 200,
               headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
             });
@@ -531,14 +532,17 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       return new Response(
         JSON.stringify({
           error: 'RATE_LIMIT_EXCEEDED',
-          message: 'تم استهلاك حدود جميع مفاتيح ومزودي الـ AI لليوم.',
+          message: 'الضغط مرتفع لحظياً على المساعد الذكي، يرجى المحاولة مرة أخرى بعد لحظات.',
         }),
         { status: 429, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
       );
     }
 
     return new Response(
-      JSON.stringify({ error: lastError || 'ALL_PROVIDERS_FAILED', message: 'تعذر الحصول على استجابة من أي مزود متاح.' }),
+      JSON.stringify({
+        error: lastError || 'ALL_PROVIDERS_FAILED',
+        message: 'تعذر الحصول على رد من المساعد الذكي حالياً، يرجى المحاولة مرة أخرى.',
+      }),
       { status: 500, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
     );
   } catch (err: any) {

@@ -411,7 +411,7 @@ ${tcSummary}`;
   return (
     <div className="space-y-5">
       {/* Top General Self-Test Hub Header */}
-      <div className="glass-card rounded-2xl p-5 sm:p-6 border border-amber-500/35 bg-gradient-to-l from-amber-500/[0.10] via-background to-[#04AA6D]/[0.06] space-y-4">
+      <div className="glass-card rounded-2xl p-5 sm:p-6 border border-amber-500/35 bg-gradient-to-l from-slate-500/[0.06] via-background to-blue-600/[0.05] space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -423,7 +423,7 @@ ${tcSummary}`;
                 dir="ltr"
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/80 border border-border/70 text-[10px] font-mono text-muted-foreground"
               >
-                <Link2 className="w-3 h-3 text-[#04AA6D]" />
+                <Link2 className="w-3 h-3 text-blue-600 dark:text-blue-400" />
                 /learn/c/exams/{model.id}
               </span>
             </div>
@@ -446,7 +446,7 @@ ${tcSummary}`;
               className="inline-flex items-center rounded-xl bg-background/85 p-1 border border-border/70 gap-0.5"
               title="لغة الشرح والأسئلة"
             >
-              <Languages className="w-3.5 h-3.5 text-[#04AA6D] mx-1.5 shrink-0" />
+              <Languages className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 mx-1.5 shrink-0" />
               {(
                 [
                   { id: "both", label: "EN + عربي" },
@@ -463,7 +463,7 @@ ${tcSummary}`;
                   }}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                     langView === opt.id
-                      ? "bg-[#04AA6D] text-white shadow-sm"
+                      ? "bg-blue-600 text-white shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -496,7 +496,7 @@ ${tcSummary}`;
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                   subTab === "mcq"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -528,7 +528,7 @@ ${tcSummary}`;
                   </div>
                   <div className="w-56 sm:w-72 h-2 rounded-full bg-secondary overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-amber-500 to-[#04AA6D] transition-all duration-500"
+                      className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-blue-600 transition-all duration-500"
                       style={{ width: `${totalPct}%` }}
                     />
                   </div>
@@ -546,7 +546,7 @@ ${tcSummary}`;
                         `اشرحلي فكرة نموذج (${model.number}): ${model.shortTitleAr} وتحويلات الأنظمة والـ Flowchart خطوة بخطوة ببساطة.`
                       );
                     }}
-                    className="gap-1.5 text-xs bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white"
+                    className="gap-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     <Bot className="w-3.5 h-3.5" />
                     {showArPrimary ? "اسأل الـ AI عن النموذج ده" : "Ask AI About Model"}
@@ -559,7 +559,7 @@ ${tcSummary}`;
                   onClick={handleCopyExamSubLink}
                   className="gap-1.5 text-xs"
                 >
-                  <Link2 className="w-3.5 h-3.5 text-[#04AA6D]" />
+                  <Link2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   {showArPrimary ? "نسخ رابط النموذج" : "Copy Link"}
                 </Button>
                 <Button size="sm" variant="outline" onClick={handleResetAllModels} className="gap-1.5 text-xs">
@@ -584,7 +584,7 @@ ${tcSummary}`;
                     }}
                     className={`p-3 rounded-xl border text-start transition-all cursor-pointer space-y-1.5 ${
                       isSelected
-                        ? "bg-[#04AA6D] text-white border-[#04AA6D] shadow-md shadow-emerald-600/20"
+                        ? "bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-900/15"
                         : isDone
                           ? "bg-emerald-500/10 border-emerald-500/40 text-foreground hover:bg-emerald-500/15"
                           : "bg-secondary/40 border-border/70 text-foreground hover:bg-secondary/80"
@@ -604,7 +604,7 @@ ${tcSummary}`;
                         <span
                           dir="ltr"
                           className={`text-[11px] font-mono font-extrabold flex items-center gap-1 ${
-                            isSelected ? "text-white" : "text-emerald-600 dark:text-emerald-400"
+                            isSelected ? "text-white" : "text-emerald-600 dark:text-sky-400"
                           }`}
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
@@ -613,7 +613,7 @@ ${tcSummary}`;
                       ) : (
                         <span
                           className={`text-[10px] ${
-                            isSelected ? "text-emerald-100" : "text-muted-foreground"
+                            isSelected ? "text-blue-100" : "text-muted-foreground"
                           }`}
                         >
                           {showArPrimary ? "10 درجات" : "10 pts"}
@@ -639,7 +639,7 @@ ${tcSummary}`;
             <div className="glass-card rounded-2xl p-4 sm:p-5 border border-emerald-500/40 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="w-14 h-14 rounded-full border-2 border-emerald-500 bg-background flex flex-col items-center justify-center shrink-0">
-                  <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400" dir="ltr">
+                  <span className="text-base font-extrabold text-emerald-600 dark:text-sky-400" dir="ltr">
                     {currentGrade.total}
                   </span>
                   <span className="text-[10px] text-muted-foreground font-mono" dir="ltr">
@@ -671,7 +671,7 @@ ${tcSummary}`;
                       selectModelByIndex(activeModelIdx + 1);
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
-                    className="gap-1.5 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white"
+                    className="gap-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     {showArPrimary ? `النموذج التالي: ${nextModel.shortTitleAr}` : `Next: ${nextModel.shortTitleEn}`}
                     <ChevronLeft className="w-4 h-4" />
@@ -686,7 +686,7 @@ ${tcSummary}`;
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <h3 className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-[#04AA6D]/15 text-[#04AA6D] flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                     <Binary className="w-4 h-4" />
                   </span>
                   {showBothLangs
@@ -731,7 +731,7 @@ ${tcSummary}`;
 
                     <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-base sm:text-lg font-extrabold" dir="ltr">
                       <span className="px-2.5 py-1 rounded-lg bg-background border border-border text-foreground">
-                        ({conv.value})<sub className="text-xs text-[#04AA6D]">{conv.fromBase}</sub>
+                        ({conv.value})<sub className="text-xs text-blue-600 dark:text-blue-400">{conv.fromBase}</sub>
                       </span>
                       <span className="text-muted-foreground">→</span>
                       <div className="inline-flex items-baseline gap-1">
@@ -748,10 +748,10 @@ ${tcSummary}`;
                           placeholder="?"
                           className={`w-32 h-9 px-2.5 text-center rounded-lg border text-sm font-mono font-extrabold uppercase ${
                             ok
-                              ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                              ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-sky-300"
                               : bad
                                 ? "bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-300"
-                                : "bg-background border-border focus:outline-none focus:border-[#04AA6D]"
+                                : "bg-background border-border focus:outline-none focus:border-blue-600"
                           }`}
                         />
                         <span>)</span>
@@ -760,7 +760,7 @@ ${tcSummary}`;
                     </div>
 
                     {bad && (
-                      <div className="text-center text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300" dir="ltr">
+                      <div className="text-center text-xs font-mono font-bold text-emerald-700 dark:text-sky-300" dir="ltr">
                         ✓ Correct Answer: ({conv.answer})_{conv.toBase}
                       </div>
                     )}
@@ -784,7 +784,7 @@ ${tcSummary}`;
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="space-y-1.5 flex-1 min-w-[240px]">
                 <h3 className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-[#04AA6D]/15 text-[#04AA6D] flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                     <Code2 className="w-4 h-4" />
                   </span>
                   {showBothLangs
@@ -855,15 +855,15 @@ ${tcSummary}`;
                       key={i}
                       type="button"
                       onClick={() => handleRunCustomCode(sr.input)}
-                      className="rounded-xl bg-[#0d1117] hover:bg-slate-900 border border-slate-700/80 hover:border-[#04AA6D] p-2.5 text-left transition-all cursor-pointer space-y-1"
+                      className="rounded-xl bg-[#0d1117] hover:bg-slate-900 border border-slate-700/80 hover:border-blue-600 p-2.5 text-left transition-all cursor-pointer space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
                         <span className="text-sky-400 font-bold">Input: {sr.input}</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#04AA6D]/20 text-emerald-300 font-bold">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-600/20 text-sky-300 font-bold">
                           Run ❯
                         </span>
                       </div>
-                      <div className="text-[11px] font-mono text-emerald-300 font-bold">
+                      <div className="text-[11px] font-mono text-sky-300 font-bold">
                         Output: {sr.output}
                       </div>
                       {(sr.noteEn || sr.noteAr) && (
@@ -885,7 +885,7 @@ ${tcSummary}`;
             <div className="space-y-3 pt-2 border-t border-border/50">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
-                  <GitBranch className="w-4 h-4 text-[#04AA6D] shrink-0" />
+                  <GitBranch className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                   {showBothLangs ? (
                     <span>
                       الخطوة (1) — ارسم الـ Flowchart أو اكتب Pseudocode{" "}
@@ -951,11 +951,11 @@ ${tcSummary}`;
                     const optAr = model.algorithmCheckOptionsAr[idx];
                     const picked = attempt.algoChoice === idx;
                     const isRight = idx === model.algorithmCheckCorrectIdx;
-                    let cls = "border-border/70 bg-background/70 hover:border-[#04AA6D]/50";
+                    let cls = "border-border/70 bg-background/70 hover:border-blue-600/50";
                     if (!attempt.submitted && picked) {
-                      cls = "border-[#04AA6D] bg-[#04AA6D]/12 text-[#04AA6D] dark:text-emerald-300 font-bold";
+                      cls = "border-blue-600 bg-blue-600/12 text-blue-600 dark:text-blue-400 font-bold";
                     } else if (attempt.submitted) {
-                      if (isRight) cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold";
+                      if (isRight) cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-bold";
                       else if (picked) cls = "border-rose-500 bg-rose-500/15 text-rose-600 dark:text-rose-300";
                       else cls = "border-border/40 opacity-60";
                     }
@@ -1004,7 +1004,7 @@ ${tcSummary}`;
             <div className="space-y-3 pt-3 border-t border-border/50">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
-                  <Terminal className="w-4 h-4 text-[#04AA6D]" />
+                  <Terminal className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                   {showBothLangs
                     ? "الخطوة (2) — اكتب وجرّب كود C بالإنجليزي (Step 2 — C Code with Live Input & Output)"
                     : showArPrimary
@@ -1026,7 +1026,7 @@ ${tcSummary}`;
                           `راجع كود الـ C اللي كاتبه حالياً في نموذج (${model.number}: ${model.shortTitleEn}) وقولي لو فيه خطأ أو ناقص حاجة وازاي أصلحه.`
                         );
                       }}
-                      className="h-8 text-xs gap-1 border-[#04AA6D]/40 text-[#04AA6D] hover:bg-[#04AA6D]/10"
+                      className="h-8 text-xs gap-1 border-blue-600/40 text-blue-600 dark:text-blue-400 hover:bg-blue-600/10"
                     >
                       <Bot className="w-3.5 h-3.5" />
                       {showArPrimary ? "اسأل الـ AI على كودك" : "Ask AI to Check Code"}
@@ -1036,7 +1036,7 @@ ${tcSummary}`;
                     type="button"
                     size="sm"
                     onClick={() => handleRunCustomCode()}
-                    className="h-8 text-xs gap-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white"
+                    className="h-8 text-xs gap-1.5 bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     {showArPrimary ? "تشغيل كودك ❯" : "Run C Code ❯"}
@@ -1104,7 +1104,7 @@ ${tcSummary}`;
                     <div className="text-xs font-semibold text-slate-300 border-b border-slate-800 pb-2 flex items-center justify-between" dir="ltr">
                       <span>Output (stdout)</span>
                       {attempt.runResult && (
-                        <span className="font-mono text-[11px] text-emerald-400">
+                        <span className="font-mono text-[11px] text-sky-400">
                           {attempt.runResult.durationMs}ms
                         </span>
                       )}
@@ -1116,7 +1116,7 @@ ${tcSummary}`;
                           : "Click 'Run C Code' or any sample input to see Output immediately."}
                       </p>
                     ) : attempt.runResult.ok ? (
-                      <pre dir="ltr" className="text-xs font-mono text-emerald-300 whitespace-pre-wrap leading-relaxed text-left">
+                      <pre dir="ltr" className="text-xs font-mono text-sky-300 whitespace-pre-wrap leading-relaxed text-left">
                         {attempt.runResult.output || "(No output)"}
                       </pre>
                     ) : (
@@ -1139,7 +1139,7 @@ ${tcSummary}`;
                             key={idx}
                             className={`rounded-lg px-2.5 py-1.5 text-[11px] border flex items-center justify-between gap-2 ${
                               r.passed
-                                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                                ? "bg-emerald-500/15 border-emerald-500/40 text-sky-300"
                                 : "bg-rose-500/15 border-rose-500/40 text-rose-300"
                             }`}
                           >
@@ -1161,7 +1161,7 @@ ${tcSummary}`;
               {attempt.submitted && (
                 <div className="space-y-2.5 pt-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#04AA6D] dark:text-emerald-400 flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
                       <Sparkles className="w-4 h-4" />
                       {showBothLangs
                         ? "الحل النموذجي بلغة C مع الشرح التفاعلي باللغتين (English + عربي):"
@@ -1174,7 +1174,7 @@ ${tcSummary}`;
                       size="sm"
                       variant="outline"
                       onClick={handleLoadModelSolutionToEditor}
-                      className="gap-1.5 text-xs border-[#04AA6D]/40 text-[#04AA6D] hover:bg-[#04AA6D]/10"
+                      className="gap-1.5 text-xs border-blue-600/40 text-blue-600 dark:text-blue-400 hover:bg-blue-600/10"
                     >
                       <Copy className="w-3.5 h-3.5" />
                       {showArPrimary ? "تحميل الحل وتشغيله في المحرر" : "Load & Run Model Solution"}
@@ -1210,7 +1210,7 @@ ${tcSummary}`;
               <Button
                 size="lg"
                 onClick={handleSubmitModel}
-                className="gap-2 bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white px-8 shadow-md shadow-emerald-600/20"
+                className="gap-2 bg-blue-600 hover:bg-blue-700 text-white px-8 shadow-md shadow-blue-900/15"
               >
                 <CheckCircle2 className="w-5 h-5" />
                 {showArPrimary
@@ -1231,7 +1231,7 @@ ${tcSummary}`;
         <div className="space-y-4">
           <div className="glass-card rounded-2xl p-4 sm:p-5 border border-border/60 flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#04AA6D]" />
+              <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               {showArPrimary
                 ? "مراجعة سريعة — 20 سؤال اختيار من متعدد تغطي سكاشن لغة C (سكشن 5 إلى 11)"
                 : "Quick Review — 20 MCQs Covering C Sections 5–11"}
@@ -1261,7 +1261,7 @@ ${tcSummary}`;
           </div>
 
           {quizSubmitted && (
-            <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex items-center gap-3">
+            <div className="p-4 rounded-xl border border-blue-500/25 bg-emerald-500/10 flex items-center gap-3">
               <Award className="w-9 h-9 text-amber-500 shrink-0" />
               <div>
                 <div className="text-base font-extrabold text-foreground">
@@ -1299,7 +1299,7 @@ ${tcSummary}`;
                       if (!quizSubmitted && isSelected) {
                         styleCls = "border-primary bg-primary/12 text-primary font-semibold";
                       } else if (quizSubmitted) {
-                        if (isRight) styleCls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold";
+                        if (isRight) styleCls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-semibold";
                         else if (isSelected) styleCls = "border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300";
                         else styleCls = "border-border/40 opacity-65";
                       }
@@ -1341,7 +1341,7 @@ ${tcSummary}`;
                   setQuizSubmitted(true);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="gap-2 bg-[#04AA6D] hover:bg-[#059862] text-white px-8"
+                className="gap-2 bg-blue-600 hover:bg-blue-700 text-white px-8"
               >
                 <CheckCircle2 className="w-5 h-5" />
                 {showArPrimary ? "تصحيح المراجعة السريعة" : "Grade Quick Review"}

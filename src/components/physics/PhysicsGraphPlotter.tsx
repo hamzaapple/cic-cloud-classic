@@ -130,7 +130,7 @@ export function PhysicsGraphPlotter({
         {slopeBadge && (
           <span
             dir="ltr"
-            className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold"
+            className="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-mono text-[11px] font-bold"
           >
             {slopeBadge}
           </span>
@@ -274,7 +274,7 @@ export function PhysicsGraphPlotter({
               y1={mapY(lineY1)}
               x2={mapX(lineX2)}
               y2={mapY(lineY2)}
-              stroke="#10b981"
+              stroke="#60a5fa"
               strokeWidth="2.5"
             />
           )}
@@ -329,7 +329,7 @@ export function PhysicsGraphPlotter({
                 cx={mapX(pt.x)}
                 cy={mapY(pt.y)}
                 r="4.8"
-                fill="#34d399"
+                fill="#38bdf8"
                 stroke="#0d1117"
                 strokeWidth="1.8"
               />

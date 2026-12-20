@@ -53,6 +53,8 @@ import { PhysicsCustomCalculator } from "@/components/physics/PhysicsCustomCalcu
 import { PhysicsExamPaperTrainer } from "@/components/physics/PhysicsExamPaperTrainer";
 import { PhysicsCircuitBuilder } from "@/components/physics/PhysicsCircuitBuilder";
 import { PhysicsComprehensiveExam, type PhysicsExamAiSnapshot } from "@/components/physics/PhysicsComprehensiveExam";
+import { InteractiveExamGraphCanvas } from "@/components/physics/InteractiveExamGraphCanvas";
+import { buildExamScenario } from "@/lib/physics-exam-scenarios";
 
 const PHYSICS_COURSE_ID = "44fef7f7-f0a1-49af-b861-2407d3c9a6bd";
 const SIDEBAR_COLLAPSED_KEY = "cic_physics_lab_sidebar_collapsed_v1";
@@ -104,6 +106,8 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
   const [completedIds, setCompletedIds] = useState<string[]>(() => loadPhysicsLabCompletedIds());
   const [openVivaIdx, setOpenVivaIdx] = useState<number | null>(0);
   const [builderExpId, setBuilderExpId] = useState<PhysicsExperimentId>("voltmeter-rv");
+  const [practiceGraphSeed, setPracticeGraphSeed] = useState<number>(0);
+  const [showPracticeGraphSolution, setShowPracticeGraphSolution] = useState<boolean>(false);
   const [compExamTotal, setCompExamTotal] = useState<number>(() => {
     try {
       const raw = localStorage.getItem("cic_physics_comp_exam_scores_v2");
@@ -129,6 +133,15 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
   const experiment = PHYSICS_EXPERIMENTS[activeIdx];
   const prevExp = activeIdx > 0 ? PHYSICS_EXPERIMENTS[activeIdx - 1] : null;
   const nextExp = activeIdx < PHYSICS_EXPERIMENTS.length - 1 ? PHYSICS_EXPERIMENTS[activeIdx + 1] : null;
+
+  const practiceGraphScenario = useMemo(
+    () => (experiment.graphSpec.hasGraph ? buildExamScenario(experiment.id, practiceGraphSeed) : null),
+    [experiment.id, experiment.graphSpec.hasGraph, practiceGraphSeed]
+  );
+
+  useEffect(() => {
+    setShowPracticeGraphSolution(false);
+  }, [experiment.id, practiceGraphSeed]);
 
   useSeo(
     experimentId && experiment
@@ -276,13 +289,13 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
       <div className="p-3.5 border-b border-border/60 space-y-2.5">
         <div className="flex items-center justify-between text-xs">
           <span className="font-bold text-foreground">تقدمك في عملي الفيزياء</span>
-          <span className="font-mono font-bold text-[#04AA6D]" dir="ltr">
+          <span className="font-mono font-bold text-blue-600 dark:text-blue-400" dir="ltr">
             {completedIds.length} / {PHYSICS_EXPERIMENTS.length} ({progressPct}%)
           </span>
         </div>
         <div className="h-2 rounded-full bg-secondary overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#04AA6D] to-teal-400 transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-500 transition-all duration-500"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -316,15 +329,15 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
               onClick={() => goToExperiment(exp.id)}
               className={`w-full text-start px-3 py-2.5 rounded-xl text-xs transition-all flex items-start gap-2.5 cursor-pointer ${
                 isActive
-                  ? "bg-[#04AA6D] text-white shadow-md shadow-emerald-600/20"
+                  ? "bg-blue-600 text-white shadow-md shadow-blue-900/15"
                   : "hover:bg-secondary/80 text-foreground/90"
               }`}
             >
               <span className="mt-0.5 shrink-0">
                 {isDone ? (
-                  <CheckCircle2 className={`w-4 h-4 ${isActive ? "text-white" : "text-[#04AA6D]"}`} />
+                  <CheckCircle2 className={`w-4 h-4 ${isActive ? "text-white" : "text-blue-600 dark:text-blue-400"}`} />
                 ) : (
-                  <Circle className={`w-4 h-4 ${isActive ? "text-emerald-100" : "text-muted-foreground/50"}`} />
+                  <Circle className={`w-4 h-4 ${isActive ? "text-blue-100" : "text-muted-foreground/50"}`} />
                 )}
               </span>
               <div className="min-w-0 flex-1">
@@ -334,7 +347,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                 <div
                   dir="ltr"
                   className={`text-[10px] font-mono truncate mt-0.5 ${
-                    isActive ? "text-emerald-50/90" : "text-muted-foreground"
+                    isActive ? "text-blue-50/90" : "text-muted-foreground"
                   }`}
                 >
                   {exp.shortTitleEn}
@@ -354,7 +367,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
             onClick={() => openBuilderFor(experiment.id)}
             className={`w-full text-start px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
               mode === "builder"
-                ? "bg-[#04AA6D] text-white"
+                ? "bg-blue-600 text-white"
                 : "bg-cyan-500/12 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300"
             }`}
           >
@@ -371,8 +384,8 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
             }}
             className={`w-full text-start px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
               mode === "exampaper"
-                ? "bg-[#04AA6D] text-white"
-                : "bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                ? "bg-blue-600 text-white"
+                : "bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-700 dark:text-sky-300"
             }`}
           >
             <FileCheck2 className="w-4 h-4 shrink-0" />
@@ -388,7 +401,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
             }}
             className={`w-full text-start px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
               mode === "cheatsheet"
-                ? "bg-[#04AA6D] text-white"
+                ? "bg-blue-600 text-white"
                 : "bg-secondary/50 hover:bg-secondary text-foreground"
             }`}
           >
@@ -405,7 +418,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
             }}
             className={`w-full text-start px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
               mode === "calculator"
-                ? "bg-[#04AA6D] text-white"
+                ? "bg-blue-600 text-white"
                 : "bg-secondary/50 hover:bg-secondary text-foreground"
             }`}
           >
@@ -432,7 +445,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
   return (
     <div className="min-h-screen pb-20 pt-20 sm:pt-24 px-3 sm:px-6 max-w-[1440px] mx-auto" dir="rtl">
       {/* Top Hero Header */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5 mb-5 border border-[#04AA6D]/30 bg-gradient-to-l from-[#04AA6D]/[0.08] via-background to-primary/[0.05]">
+      <div className="glass-card rounded-2xl p-4 sm:p-5 mb-5 border border-blue-600/30 bg-gradient-to-l from-blue-600/[0.06] via-background to-slate-500/[0.04]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -444,13 +457,13 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                 العودة لمقرر الفيزياء (BS 121)
               </Link>
               <span className="text-muted-foreground/50">•</span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600/15 text-blue-600 dark:text-blue-400">
                 <Sparkles className="w-3 h-3" />
                 معمل CIC التفاعلي للفيزياء العملية — سنة أولى (4 تجارب)
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-display font-extrabold flex items-center gap-2.5 text-foreground">
-              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#04AA6D] to-teal-600 text-white flex items-center justify-center shadow-md shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
                 <FlaskConical className="w-5 h-5" />
               </span>
               معمل عملي الفيزياء مع CIC! (BS 121)
@@ -471,7 +484,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                 }}
                 className="hidden lg:inline-flex gap-1.5"
               >
-                <PanelRightOpen className="w-4 h-4 text-[#04AA6D]" />
+                <PanelRightOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 إظهار القائمة
               </Button>
             )}
@@ -496,7 +509,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "experiment"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -508,7 +521,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                 onClick={() => openBuilderFor(experiment.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "builder"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -524,7 +537,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "exampaper"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -540,7 +553,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "cheatsheet"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -583,7 +596,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
       {/* Main Split Layout with Slideable Right Sidebar */}
       <SlideableRightSidebar
         title="تجارب عملي الفيزياء (4)"
-        icon={<Layers className="w-4 h-4 text-[#04AA6D] shrink-0" />}
+        icon={<Layers className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />}
         desktopCollapsed={desktopSidebarCollapsed}
         onDesktopCollapsedChange={handleDesktopSidebarCollapsedChange}
         mobileOpen={sidebarOpen}
@@ -611,7 +624,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                       toggleCompleted(experiment.id);
                     }}
                     className={`h-7 text-xs gap-1.5 rounded-full ${
-                      completedSet.has(experiment.id) ? "bg-[#04AA6D] hover:bg-[#059862] text-white" : ""
+                      completedSet.has(experiment.id) ? "bg-blue-600 hover:bg-blue-700 text-white" : ""
                     }`}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
@@ -632,11 +645,11 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
               {/* Conceptual Summary Banner */}
               <div
                 dir={isAr ? "rtl" : "ltr"}
-                className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-foreground/95 leading-relaxed"
+                className="rounded-xl bg-emerald-500/10 border border-blue-500/25 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-foreground/95 leading-relaxed"
               >
-                <Lightbulb className="w-4 h-4 text-[#04AA6D] dark:text-emerald-400 shrink-0 mt-0.5" />
+                <Lightbulb className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold text-[#04AA6D] dark:text-emerald-400 me-1.5">
+                  <span className="font-bold text-blue-600 dark:text-blue-400 me-1.5">
                     {isAr ? "الخلاصة ببساطة:" : "Core Idea:"}
                   </span>
                   <span>{isAr ? experiment.conceptSummaryAr : experiment.conceptSummaryEn}</span>
@@ -662,7 +675,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                   <Button
                     size="sm"
                     onClick={() => goToExperiment(nextExp.id)}
-                    className="gap-1 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white"
+                    className="gap-1 text-xs bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     التجربة التالية
                     <ChevronLeft className="w-4 h-4" />
@@ -689,7 +702,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                 <div className="lg:col-span-6 space-y-4" dir={isAr ? "rtl" : "ltr"}>
                   <div className="space-y-1.5">
                     <h3 className="text-base font-bold flex items-center gap-2 text-foreground">
-                      <span className="w-1.5 h-5 rounded-full bg-[#04AA6D]" />
+                      <span className="w-1.5 h-5 rounded-full bg-blue-600" />
                       {isAr ? "الغرض من التجربة (Objective)" : "Objective (Aim)"}
                     </h3>
                     <p className="text-sm text-foreground/90 leading-relaxed">
@@ -699,7 +712,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
 
                   <div className="space-y-2">
                     <h3 className="text-base font-bold flex items-center gap-2 text-foreground">
-                      <Wrench className="w-4 h-4 text-[#04AA6D]" />
+                      <Wrench className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                       {isAr ? "الأدوات المستخدمة (Components)" : "Apparatus & Components"}
                     </h3>
                     <ul className="space-y-1.5 ps-5 list-disc text-sm text-foreground/90">
@@ -721,7 +734,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                     type="button"
                     size="sm"
                     onClick={() => openBuilderFor(experiment.id)}
-                    className="w-full gap-2 bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white text-xs font-bold shadow-sm"
+                    className="w-full gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm"
                   >
                     <Cable className="w-4 h-4" />
                     {isAr
@@ -734,7 +747,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
               {/* STEP-BY-STEP THEORY & DERIVATION */}
               <div className="pt-4 border-t border-border/50 space-y-3">
                 <h3 className="text-base sm:text-lg font-bold flex items-center gap-2 text-foreground">
-                  <Sigma className="w-5 h-5 text-[#04AA6D]" />
+                  <Sigma className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                   {isAr ? "النظرية واستنتاج القانون خطوة بخطوة (Theory)" : "Theory & Step-by-Step Derivation"}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -749,7 +762,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                       </div>
                       <div
                         dir="ltr"
-                        className="rounded-lg bg-[#0d1117] text-emerald-300 font-mono text-xs sm:text-[13px] font-bold px-3 py-2 border border-slate-700/80 overflow-x-auto"
+                        className="rounded-lg bg-[#0d1117] text-sky-300 font-mono text-xs sm:text-[13px] font-bold px-3 py-2 border border-slate-700/80 overflow-x-auto"
                       >
                         {step.formula}
                       </div>
@@ -765,9 +778,9 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                   {experiment.keyEquations.map((eq, i) => (
                     <div
                       key={i}
-                      className="rounded-xl bg-[#04AA6D]/10 border border-[#04AA6D]/30 p-3 space-y-1"
+                      className="rounded-xl bg-blue-600/10 border border-blue-600/30 p-3 space-y-1"
                     >
-                      <div className="text-[11px] font-bold text-[#04AA6D] dark:text-emerald-400">
+                      <div className="text-[11px] font-bold text-blue-600 dark:text-blue-400">
                         {isAr ? eq.labelAr : eq.labelEn}
                       </div>
                       <div dir="ltr" className="font-mono text-xs font-extrabold text-foreground">
@@ -785,7 +798,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
               <div className="pt-4 border-t border-border/50 grid grid-cols-1 lg:grid-cols-12 gap-5">
                 <div className="lg:col-span-7 space-y-2.5" dir={isAr ? "rtl" : "ltr"}>
                   <h3 className="text-base font-bold flex items-center gap-2">
-                    <span className="w-1.5 h-5 rounded-full bg-[#04AA6D]" />
+                    <span className="w-1.5 h-5 rounded-full bg-blue-600" />
                     {isAr ? "الخطوات العملية داخل المعمل (Practical Steps)" : "Lab Procedure (Practical Steps)"}
                   </h3>
                   <ol className="space-y-1.5 ps-5 list-decimal text-xs sm:text-sm text-foreground/90 leading-relaxed">
@@ -797,7 +810,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
 
                 <div className="lg:col-span-5 space-y-2.5">
                   <h3 className="text-base font-bold flex items-center gap-2">
-                    <LineChart className="w-4 h-4 text-[#04AA6D]" />
+                    <LineChart className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                     {isAr ? "مواصفات الرسم البياني والميل" : "Graph & Slope Specification"}
                   </h3>
                   {experiment.graphSpec.hasGraph ? (
@@ -815,7 +828,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                         </span>
                       </div>
                       <div className="pt-2 border-t border-border/60 space-y-1">
-                        <div className="font-bold text-[#04AA6D] dark:text-emerald-400">
+                        <div className="font-bold text-blue-600 dark:text-blue-400">
                           {isAr ? experiment.graphSpec.slopeAr : experiment.graphSpec.slopeEn}
                         </div>
                         {experiment.graphSpec.yInterceptAr && (
@@ -847,6 +860,95 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                 </div>
               </div>
 
+              {/* INTERACTIVE MILLIMETER GRAPH PRACTICE STUDIO (Plot + Freehand Pen & Ruler!) */}
+              {practiceGraphScenario && practiceGraphScenario.graphConfig && (
+                <div className="pt-4 border-t border-border/50 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-base font-bold flex items-center gap-2 text-foreground">
+                        <LineChart className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                        {isAr
+                          ? "تدرّب على الرسم البياني بنفسك (ورق مليمتري + قلم ومسطرة)"
+                          : "Practice Drawing the Graph Yourself (Millimeter Paper + Pen & Ruler)"}
+                      </h3>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {isAr
+                          ? "نقّط القراءات أو ارسم الخط المستقيم بيدك بالمسطرة، ثم قارن رسمك بالخط النموذجي ومثلث الميل!"
+                          : "Plot points or sketch with the pen & straight-edge ruler, then compare with the exact best-fit line!"}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={showPracticeGraphSolution ? "default" : "outline"}
+                        onClick={() => {
+                          playClickSfx();
+                          setShowPracticeGraphSolution((v) => !v);
+                        }}
+                        className="h-8 text-xs"
+                      >
+                        {showPracticeGraphSolution
+                          ? isAr
+                            ? "إخفاء الخط النموذجي"
+                            : "Hide Model Line"
+                          : isAr
+                            ? "مقارنة بالخط النموذجي والميل"
+                            : "Compare with Model Line"}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          playClickSfx();
+                          setPracticeGraphSeed((s) => s + 1);
+                        }}
+                        className="h-8 text-xs"
+                      >
+                        {isAr ? "قراءات جديدة" : "New Readings"}
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Mini Sample Table to Plot */}
+                  <div className="overflow-x-auto rounded-xl border border-border/60 bg-background/70">
+                    <table className="w-full text-xs text-center font-mono" dir="ltr">
+                      <thead className="bg-secondary/60 text-foreground font-bold">
+                        <tr>
+                          {practiceGraphScenario.tableHeaders.map((h, i) => (
+                            <th key={i} className="py-1.5 px-3">
+                              {h.replace(" — أكمل", "")}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/40">
+                        {practiceGraphScenario.tableRows.map((r, idx) => (
+                          <tr key={idx}>
+                            {r.given.map((g, gi) => (
+                              <td key={gi} className="py-1.5 px-3 font-semibold">
+                                {g}
+                              </td>
+                            ))}
+                            <td className="py-1.5 px-3 font-bold text-blue-600 dark:text-blue-400">
+                              {r.expected}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <InteractiveExamGraphCanvas
+                    scenario={practiceGraphScenario}
+                    isAr={isAr}
+                    submitted={showPracticeGraphSolution}
+                    resetToken={practiceGraphSeed}
+                  />
+                </div>
+              )}
+
               {/* EXAM TRAPS */}
               <div className="pt-4 border-t border-border/50 space-y-2.5">
                 <h3 className="text-base font-bold flex items-center gap-2 text-amber-600 dark:text-amber-400">
@@ -876,7 +978,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
             <div className="glass-card rounded-2xl p-5 sm:p-6 border border-border/60 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-base sm:text-lg font-bold flex items-center gap-2 text-foreground">
-                  <HelpCircle className="w-5 h-5 text-[#04AA6D]" />
+                  <HelpCircle className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                   {isAr
                     ? "أسئلة على التجربة من الكراسة (مع الإجابات النموذجية)"
                     : "Lab Manual Questions on This Experiment (with Model Answers)"}
@@ -904,7 +1006,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           {vq.fromManual && (
-                            <span className="px-2 py-0.5 rounded-full bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400 text-[10px] font-bold shrink-0">
+                            <span className="px-2 py-0.5 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-400 text-[10px] font-bold shrink-0">
                               {isAr ? "من الكراسة" : "Manual"}
                             </span>
                           )}
@@ -923,7 +1025,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                           dir={isAr ? "rtl" : "ltr"}
                           className="px-4 pb-3.5 pt-2 border-t border-border/50 text-xs sm:text-sm text-foreground/90 leading-relaxed bg-background/60"
                         >
-                          <strong className="text-[#04AA6D] me-1">{isAr ? "الإجابة:" : "Answer:"}</strong>
+                          <strong className="text-blue-600 dark:text-blue-400 me-1">{isAr ? "الإجابة:" : "Answer:"}</strong>
                           {isAr ? vq.aAr : vq.aEn}
                         </div>
                       )}
@@ -946,7 +1048,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
               </Button>
               <Button
                 onClick={handleCompleteAndNext}
-                className="gap-2 bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white shadow-md shadow-emerald-600/20 text-xs sm:text-sm"
+                className="gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-900/15 text-xs sm:text-sm"
               >
                 {!completedSet.has(experiment.id) && (
                   <span
@@ -981,11 +1083,11 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
         {/* ==================== ONE-PAGE EXAM NIGHT CHEAT SHEET MODE ==================== */}
         {mode === "cheatsheet" && (
           <div className="space-y-5">
-            <div className="glass-card rounded-2xl p-5 sm:p-6 border border-[#04AA6D]/35 space-y-4">
+            <div className="glass-card rounded-2xl p-5 sm:p-6 border border-blue-600/35 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-xl font-display font-extrabold flex items-center gap-2">
-                    <FileSpreadsheet className="w-5 h-5 text-[#04AA6D]" />
+                    <FileSpreadsheet className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                     ورقة ليلة امتحان عملي الفيزياء — الـ 4 تجارب في صفحة واحدة!
                   </h2>
                   <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
@@ -998,7 +1100,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
               {/* Master Comparison Table */}
               <div className="overflow-x-auto rounded-xl border border-border/70">
                 <table className="w-full text-xs border-collapse">
-                  <thead className="bg-[#04AA6D]/15 text-foreground font-bold">
+                  <thead className="bg-blue-600/15 text-foreground font-bold">
                     <tr>
                       <th className="px-3 py-2.5 text-start border-b border-border/70">التجربة</th>
                       <th className="px-3 py-2.5 text-start border-b border-border/70">القانون الأساسي</th>
@@ -1033,7 +1135,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                       <td className="px-3 py-2.5 font-mono" dir="ltr">I = V/R = K·θ ⇒ θ = (1/K)·I</td>
                       <td className="px-3 py-2.5 font-mono" dir="ltr">Y: θ (deg) vs X: I (×10⁻⁴ A)</td>
                       <td className="px-3 py-2.5">
-                        <span className="font-mono font-bold text-[#04AA6D]" dir="ltr">Slope = 1/K ⇒ K = 1/Slope</span>
+                        <span className="font-mono font-bold text-blue-600 dark:text-blue-400" dir="ltr">Slope = 1/K ⇒ K = 1/Slope</span>
                         <br />
                         <span className="text-[11px] text-muted-foreground">الريوستات = مجزّئ جهد (Potential Divider)</span>
                       </td>
@@ -1044,7 +1146,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                       <td className="px-3 py-2.5 font-mono" dir="ltr">V = R · I  (T = const)</td>
                       <td className="px-3 py-2.5 font-mono" dir="ltr">Y: V (V) vs X: I (A أو ×10⁻³)</td>
                       <td className="px-3 py-2.5">
-                        <span className="font-mono font-bold text-[#04AA6D]" dir="ltr">Slope = ΔV/ΔI = R</span>
+                        <span className="font-mono font-bold text-blue-600 dark:text-blue-400" dir="ltr">Slope = ΔV/ΔI = R</span>
                         <br />
                         <span className="text-[11px] text-muted-foreground">خط مستقيم من الأصل = تحقق قانون أوم</span>
                       </td>
@@ -1081,7 +1183,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                         <button
                           type="button"
                           onClick={() => goToExperiment(exp.id)}
-                          className="text-[11px] font-bold text-[#04AA6D] hover:underline cursor-pointer"
+                          className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                         >
                           افتح المحاكي ←
                         </button>

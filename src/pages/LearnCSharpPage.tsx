@@ -86,10 +86,10 @@ const LEGACY_LESSON_ALIASES: Record<string, string> = {
 };
 
 const GROUP_ACCENTS: Record<string, string> = {
-  "C# Tutorial": "from-emerald-500 to-teal-500",
+  "C# Tutorial": "from-blue-600 to-indigo-500",
   "C# Methods": "from-violet-500 to-purple-500",
   "C# Classes": "from-blue-500 to-cyan-500",
-  "CS 210 — Lec 12": "from-emerald-600 to-teal-600",
+  "CS 210 — Lec 12": "from-slate-600 to-blue-600",
   "C# Errors": "from-rose-500 to-red-500",
   "C# Problem Solving": "from-amber-500 to-orange-500",
   "C# Data Structures": "from-indigo-500 to-blue-500",
@@ -574,7 +574,7 @@ export default function LearnCSharpPage() {
   return (
     <div className="min-h-screen pb-16 pt-20 sm:pt-24 px-3 sm:px-6 max-w-[1440px] mx-auto" dir="rtl">
       {/* Top Learning Path Hero Header */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5 mb-5 border border-[#04AA6D]/30 bg-gradient-to-l from-[#04AA6D]/[0.08] via-background to-primary/[0.05]">
+      <div className="glass-card rounded-2xl p-4 sm:p-5 mb-5 border border-blue-600/30 bg-gradient-to-l from-blue-600/[0.06] via-background to-slate-500/[0.04]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -586,13 +586,13 @@ export default function LearnCSharpPage() {
                 العودة لمقرر OOP (CS 210)
               </Link>
               <span className="text-muted-foreground/50">•</span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600/15 text-blue-600 dark:text-blue-400">
                 <Sparkles className="w-3 h-3" />
                 مسار CIC التفاعلي للـ C# و OOP
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-display font-extrabold flex items-center gap-2.5 text-foreground">
-              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#04AA6D] to-teal-600 text-white flex items-center justify-center shadow-md shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
                 <Code2 className="w-5 h-5" />
               </span>
               تعلم سي شارب مع CIC!
@@ -615,7 +615,7 @@ export default function LearnCSharpPage() {
                 }}
                 className="hidden lg:inline-flex gap-1.5"
               >
-                <PanelRightOpen className="w-4 h-4 text-[#04AA6D]" />
+                <PanelRightOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 إظهار الفهرس
               </Button>
             )}
@@ -642,7 +642,7 @@ export default function LearnCSharpPage() {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "learn"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -654,7 +654,7 @@ export default function LearnCSharpPage() {
                 onClick={() => openExerciseArena(lesson?.exerciseTopic || activeExerciseTopic)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "exercises"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -699,7 +699,7 @@ export default function LearnCSharpPage() {
       {/* Loading / Error State */}
       {!bundle && !bundleError && (
         <div className="glass-card rounded-2xl p-12 text-center space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin text-[#04AA6D] mx-auto" />
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600 dark:text-blue-400 mx-auto" />
           <p className="text-sm font-medium text-muted-foreground">
             جاري تحميل منهج C# التفاعلي الكامل (137 درساً و 438 تمريناً عملياً)...
           </p>
@@ -741,7 +741,7 @@ export default function LearnCSharpPage() {
       {bundle && mode !== "exercises" && (
         <SlideableRightSidebar
           title={`فهرس الدروس (${lessons.length})`}
-          icon={<Layers className="w-4 h-4 text-[#04AA6D] shrink-0" />}
+          icon={<Layers className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />}
           desktopCollapsed={desktopSidebarCollapsed}
           onDesktopCollapsedChange={handleDesktopSidebarCollapsedChange}
           mobileOpen={sidebarOpen}
@@ -756,7 +756,7 @@ export default function LearnCSharpPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         {isInSyllabus ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#04AA6D] text-white shadow-sm">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600 text-white shadow-sm">
                             <BookMarked className="w-3 h-3" />
                             ضمن منهج CS 210
                           </span>
@@ -783,7 +783,7 @@ export default function LearnCSharpPage() {
                           <button
                             type="button"
                             onClick={() => goToLesson("oop")}
-                            className="text-[11px] font-bold text-[#04AA6D] hover:underline cursor-pointer"
+                            className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                           >
                             العودة لمنهج CS 210 ←
                           </button>
@@ -800,7 +800,7 @@ export default function LearnCSharpPage() {
                           <button
                             type="button"
                             onClick={() => openExerciseArena(lesson.exerciseTopic!)}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400 hover:bg-[#04AA6D]/25 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600/25 transition-colors cursor-pointer"
                           >
                             <ListChecks className="w-3 h-3" />
                             تمارين الدرس ({exerciseCountByTopic[lesson.exerciseTopic] || 0})
@@ -815,7 +815,7 @@ export default function LearnCSharpPage() {
                           }}
                           className={`h-7 text-xs gap-1.5 rounded-full ${
                             completedIds.includes(lesson.id)
-                              ? "bg-[#04AA6D] hover:bg-[#059862] text-white"
+                              ? "bg-blue-600 hover:bg-blue-700 text-white"
                               : ""
                           }`}
                         >
@@ -858,7 +858,7 @@ export default function LearnCSharpPage() {
                           <Button
                             size="sm"
                             onClick={() => goToLesson(nextLesson.id)}
-                            className="gap-1 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white"
+                            className="gap-1 text-xs bg-blue-600 hover:bg-blue-700 text-white"
                           >
                             الدرس التالي
                             <ChevronLeft className="w-4 h-4" />
@@ -878,7 +878,7 @@ export default function LearnCSharpPage() {
                         <div
                           className={`h-full rounded-full transition-all duration-300 ${
                             isInSyllabus
-                              ? "bg-gradient-to-r from-[#04AA6D] to-teal-400"
+                              ? "bg-gradient-to-r from-blue-600 to-sky-500"
                               : "bg-gradient-to-r from-amber-500 to-orange-400"
                           }`}
                           style={{
@@ -940,7 +940,7 @@ export default function LearnCSharpPage() {
                         <Button
                           size="sm"
                           onClick={handleCompleteAndNext}
-                          className="gap-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white"
+                          className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white"
                         >
                           <Trophy className="w-4 h-4" />
                           تقدّم للاختبار الشامل (25 سؤال OOP)
@@ -975,7 +975,7 @@ export default function LearnCSharpPage() {
                     {nextLesson ? (
                       <Button
                         onClick={handleCompleteAndNext}
-                        className="gap-2 bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white shadow-md shadow-emerald-600/20 text-xs sm:text-sm"
+                        className="gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-900/15 text-xs sm:text-sm"
                       >
                         {!completedIdSet.has(lesson.id) && (
                           <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-mono" dir="ltr">
@@ -1009,7 +1009,7 @@ export default function LearnCSharpPage() {
                   <div className="p-4 sm:p-5 border-b border-border/60 flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h2 className="text-lg font-bold flex items-center gap-2">
-                        <Terminal className="w-5 h-5 text-[#04AA6D]" />
+                        <Terminal className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                         مختبر C# الحر — CIC Compiler Sandbox
                       </h2>
                       <p className="text-xs text-muted-foreground mt-0.5">
@@ -1037,7 +1037,7 @@ export default function LearnCSharpPage() {
                       <Button
                         size="sm"
                         onClick={handleRunFreeCode}
-                        className="h-8 text-xs gap-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white"
+                        className="h-8 text-xs gap-1.5 bg-blue-600 hover:bg-blue-700 text-white"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
                         تشغيل الكود
@@ -1058,7 +1058,7 @@ export default function LearnCSharpPage() {
                       />
                       {freeCode.includes("Console.ReadLine") && (
                         <div className="mt-3 pt-3 border-t border-slate-800">
-                          <label className="text-[11px] text-emerald-400 block mb-1">Console.ReadLine Input:</label>
+                          <label className="text-[11px] text-sky-400 block mb-1">Console.ReadLine Input:</label>
                           <textarea
                             dir="ltr"
                             rows={2}
@@ -1072,12 +1072,12 @@ export default function LearnCSharpPage() {
                     <div className="xl:col-span-5 bg-[#161b22] p-4 min-h-[260px]">
                       <div className="text-xs font-semibold text-slate-300 border-b border-slate-800 pb-2 mb-3 flex items-center justify-between">
                         <span>النتيجة (Output)</span>
-                        {freeResult && <span className="font-mono text-emerald-400">{freeResult.durationMs}ms</span>}
+                        {freeResult && <span className="font-mono text-sky-400">{freeResult.durationMs}ms</span>}
                       </div>
                       {!freeResult ? (
                         <p className="text-xs text-slate-400 py-8 text-center">اضغط «تشغيل الكود» لتنفيذ البرنامج هنا.</p>
                       ) : freeResult.ok ? (
-                        <pre dir="ltr" className="text-xs sm:text-[13px] font-mono text-emerald-300 whitespace-pre-wrap">
+                        <pre dir="ltr" className="text-xs sm:text-[13px] font-mono text-sky-300 whitespace-pre-wrap">
                           {freeResult.output || "(No output)"}
                         </pre>
                       ) : (
@@ -1127,7 +1127,7 @@ export default function LearnCSharpPage() {
                     </div>
 
                     {quizSubmitted && (
-                      <div className="mt-4 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
+                      <div className="mt-4 p-4 rounded-xl border border-blue-500/25 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
                           <Award className="w-10 h-10 text-amber-500 shrink-0" />
                           <div>
@@ -1170,7 +1170,7 @@ export default function LearnCSharpPage() {
                                 styleCls = "border-primary bg-primary/12 text-primary font-semibold";
                               } else if (quizSubmitted) {
                                 if (isRight) {
-                                  styleCls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold";
+                                  styleCls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-semibold";
                                 } else if (isSelected) {
                                   styleCls = "border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300";
                                 } else {
@@ -1216,7 +1216,7 @@ export default function LearnCSharpPage() {
                           setQuizSubmitted(true);
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
-                        className="gap-2 bg-[#04AA6D] hover:bg-[#059862] text-white px-8"
+                        className="gap-2 bg-blue-600 hover:bg-blue-700 text-white px-8"
                       >
                         <CheckCircle2 className="w-5 h-5" />
                         تصحيح الاختبار وعرض النتيجة

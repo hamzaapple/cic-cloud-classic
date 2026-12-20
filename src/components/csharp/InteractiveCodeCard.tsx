@@ -122,12 +122,12 @@ export function InteractiveCodeCard({
   return (
     <div
       dir={textDir}
-      className="rounded-2xl bg-secondary/40 border border-border/70 p-4 space-y-3 hover:border-[#04AA6D]/40 transition-colors"
+      className="rounded-2xl bg-secondary/40 border border-border/70 p-4 space-y-3 hover:border-blue-600/40 transition-colors"
     >
       {/* Top Card Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="font-bold text-sm text-foreground flex items-center gap-1.5">
-          <Code2 className="w-4 h-4 text-[#04AA6D] shrink-0" />
+          <Code2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
           <span>{title}</span>
           {lineCount >= 5 && (
             <span
@@ -171,7 +171,7 @@ export function InteractiveCodeCard({
         />
       )}
 
-      {/* Syntax-Highlighted Code Block with W3 #04AA6D Left Border & Step Badges */}
+      {/* Syntax-Highlighted Code Block with W3 #2563eb Left Border & Step Badges */}
       {code && (
         <HighlightedCodeBlock
           code={code}
@@ -179,7 +179,7 @@ export function InteractiveCodeCard({
           highlightedLines={highlightedLines}
           stepBadges={stepBadges}
           onLineClick={steps.length > 0 ? handleCodeLineClick : undefined}
-          className="border border-slate-700/80 border-s-4 border-s-[#04AA6D]"
+          className="border border-slate-700/80 border-s-4 border-s-[#2563eb]"
         />
       )}
 
@@ -190,7 +190,7 @@ export function InteractiveCodeCard({
             <button
               type="button"
               onClick={onTryIt}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold shadow-sm transition-all hover:scale-[1.01] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all hover:scale-[1.01] cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               {isAr ? "جرّب وعدّل » (Try it)" : "Try it Yourself »"}
@@ -200,7 +200,7 @@ export function InteractiveCodeCard({
             <button
               type="button"
               onClick={onQuickRun}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-background hover:bg-emerald-500/10 text-foreground hover:text-[#04AA6D] border border-border/70 hover:border-[#04AA6D]/50 text-xs font-bold transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-background hover:bg-emerald-500/10 text-foreground hover:text-blue-600 dark:text-blue-400 border border-border/70 hover:border-blue-600/50 text-xs font-bold transition-all cursor-pointer"
             >
               <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500/30" />
               {isAr ? "تشغيل سريع هنا" : "Quick Run"}
@@ -217,7 +217,7 @@ export function InteractiveCodeCard({
         >
           <div className="px-3 py-1.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between gap-2 text-[11px]">
             <span className="flex items-center gap-1.5 font-semibold text-slate-300">
-              <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+              <Terminal className="w-3.5 h-3.5 text-sky-400" />
               <span>Output</span>
               <span className="text-slate-500 font-mono">({inlineRun.result.durationMs}ms)</span>
               {inlineRun.stdinUsed && (
@@ -239,7 +239,7 @@ export function InteractiveCodeCard({
           </div>
           <div className="p-3 font-mono text-xs sm:text-[13px] whitespace-pre-wrap leading-relaxed">
             {inlineRun.result.ok ? (
-              <span className="text-emerald-300">
+              <span className="text-sky-300">
                 {inlineRun.result.output || "(لا يوجد مخرجات نصية — تم التنفيذ بنجاح)"}
               </span>
             ) : (
@@ -253,7 +253,7 @@ export function InteractiveCodeCard({
       {steps.length >= 2 && (
         <div
           dir={isAr ? "rtl" : "ltr"}
-          className="rounded-xl border border-[#04AA6D]/25 bg-background/80 overflow-hidden"
+          className="rounded-xl border border-blue-600/25 bg-background/80 overflow-hidden"
         >
           <button
             type="button"
@@ -262,10 +262,10 @@ export function InteractiveCodeCard({
               setActiveStepIdx(null);
             }}
             aria-expanded={stepsExpanded}
-            className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-start hover:bg-[#04AA6D]/[0.06] transition-colors cursor-pointer"
+            className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-start hover:bg-blue-600/[0.06] transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <ListChecks className="w-4 h-4 text-[#04AA6D] shrink-0" />
+              <ListChecks className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
               <span className="text-xs sm:text-sm font-bold text-foreground">
                 {isAr
                   ? `شرح الكود خطوة بخطوة (${steps.length} خطوات)`
@@ -278,7 +278,7 @@ export function InteractiveCodeCard({
               </span>
             </div>
             <ChevronDown
-              className={`w-4 h-4 text-[#04AA6D] shrink-0 transition-transform duration-200 ${
+              className={`w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 transition-transform duration-200 ${
                 stepsExpanded ? "rotate-180" : ""
               }`}
             />
@@ -297,15 +297,15 @@ export function InteractiveCodeCard({
                     onClick={() => setActiveStepIdx((prev) => (prev === idx ? null : idx))}
                     className={`w-full text-start rounded-xl px-3 py-2 border transition-all flex items-start gap-2.5 cursor-pointer ${
                       isFocused
-                        ? "bg-[#04AA6D]/12 border-[#04AA6D]/60 shadow-sm"
-                        : "bg-secondary/35 border-border/50 hover:border-[#04AA6D]/40 hover:bg-secondary/60"
+                        ? "bg-blue-600/12 border-blue-600/60 shadow-sm"
+                        : "bg-secondary/35 border-border/50 hover:border-blue-600/40 hover:bg-secondary/60"
                     }`}
                   >
                     <span
                       className={`mt-0.5 w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 transition-colors ${
                         isFocused
-                          ? "bg-[#04AA6D] text-white"
-                          : "bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400"
+                          ? "bg-blue-600 text-white"
+                          : "bg-blue-600/15 text-blue-600 dark:text-blue-400"
                       }`}
                     >
                       {idx + 1}
@@ -331,7 +331,7 @@ export function InteractiveCodeCard({
                           dir="ltr"
                           className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md border ${
                             isFocused
-                              ? "bg-[#04AA6D] text-white border-[#04AA6D]"
+                              ? "bg-blue-600 text-white border-blue-600"
                               : "bg-background text-muted-foreground border-border/70"
                           }`}
                         >

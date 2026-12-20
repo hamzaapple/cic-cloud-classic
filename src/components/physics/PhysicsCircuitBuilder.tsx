@@ -952,10 +952,10 @@ export function PhysicsCircuitBuilder({
     <div className="space-y-4">
       {/* Header & Experiment Selector (hidden or compact in embedded Exam Mode) */}
       {!embeddedExamMode ? (
-        <div className="glass-card rounded-2xl p-4 sm:p-5 border border-[#04AA6D]/35 bg-gradient-to-l from-[#04AA6D]/[0.08] via-background to-cyan-500/[0.04] space-y-4">
+        <div className="glass-card rounded-2xl p-4 sm:p-5 border border-blue-600/35 bg-gradient-to-l from-[#2563eb]/[0.08] via-background to-cyan-500/[0.04] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400 text-[11px] font-bold mb-1">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-400 text-[11px] font-bold mb-1">
                 <Sparkles className="w-3.5 h-3.5" />
                 {isAr ? "ورشة تركيب ورسم الدوائر بنفسك" : "Hands-On Circuit Builder & Exam Sketch Pad"}
               </div>
@@ -981,7 +981,7 @@ export function PhysicsCircuitBuilder({
                 }}
                 className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                   activeTab === "wire"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -996,7 +996,7 @@ export function PhysicsCircuitBuilder({
                 }}
                 className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                   activeTab === "draw"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -1022,7 +1022,7 @@ export function PhysicsCircuitBuilder({
                   }}
                   className={`px-3 py-2.5 rounded-xl border text-start transition-all cursor-pointer ${
                     active
-                      ? "bg-[#04AA6D] text-white border-[#04AA6D] shadow-md shadow-emerald-600/20"
+                      ? "bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-900/15"
                       : "bg-secondary/40 hover:bg-secondary border-border/60 text-foreground"
                   }`}
                 >
@@ -1032,7 +1032,7 @@ export function PhysicsCircuitBuilder({
                   <div
                     dir="ltr"
                     className={`text-[10px] font-mono truncate mt-0.5 ${
-                      active ? "text-emerald-100" : "text-muted-foreground"
+                      active ? "text-blue-100" : "text-muted-foreground"
                     }`}
                   >
                     {exp.shortTitleEn}
@@ -1053,7 +1053,7 @@ export function PhysicsCircuitBuilder({
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeTab === "wire"
-                  ? "bg-[#04AA6D] text-white shadow-sm"
+                  ? "bg-blue-600 text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -1068,7 +1068,7 @@ export function PhysicsCircuitBuilder({
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeTab === "draw"
-                  ? "bg-[#04AA6D] text-white shadow-sm"
+                  ? "bg-blue-600 text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -1086,7 +1086,7 @@ export function PhysicsCircuitBuilder({
           <div className="xl:col-span-3 glass-card rounded-2xl p-4 border border-border/60 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs sm:text-sm font-bold flex items-center gap-1.5 text-foreground">
-                <Layers className="w-4 h-4 text-[#04AA6D]" />
+                <Layers className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 {isAr ? "صندوق المكوّنات (اضغط للإضافة)" : "Component Kit (Click to Add)"}
               </h3>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
@@ -1105,7 +1105,7 @@ export function PhysicsCircuitBuilder({
                     onClick={() => handleAddComponent(item.type)}
                     className={`group px-2.5 py-2 rounded-xl border text-start transition-all flex items-center justify-between gap-2 cursor-pointer ${
                       isRecommended
-                        ? "border-[#04AA6D]/40 bg-[#04AA6D]/[0.06] hover:bg-[#04AA6D]/15"
+                        ? "border-blue-600/40 bg-blue-600/[0.06] hover:bg-blue-600/15"
                         : "border-border/60 bg-secondary/30 hover:bg-secondary/70 opacity-85 hover:opacity-100"
                     }`}
                   >
@@ -1126,7 +1126,7 @@ export function PhysicsCircuitBuilder({
                           {isAr ? item.labelAr : item.labelEn}
                         </div>
                         {isRecommended && (
-                          <div className="text-[9px] font-semibold text-[#04AA6D] dark:text-emerald-400">
+                          <div className="text-[9px] font-semibold text-blue-600 dark:text-blue-400">
                             {isAr ? "مستخدم في التجربة ✓" : "Used in this exp ✓"}
                           </div>
                         )}
@@ -1134,11 +1134,11 @@ export function PhysicsCircuitBuilder({
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       {count > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-[#04AA6D] text-white text-[10px] font-mono font-bold">
+                        <span className="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-mono font-bold">
                           ×{count}
                         </span>
                       )}
-                      <Plus className="w-3.5 h-3.5 text-muted-foreground group-hover:text-[#04AA6D]" />
+                      <Plus className="w-3.5 h-3.5 text-muted-foreground group-hover:text-blue-600 dark:text-blue-400" />
                     </div>
                   </button>
                 );
@@ -1156,7 +1156,7 @@ export function PhysicsCircuitBuilder({
                     <Button
                       size="sm"
                       onClick={handleValidateClick}
-                      className="gap-1.5 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white shadow-sm"
+                      className="gap-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       {isAr ? "افحص توصيلتي" : "Check My Circuit"}
@@ -1176,7 +1176,7 @@ export function PhysicsCircuitBuilder({
                       size="sm"
                       variant="outline"
                       onClick={handleLoadModelSolution}
-                      className="gap-1.5 text-xs border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10"
+                      className="gap-1.5 text-xs border-emerald-500/40 text-emerald-700 dark:text-sky-300 hover:bg-emerald-500/10"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       {isAr ? "عرض التوصيلة النموذجية (الحل)" : "Show Model Solution"}
@@ -1225,7 +1225,7 @@ export function PhysicsCircuitBuilder({
                   pendingPin
                     ? "bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-200 font-bold"
                     : validation.valid && (!embeddedExamMode || allowModelReveal)
-                      ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200 font-bold"
+                      ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-sky-200 font-bold"
                       : "bg-secondary/50 border-border/60 text-muted-foreground"
                 }`}
               >
@@ -1244,7 +1244,7 @@ export function PhysicsCircuitBuilder({
                     </>
                   ) : (
                     <>
-                      <MousePointerClick className="w-4 h-4 text-[#04AA6D] shrink-0" />
+                      <MousePointerClick className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                       {isAr
                         ? "اسحب أي مكوّن لتحريكه • اضغط على طرف (●) ثم طرف آخر لتوصيل سلك • اضغط على أي سلك لحذفه."
                         : "Drag components to move • Tap one pin (●) then another to wire • Click any wire to delete it."}
@@ -1502,7 +1502,7 @@ export function PhysicsCircuitBuilder({
               <div
                 className={`glass-card rounded-2xl p-4 sm:p-5 border space-y-3 ${
                   validation.valid
-                    ? "border-emerald-500/50 bg-emerald-500/[0.06]"
+                    ? "border-emerald-500/50 bg-blue-500/[0.06]"
                     : "border-border/60"
                 }`}
               >
@@ -1511,7 +1511,7 @@ export function PhysicsCircuitBuilder({
                   {validation.valid ? (
                     <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                   ) : (
-                    <Zap className="w-4 h-4 text-[#04AA6D]" />
+                    <Zap className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                   )}
                   {isAr
                     ? `فحص الدائرة الكهربائي المباشر — تجربة (${currentExp.number})`
@@ -1535,7 +1535,7 @@ export function PhysicsCircuitBuilder({
                     dir={isAr ? "rtl" : "ltr"}
                     className={`rounded-xl px-3 py-2 text-xs flex items-start gap-2 border ${
                       chk.ok
-                        ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200"
+                        ? "bg-emerald-500/10 border-blue-500/25 text-emerald-800 dark:text-sky-200"
                         : "bg-secondary/40 border-border/60 text-muted-foreground"
                     }`}
                   >
@@ -1572,7 +1572,7 @@ export function PhysicsCircuitBuilder({
                   }}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer ${
                     drawTool === "pen"
-                      ? "bg-[#04AA6D] text-white"
+                      ? "bg-blue-600 text-white"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -1587,7 +1587,7 @@ export function PhysicsCircuitBuilder({
                   }}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer ${
                     drawTool === "line"
-                      ? "bg-[#04AA6D] text-white"
+                      ? "bg-blue-600 text-white"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -1624,7 +1624,7 @@ export function PhysicsCircuitBuilder({
                     }}
                     className={`w-6 h-6 rounded-full cursor-pointer transition-transform ${
                       penColor === c.hex && drawTool !== "eraser"
-                        ? "ring-2 ring-offset-2 ring-offset-background ring-[#04AA6D] scale-110"
+                        ? "ring-2 ring-offset-2 ring-offset-background ring-blue-600 scale-110"
                         : "hover:scale-105"
                     }`}
                     style={{ backgroundColor: c.hex }}
@@ -1662,7 +1662,7 @@ export function PhysicsCircuitBuilder({
                     setShowGhostGuide((v) => !v);
                   }}
                   className={`gap-1.5 text-xs ${
-                    showGhostGuide ? "bg-[#04AA6D] hover:bg-[#059862] text-white" : ""
+                    showGhostGuide ? "bg-blue-600 hover:bg-blue-700 text-white" : ""
                   }`}
                 >
                   {showGhostGuide ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}

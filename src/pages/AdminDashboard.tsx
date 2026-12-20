@@ -29,7 +29,6 @@ const CategoryManager = lazy(() => import("@/components/admin/CategoryManager"))
 const AnnouncementManager = lazy(() => import("@/components/admin/AnnouncementManager"));
 const NotificationTemplateManager = lazy(() => import("@/components/admin/NotificationTemplateManager"));
 const ScheduleManager = lazy(() => import("@/components/admin/ScheduleManager").then((m) => ({ default: m.ScheduleManager })));
-const AiProvidersManagerModal = lazy(() => import("@/components/admin/AiProvidersManagerModal").then((m) => ({ default: m.AiProvidersManagerModal })));
 const CloudinaryManagerModal = lazy(() => import("@/components/admin/CloudinaryManagerModal").then((m) => ({ default: m.CloudinaryManagerModal })));
 const MoodleSyncManager = lazy(() => import("@/components/admin/MoodleSyncManager"));
 const AuditLog = lazy(() => import("./AuditLog"));
@@ -54,7 +53,6 @@ const AdminDashboard = () => {
   const [deptFilter, setDeptFilter] = useState<string>("all");
   const [yearFilter, setYearFilter] = useState<string>("all");
   const [semesterFilter, setSemesterFilter] = useState<string>("all");
-  const [showAiKeyDialog, setShowAiKeyDialog] = useState(false);
   const [showCloudinaryDialog, setShowCloudinaryDialog] = useState(false);
   const [cloudinaryDialogTab, setCloudinaryDialogTab] = useState<"settings" | "upload">("settings");
   const [cloudinaryConfig, setCloudinaryConfig] = useState<CloudinaryConfigStatus | null>(null);
@@ -805,15 +803,6 @@ const AdminDashboard = () => {
                     }`}
                   />
                 </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowAiKeyDialog(true)}
-                  className="gap-1.5 text-xs bg-secondary/50 hover:bg-secondary border-border/60 font-semibold"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-primary" />
-                  {lang === "ar" ? "إعدادات AI" : "AI Settings"}
-                </Button>
               </>
             )}
             <Button variant="ghost" size="sm" onClick={handleLogout}><LogOut className="w-4 h-4 me-1" /> {t("admin.logout")}</Button>
@@ -1356,16 +1345,6 @@ const AdminDashboard = () => {
           {activeSection === "audit_logs" && isOwner && <AuditLog courses={courses} categories={categories} onUpdate={loadData} />}
         </Suspense>
       </div>
-
-      {/* Global AI Multi-Provider & Fallback Manager Dialog for Owner */}
-      {showAiKeyDialog && (
-        <Suspense fallback={null}>
-          <AiProvidersManagerModal
-            open={showAiKeyDialog}
-            onOpenChange={setShowAiKeyDialog}
-          />
-        </Suspense>
-      )}
 
       {/* Cloudinary CDN Video Hosting Manager Dialog */}
       {showCloudinaryDialog && (

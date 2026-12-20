@@ -433,8 +433,8 @@ export function HighlightedCodeBlock({
                     <span
                       className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold leading-none ${
                         isHighlighted
-                          ? "bg-[#04AA6D] text-white ring-2 ring-emerald-300/60"
-                          : "bg-emerald-500/25 text-emerald-300 border border-emerald-500/40"
+                          ? "bg-blue-600 text-white ring-2 ring-emerald-300/60"
+                          : "bg-emerald-500/25 text-sky-300 border border-emerald-500/40"
                       }`}
                     >
                       {stepNum}
@@ -446,7 +446,7 @@ export function HighlightedCodeBlock({
                 <span
                   aria-hidden="true"
                   className={`select-none w-7 pe-3 text-right shrink-0 text-[11px] leading-relaxed ${
-                    isHighlighted ? "text-emerald-300 font-bold" : "text-slate-600"
+                    isHighlighted ? "text-sky-300 font-bold" : "text-slate-600"
                   }`}
                 >
                   {lineNum}

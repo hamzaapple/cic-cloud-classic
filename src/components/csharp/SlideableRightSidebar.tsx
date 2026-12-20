@@ -243,7 +243,7 @@ export function SlideableRightSidebar({
             onMobileOpenChange(true);
           }}
           aria-label={`فتح ${title}`}
-          className="lg:hidden fixed top-1/2 right-0 -translate-y-1/2 z-30 flex items-center gap-1 pl-2 pr-1.5 py-3 rounded-l-2xl bg-[#04AA6D] text-white shadow-lg shadow-emerald-700/25 hover:bg-[#059862] active:scale-95 transition-all cursor-pointer"
+          className="lg:hidden fixed top-1/2 right-0 -translate-y-1/2 z-30 flex items-center gap-1 pl-2 pr-1.5 py-3 rounded-l-2xl bg-blue-600 text-white shadow-lg shadow-emerald-700/25 hover:bg-blue-700 active:scale-95 transition-all cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
           <span className="text-[11px] font-bold [writing-mode:vertical-rl] rotate-180 tracking-wide">
@@ -266,7 +266,7 @@ export function SlideableRightSidebar({
           }}
           title="اضغط أو اسحب لليسار لإظهار القائمة"
           aria-label={`إظهار ${title}`}
-          className="hidden lg:flex fixed top-1/2 right-0 z-30 flex-col items-center justify-center gap-1.5 w-[34px] py-3.5 px-1 rounded-l-2xl bg-[#04AA6D] hover:bg-[#059862] text-white shadow-xl shadow-emerald-700/25 border border-r-0 border-white/20 cursor-grab active:cursor-grabbing select-none"
+          className="hidden lg:flex fixed top-1/2 right-0 z-30 flex-col items-center justify-center gap-1.5 w-[34px] py-3.5 px-1 rounded-l-2xl bg-blue-600 hover:bg-blue-700 text-white shadow-xl shadow-emerald-700/25 border border-r-0 border-white/20 cursor-grab active:cursor-grabbing select-none"
         >
           <ChevronLeft className="w-4 h-4 shrink-0" />
           <span className="text-[11px] font-bold [writing-mode:vertical-rl] rotate-180 tracking-wide max-h-32 truncate">
@@ -328,7 +328,7 @@ export function SlideableRightSidebar({
               onPointerCancel={handleDesktopHandleUp}
               title="اسحب لليمين أو اضغط لطي القائمة"
               aria-label="اسحب القائمة لليمين لإخفائها"
-              className="absolute top-1/2 -translate-y-1/2 -left-3 z-20 w-6 h-16 rounded-full bg-card border border-border shadow-md hover:border-[#04AA6D] hover:bg-[#04AA6D] hover:text-white text-muted-foreground flex flex-col items-center justify-center gap-0.5 transition-all cursor-grab active:cursor-grabbing select-none opacity-80 group-hover/sidebar:opacity-100"
+              className="absolute top-1/2 -translate-y-1/2 -left-3 z-20 w-6 h-16 rounded-full bg-card border border-border shadow-md hover:border-blue-600 hover:bg-blue-600 hover:text-white text-muted-foreground flex flex-col items-center justify-center gap-0.5 transition-all cursor-grab active:cursor-grabbing select-none opacity-80 group-hover/sidebar:opacity-100"
             >
               <ChevronRight className="w-3.5 h-3.5" />
               <GripVertical className="w-3 h-3 opacity-70" />

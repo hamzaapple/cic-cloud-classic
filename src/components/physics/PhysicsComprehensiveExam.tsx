@@ -581,7 +581,7 @@ ${rowsText}
   return (
     <div className="space-y-5">
       {/* Top Self-Test Hub Header */}
-      <div className="glass-card rounded-2xl p-5 sm:p-6 border border-amber-500/35 bg-gradient-to-l from-amber-500/[0.10] via-background to-[#04AA6D]/[0.06] space-y-4">
+      <div className="glass-card rounded-2xl p-5 sm:p-6 border border-amber-500/35 bg-gradient-to-l from-slate-500/[0.06] via-background to-blue-600/[0.05] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -593,7 +593,7 @@ ${rowsText}
                 dir="ltr"
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/80 border border-border/70 text-[10px] font-mono text-muted-foreground"
               >
-                <Link2 className="w-3 h-3 text-[#04AA6D]" />
+                <Link2 className="w-3 h-3 text-blue-600 dark:text-blue-400" />
                 /learn/physics-lab/exams/{activeExpId}
               </span>
             </div>
@@ -633,7 +633,7 @@ ${rowsText}
               }}
               className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 subTab === "mcq"
-                  ? "bg-[#04AA6D] text-white shadow-sm"
+                  ? "bg-blue-600 text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -664,7 +664,7 @@ ${rowsText}
                   </div>
                   <div className="w-56 sm:w-72 h-2 rounded-full bg-secondary overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-amber-500 to-[#04AA6D] transition-all duration-500"
+                      className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-blue-600 transition-all duration-500"
                       style={{ width: `${totalPct}%` }}
                     />
                   </div>
@@ -682,14 +682,14 @@ ${rowsText}
                         `اشرحلي خطوات حل نموذج (${activeExp.number}: ${activeExp.shortTitleAr}) — الدائرة والجدول والرسم البياني والميل والوحدات ببساطة.`
                       );
                     }}
-                    className="gap-1.5 text-xs bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white"
+                    className="gap-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     <Bot className="w-3.5 h-3.5" />
                     {isAr ? "اسأل الـ AI عن النموذج ده" : "Ask AI About Model"}
                   </Button>
                 )}
                 <Button size="sm" variant="outline" onClick={handleCopyPhysicsSubLink} className="gap-1.5 text-xs">
-                  <Link2 className="w-3.5 h-3.5 text-[#04AA6D]" />
+                  <Link2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   {isAr ? "نسخ رابط النموذج" : "Copy Link"}
                 </Button>
                 <Button size="sm" variant="outline" onClick={handleRegenerateAllModels} className="gap-1.5 text-xs">
@@ -714,7 +714,7 @@ ${rowsText}
                     }}
                     className={`p-3 rounded-xl border text-start transition-all cursor-pointer space-y-1.5 ${
                       isSelected
-                        ? "bg-[#04AA6D] text-white border-[#04AA6D] shadow-md shadow-emerald-600/20"
+                        ? "bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-900/15"
                         : isDone
                           ? "bg-emerald-500/10 border-emerald-500/40 text-foreground hover:bg-emerald-500/15"
                           : "bg-secondary/40 border-border/70 text-foreground hover:bg-secondary/80"
@@ -734,14 +734,14 @@ ${rowsText}
                         <span
                           dir="ltr"
                           className={`text-[11px] font-mono font-extrabold flex items-center gap-1 ${
-                            isSelected ? "text-white" : "text-emerald-600 dark:text-emerald-400"
+                            isSelected ? "text-white" : "text-emerald-600 dark:text-sky-400"
                           }`}
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           {modelScore}/10
                         </span>
                       ) : (
-                        <span className={`text-[10px] ${isSelected ? "text-emerald-100" : "text-muted-foreground"}`}>
+                        <span className={`text-[10px] ${isSelected ? "text-blue-100" : "text-muted-foreground"}`}>
                           {isAr ? "10 درجات" : "Pending"}
                         </span>
                       )}
@@ -766,7 +766,7 @@ ${rowsText}
               <div className="glass-card rounded-2xl p-4 sm:p-5 border border-emerald-500/40 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-14 h-14 rounded-full border-2 border-emerald-500 bg-background flex flex-col items-center justify-center shrink-0">
-                    <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400" dir="ltr">
+                    <span className="text-base font-extrabold text-emerald-600 dark:text-sky-400" dir="ltr">
                       {grade.total}
                     </span>
                     <span className="text-[10px] text-muted-foreground font-mono" dir="ltr">
@@ -805,7 +805,7 @@ ${rowsText}
                         selectExpModel(nextExp.id);
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
-                      className="gap-1.5 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white"
+                      className="gap-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white"
                     >
                       {isAr ? `النموذج التالي: ${nextExp.shortTitleAr}` : `Next: ${nextExp.shortTitleEn}`}
                       <ChevronLeft className="w-4 h-4" />
@@ -829,7 +829,7 @@ ${rowsText}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <h3 className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-[#04AA6D]/15 text-[#04AA6D] flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                     <Puzzle className="w-4 h-4" />
                   </span>
                   {isAr
@@ -886,7 +886,7 @@ ${rowsText}
                             symbolAns: { ...attempt.symbolAns, [sym.id]: e.target.value },
                           })
                         }
-                        className="w-full h-8 px-2 rounded-lg bg-background border border-border text-[11px] font-semibold focus:outline-none focus:border-[#04AA6D]"
+                        className="w-full h-8 px-2 rounded-lg bg-background border border-border text-[11px] font-semibold focus:outline-none focus:border-blue-600"
                       >
                         <option value="">{isAr ? "-- اختر اسم المكوّن --" : "-- Select Name --"}</option>
                         {scenario.scatteredChoices.map((c) => (
@@ -896,7 +896,7 @@ ${rowsText}
                         ))}
                       </select>
                       {bad && (
-                        <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                        <div className="text-[10px] font-bold text-emerald-700 dark:text-sky-300">
                           ✓ {sym.correctOption}
                         </div>
                       )}
@@ -959,13 +959,13 @@ ${rowsText}
                   className={`flex-1 h-9 px-3 rounded-lg border text-sm font-mono font-bold ${
                     attempt.submitted
                       ? isCloseEnough(attempt.directLawVal, scenario.directLaw.expectedValue, 0.05)
-                        ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                        ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-sky-300"
                         : "bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-300"
                       : "bg-background border-border"
                   }`}
                 />
                 {attempt.submitted && (
-                  <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0" dir="ltr">
+                  <span className="text-xs font-mono font-bold text-emerald-600 dark:text-sky-400 shrink-0" dir="ltr">
                     ✓ {scenario.directLaw.expectedValue}
                   </span>
                 )}
@@ -975,11 +975,11 @@ ${rowsText}
                 {scenario.directLaw.unitChoices.map((u, idx) => {
                   const picked = attempt.directLawUnit === idx;
                   const isRight = idx === scenario.directLaw.correctUnitIdx;
-                  let cls = "border-border/70 bg-background/70 hover:border-[#04AA6D]/50";
+                  let cls = "border-border/70 bg-background/70 hover:border-blue-600/50";
                   if (!attempt.submitted && picked) {
-                    cls = "border-[#04AA6D] bg-[#04AA6D]/12 text-[#04AA6D] dark:text-emerald-300 font-bold";
+                    cls = "border-blue-600 bg-blue-600/12 text-blue-600 dark:text-blue-400 font-bold";
                   } else if (attempt.submitted) {
-                    if (isRight) cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold";
+                    if (isRight) cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-bold";
                     else if (picked) cls = "border-rose-500 bg-rose-500/15 text-rose-600 dark:text-rose-300";
                     else cls = "border-border/40 opacity-60";
                   }
@@ -1003,8 +1003,8 @@ ${rowsText}
             </div>
 
             {attempt.submitted && (
-              <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-2.5 text-xs text-foreground/95">
-                <strong className="text-[#04AA6D] me-1">{isAr ? "طريقة الحل:" : "Solution:"}</strong>
+              <div className="rounded-xl bg-emerald-500/10 border border-blue-500/25 px-3.5 py-2.5 text-xs text-foreground/95">
+                <strong className="text-blue-600 dark:text-blue-400 me-1">{isAr ? "طريقة الحل:" : "Solution:"}</strong>
                 {isAr ? scenario.directLaw.solutionStepsAr : scenario.directLaw.solutionStepsEn}
               </div>
             )}
@@ -1014,7 +1014,7 @@ ${rowsText}
           <div className="glass-card rounded-2xl p-4 sm:p-5 border border-border/60 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-[#04AA6D]/15 text-[#04AA6D] flex items-center justify-center shrink-0">
+                <span className="w-6 h-6 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                   <LineChart className="w-4 h-4" />
                 </span>
                 {isAr
@@ -1078,14 +1078,14 @@ ${rowsText}
                                 placeholder={scenario.missingColLabel}
                                 className={`w-28 h-8 px-2 text-center rounded-lg border text-xs font-mono font-bold ${
                                   ok1
-                                    ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                                    ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-sky-300"
                                     : bad1
                                       ? "bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-300"
                                       : "bg-background border-border"
                                 }`}
                               />
                               {bad1 && (
-                                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+                                <span className="text-[10px] text-emerald-600 dark:text-sky-400 font-bold">
                                   ✓ {row.expected}
                                 </span>
                               )}
@@ -1107,14 +1107,14 @@ ${rowsText}
                                   placeholder={scenario.missingCol2Label}
                                   className={`w-28 h-8 px-2 text-center rounded-lg border text-xs font-mono font-bold ${
                                     ok2
-                                      ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                                      ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-sky-300"
                                       : bad2
                                         ? "bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-300"
                                         : "bg-background border-border"
                                   }`}
                                 />
                                 {bad2 && (
-                                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+                                  <span className="text-[10px] text-emerald-600 dark:text-sky-400 font-bold">
                                     ✓ {row.expected2}
                                   </span>
                                 )}
@@ -1140,11 +1140,11 @@ ${rowsText}
                 {scenario.axesChoices.map((choice, idx) => {
                   const picked = attempt.axesChoice === idx;
                   const isRight = idx === scenario.correctAxesIdx;
-                  let cls = "border-border/70 bg-background/70 hover:border-[#04AA6D]/50";
+                  let cls = "border-border/70 bg-background/70 hover:border-blue-600/50";
                   if (!attempt.submitted && picked) {
-                    cls = "border-[#04AA6D] bg-[#04AA6D]/12 text-[#04AA6D] dark:text-emerald-300 font-bold";
+                    cls = "border-blue-600 bg-blue-600/12 text-blue-600 dark:text-blue-400 font-bold";
                   } else if (attempt.submitted) {
-                    if (isRight) cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold";
+                    if (isRight) cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-bold";
                     else if (picked) cls = "border-rose-500 bg-rose-500/15 text-rose-600 dark:text-rose-300";
                     else cls = "border-border/40 opacity-60";
                   }
@@ -1197,13 +1197,13 @@ ${rowsText}
                       className={`flex-1 h-9 px-3 rounded-lg border text-sm font-mono font-bold ${
                         attempt.submitted
                           ? isCloseEnough(attempt.slopeAns, scenario.expectedSlope, 0.08)
-                            ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                            ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-sky-300"
                             : "bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-300"
                           : "bg-background border-border"
                       }`}
                     />
                     {attempt.submitted && (
-                      <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0" dir="ltr">
+                      <span className="text-xs font-mono font-bold text-emerald-600 dark:text-sky-400 shrink-0" dir="ltr">
                         ✓ {scenario.expectedSlope}
                       </span>
                     )}
@@ -1212,11 +1212,11 @@ ${rowsText}
                     {scenario.slopeUnitChoices.map((su, idx) => {
                       const picked = attempt.slopeUnitChoice === idx;
                       const isRight = idx === scenario.correctSlopeUnitIdx;
-                      let cls = "border-border/70 bg-background/70 hover:border-[#04AA6D]/50";
+                      let cls = "border-border/70 bg-background/70 hover:border-blue-600/50";
                       if (!attempt.submitted && picked) {
-                        cls = "border-[#04AA6D] bg-[#04AA6D]/12 text-[#04AA6D] dark:text-emerald-300 font-bold";
+                        cls = "border-blue-600 bg-blue-600/12 text-blue-600 dark:text-blue-400 font-bold";
                       } else if (attempt.submitted) {
-                        if (isRight) cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold";
+                        if (isRight) cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-bold";
                         else if (picked) cls = "border-rose-500 bg-rose-500/15 text-rose-600 dark:text-rose-300";
                         else cls = "border-border/40 opacity-60";
                       }
@@ -1260,13 +1260,13 @@ ${rowsText}
                       className={`flex-1 h-9 px-3 rounded-lg border text-sm font-mono font-bold ${
                         attempt.submitted
                           ? isFinalResultRight(attempt.finalAns, attempt.unitChoice)
-                            ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                            ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-sky-300"
                             : "bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-300"
                           : "bg-background border-border"
                       }`}
                     />
                     {attempt.submitted && (
-                      <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0" dir="ltr">
+                      <span className="text-xs font-mono font-bold text-emerald-600 dark:text-sky-400 shrink-0" dir="ltr">
                         ✓ {scenario.expectedFinal}
                         {scenario.altFinalValue !== undefined ? ` kΩ (${scenario.altFinalValue} Ω)` : ""}
                       </span>
@@ -1293,13 +1293,13 @@ ${rowsText}
                         className={`flex-1 h-9 px-3 rounded-lg border text-sm font-mono font-bold ${
                           attempt.submitted
                             ? isCloseEnough(attempt.secondaryAns, scenario.expectedSecondary, 0.08)
-                              ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                              ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-sky-300"
                               : "bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-300"
                             : "bg-background border-border"
                         }`}
                       />
                       {attempt.submitted && (
-                        <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0" dir="ltr">
+                        <span className="text-xs font-mono font-bold text-emerald-600 dark:text-sky-400 shrink-0" dir="ltr">
                           ✓ {scenario.expectedSecondary} V
                         </span>
                       )}
@@ -1319,14 +1319,14 @@ ${rowsText}
                     const picked = attempt.unitChoice === idx;
                     const isAllowedUnit =
                       idx === scenario.correctUnitIdx || idx === scenario.altFinalUnitIdx;
-                    let cls = "border-border/70 bg-background/70 hover:border-[#04AA6D]/50";
+                    let cls = "border-border/70 bg-background/70 hover:border-blue-600/50";
                     if (!attempt.submitted && picked) {
-                      cls = "border-[#04AA6D] bg-[#04AA6D]/12 text-[#04AA6D] dark:text-emerald-300 font-bold";
+                      cls = "border-blue-600 bg-blue-600/12 text-blue-600 dark:text-blue-400 font-bold";
                     } else if (attempt.submitted) {
                       if (picked && isFinalUnitRight(attempt.finalAns, idx)) {
-                        cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold";
+                        cls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-bold";
                       } else if (isAllowedUnit && !picked) {
-                        cls = "border-emerald-500/60 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
+                        cls = "border-emerald-500/60 bg-emerald-500/10 text-emerald-700 dark:text-sky-300";
                       } else if (picked) {
                         cls = "border-rose-500 bg-rose-500/15 text-rose-600 dark:text-rose-300";
                       } else {
@@ -1360,7 +1360,7 @@ ${rowsText}
               <Button
                 size="lg"
                 onClick={handleSubmitModel}
-                className="gap-2 bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white px-8 shadow-md shadow-emerald-600/20"
+                className="gap-2 bg-blue-600 hover:bg-blue-700 text-white px-8 shadow-md shadow-blue-900/15"
               >
                 <CheckCircle2 className="w-5 h-5" />
                 {isAr
@@ -1381,7 +1381,7 @@ ${rowsText}
         <div className="space-y-4">
           <div className="glass-card rounded-2xl p-4 sm:p-5 border border-border/60 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-foreground">
-              <Sparkles className="w-4 h-4 text-[#04AA6D]" />
+              <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               <span>
                 {isAr
                   ? "بنك المراجعة السريعة — 20 سؤال اختيار من متعدد على التجارب الأربع"
@@ -1413,7 +1413,7 @@ ${rowsText}
           </div>
 
           {quizSubmitted && (
-            <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex items-center gap-3">
+            <div className="p-4 rounded-xl border border-blue-500/25 bg-emerald-500/10 flex items-center gap-3">
               <Award className="w-9 h-9 text-amber-500 shrink-0" />
               <div>
                 <div className="text-base font-extrabold text-foreground">
@@ -1451,7 +1451,7 @@ ${rowsText}
                       if (!quizSubmitted && isSelected) {
                         styleCls = "border-primary bg-primary/12 text-primary font-semibold";
                       } else if (quizSubmitted) {
-                        if (isRight) styleCls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold";
+                        if (isRight) styleCls = "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-semibold";
                         else if (isSelected) styleCls = "border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300";
                         else styleCls = "border-border/40 opacity-65";
                       }
@@ -1493,7 +1493,7 @@ ${rowsText}
                   setQuizSubmitted(true);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="gap-2 bg-[#04AA6D] hover:bg-[#059862] text-white px-8"
+                className="gap-2 bg-blue-600 hover:bg-blue-700 text-white px-8"
               >
                 <CheckCircle2 className="w-5 h-5" />
                 {isAr ? "تصحيح المراجعة السريعة وعرض النتيجة" : "Grade Quick Review"}

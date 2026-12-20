@@ -73,11 +73,11 @@ export function AnimatedPhysicsSolution({
   };
 
   return (
-    <div className="glass-card rounded-2xl p-4 sm:p-5 border border-[#04AA6D]/40 bg-gradient-to-l from-[#04AA6D]/[0.07] via-background to-cyan-500/[0.04] space-y-4">
+    <div className="glass-card rounded-2xl p-4 sm:p-5 border border-blue-600/40 bg-gradient-to-l from-[#2563eb]/[0.07] via-background to-cyan-500/[0.04] space-y-4">
       {/* Header + Playback Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-border/60">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#04AA6D] dark:text-emerald-400">
+          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-blue-600 dark:text-blue-400">
             <Sparkles className="w-4 h-4" />
             {isAr
               ? `الشرح التفاعلي المتحرك للحل النموذجي — نموذج (${expNumber}): ${expTitleAr}`
@@ -93,7 +93,7 @@ export function AnimatedPhysicsSolution({
             type="button"
             size="sm"
             onClick={togglePlay}
-            className="h-7 px-3 text-[11px] gap-1 bg-[#04AA6D] hover:bg-[#059862] text-white"
+            className="h-7 px-3 text-[11px] gap-1 bg-blue-600 hover:bg-blue-700 text-white"
           >
             {playing ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 fill-current" />}
             {playing ? (isAr ? "إيقاف" : "Pause") : isAr ? "تشغيل الشرح" : "Animate"}
@@ -152,9 +152,9 @@ export function AnimatedPhysicsSolution({
             }}
             className={`px-2.5 py-2 rounded-xl border text-start text-[11px] font-bold transition-all cursor-pointer ${
               step === idx
-                ? "bg-[#04AA6D] text-white border-[#04AA6D] shadow-sm"
+                ? "bg-blue-600 text-white border-blue-600 shadow-sm"
                 : idx < step
-                  ? "bg-emerald-500/10 border-emerald-500/35 text-emerald-800 dark:text-emerald-300"
+                  ? "bg-emerald-500/10 border-blue-500/30 text-emerald-800 dark:text-sky-300"
                   : "bg-secondary/40 border-border/60 text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -176,7 +176,7 @@ export function AnimatedPhysicsSolution({
             {scenario.scatteredSymbols.map((s, i) => (
               <div
                 key={s.id}
-                className="rounded-xl px-3 py-2 bg-emerald-500/10 border border-emerald-500/30 text-xs flex items-center gap-2 font-semibold text-foreground"
+                className="rounded-xl px-3 py-2 bg-emerald-500/10 border border-blue-500/25 text-xs flex items-center gap-2 font-semibold text-foreground"
               >
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                 <span>
@@ -190,14 +190,14 @@ export function AnimatedPhysicsSolution({
 
       {/* STEP 1: DIRECT LAW */}
       {step === 1 && (
-        <div className="rounded-xl bg-[#0d1117] border border-emerald-500/35 p-4 space-y-2.5 animate-in fade-in duration-300">
+        <div className="rounded-xl bg-[#0d1117] border border-blue-500/30 p-4 space-y-2.5 animate-in fade-in duration-300">
           <div className="text-xs font-mono text-amber-300 font-bold" dir="ltr">
             Formula: {scenario.directLaw.formulaHint}
           </div>
-          <p className="text-xs sm:text-sm text-emerald-200 leading-relaxed">
+          <p className="text-xs sm:text-sm text-sky-200 leading-relaxed">
             {isAr ? scenario.directLaw.solutionStepsAr : scenario.directLaw.solutionStepsEn}
           </p>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-mono text-sm font-extrabold" dir="ltr">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-sky-500/15 text-sky-300 font-mono text-sm font-extrabold" dir="ltr">
             ✓ Final Answer = {scenario.directLaw.expectedValue}{" "}
             {scenario.directLaw.unitChoices[scenario.directLaw.correctUnitIdx]}
           </div>
@@ -208,7 +208,7 @@ export function AnimatedPhysicsSolution({
       {step === 2 && (
         <div className="overflow-x-auto rounded-xl border border-border/70 animate-in fade-in duration-300">
           <table className="w-full text-xs text-center font-mono" dir="ltr">
-            <thead className="bg-[#04AA6D]/15 font-bold text-foreground">
+            <thead className="bg-blue-600/15 font-bold text-foreground">
               <tr>
                 {scenario.tableHeaders.map((h, i) => (
                   <th key={i} className="py-2 px-3">
@@ -225,7 +225,7 @@ export function AnimatedPhysicsSolution({
                       {g}
                     </td>
                   ))}
-                  <td className="py-2 px-3 font-extrabold text-[#04AA6D] dark:text-emerald-400">
+                  <td className="py-2 px-3 font-extrabold text-blue-600 dark:text-blue-400">
                     ✓ {r.expected}
                   </td>
                   {r.expected2 !== undefined && (
@@ -243,7 +243,7 @@ export function AnimatedPhysicsSolution({
       {/* STEP 3: GRAPH, SLOPE TRIANGLE & UNITS */}
       {step === 3 && (
         <div className="space-y-3 animate-in fade-in duration-300">
-          <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/35 p-3.5 text-xs sm:text-sm text-foreground leading-relaxed space-y-2">
+          <div className="rounded-xl bg-emerald-500/10 border border-blue-500/30 p-3.5 text-xs sm:text-sm text-foreground leading-relaxed space-y-2">
             <div>{isAr ? scenario.modelSummaryAr : scenario.modelSummaryEn}</div>
             {scenario.slopeLinePoints && scenario.expectedSlope !== undefined && scenario.slopeUnitChoices && (
               <div

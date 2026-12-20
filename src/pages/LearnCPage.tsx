@@ -54,12 +54,12 @@ const INTRO_AI_COURSE_ID = "d15f3518-4283-405f-8291-b50839e513b4";
 const SIDEBAR_COLLAPSED_KEY = "cic_c_sidebar_collapsed_v1";
 
 const GROUP_ACCENTS: Record<string, string> = {
-  "C Basics (Sec 5)": "from-emerald-500 to-teal-500",
-  "Variables & Input (Sec 6)": "from-teal-500 to-cyan-500",
+  "C Basics (Sec 5)": "from-blue-600 to-indigo-500",
+  "Variables & Input (Sec 6)": "from-sky-500 to-blue-600",
   "C Operators (Sec 7)": "from-violet-500 to-purple-500",
   "Control Statements (Sec 8)": "from-amber-500 to-orange-500",
   "C Loops (Sec 9)": "from-rose-500 to-pink-500",
-  "CS 101 Section Labs": "from-emerald-600 to-teal-600",
+  "CS 101 Section Labs": "from-slate-600 to-blue-600",
 };
 
 const C_PLAYGROUND_TEMPLATES: Array<{ label: string; code: string; stdin?: string }> = [
@@ -499,7 +499,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
   return (
     <div className="min-h-screen pb-20 pt-20 sm:pt-24 px-3 sm:px-6 max-w-[1440px] mx-auto" dir="rtl">
       {/* Top Learning Path Hero Header */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5 mb-5 border border-[#04AA6D]/30 bg-gradient-to-l from-[#04AA6D]/[0.08] via-background to-primary/[0.05]">
+      <div className="glass-card rounded-2xl p-4 sm:p-5 mb-5 border border-blue-600/30 bg-gradient-to-l from-blue-600/[0.06] via-background to-slate-500/[0.04]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -511,13 +511,13 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
                 العودة لمقرر Intro to CS (CS 101)
               </Link>
               <span className="text-muted-foreground/50">•</span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600/15 text-blue-600 dark:text-blue-400">
                 <Sparkles className="w-3 h-3" />
                 مسار CIC التفاعلي للغة C — سنة أولى (سكشن 5 – 11)
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-display font-extrabold flex items-center gap-2.5 text-foreground">
-              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#04AA6D] to-teal-600 text-white flex items-center justify-center shadow-md shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
                 <Code2 className="w-5 h-5" />
               </span>
               تعلّم لغة C مع CIC!
@@ -541,7 +541,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
                 }}
                 className="hidden lg:inline-flex gap-1.5"
               >
-                <PanelRightOpen className="w-4 h-4 text-[#04AA6D]" />
+                <PanelRightOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 إظهار الفهرس
               </Button>
             )}
@@ -569,7 +569,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "learn"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -581,7 +581,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
                 onClick={() => openExerciseArena(lesson?.exerciseTopic || activeExerciseTopic)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "exercises"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -624,7 +624,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
       {/* Loading / Error State */}
       {!bundle && !bundleError && (
         <div className="glass-card rounded-2xl p-12 text-center space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin text-[#04AA6D] mx-auto" />
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600 dark:text-blue-400 mx-auto" />
           <p className="text-sm font-medium text-muted-foreground">
             جاري تحميل منهج لغة C التفاعلي الكامل (55 درساً و 165 تمريناً عملياً)...
           </p>
@@ -667,7 +667,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
       {bundle && mode !== "exercises" && (
         <SlideableRightSidebar
           title={`فهرس الدروس (${lessons.length})`}
-          icon={<Layers className="w-4 h-4 text-[#04AA6D] shrink-0" />}
+          icon={<Layers className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />}
           desktopCollapsed={desktopSidebarCollapsed}
           onDesktopCollapsedChange={handleDesktopSidebarCollapsedChange}
           mobileOpen={sidebarOpen}
@@ -682,7 +682,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white bg-gradient-to-r ${
-                        GROUP_ACCENTS[lesson.group] || "from-[#04AA6D] to-teal-500"
+                        GROUP_ACCENTS[lesson.group] || "from-[#2563eb] to-teal-500"
                       }`}
                     >
                       {lesson.groupAr}
@@ -702,7 +702,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
                       <button
                         type="button"
                         onClick={() => openExerciseArena(lesson.exerciseTopic!)}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400 hover:bg-[#04AA6D]/25 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600/25 transition-colors cursor-pointer"
                       >
                         <ListChecks className="w-3 h-3" />
                         تمارين الدرس ({exerciseCountByTopic[lesson.exerciseTopic] || 0})
@@ -717,7 +717,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
                       }}
                       className={`h-7 text-xs gap-1.5 rounded-full ${
                         completedIdSet.has(lesson.id)
-                          ? "bg-[#04AA6D] hover:bg-[#059862] text-white"
+                          ? "bg-blue-600 hover:bg-blue-700 text-white"
                           : ""
                       }`}
                     >
@@ -755,7 +755,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
                       <Button
                         size="sm"
                         onClick={() => goToLesson(nextLesson.id)}
-                        className="gap-1 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white"
+                        className="gap-1 text-xs bg-blue-600 hover:bg-blue-700 text-white"
                       >
                         الدرس التالي
                         <ChevronLeft className="w-4 h-4" />
@@ -773,7 +773,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
                   </div>
                   <div className="h-1 rounded-full bg-secondary overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#04AA6D] to-teal-400 transition-all duration-300"
+                      className="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-500 transition-all duration-300"
                       style={{ width: `${Math.round(((activeLessonIndex + 1) / Math.max(1, lessons.length)) * 100)}%` }}
                     />
                   </div>
@@ -822,7 +822,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
                 {nextLesson ? (
                   <Button
                     onClick={handleCompleteAndNext}
-                    className="gap-2 bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white shadow-md shadow-emerald-600/20 text-xs sm:text-sm"
+                    className="gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-900/15 text-xs sm:text-sm"
                   >
                     {!completedIdSet.has(lesson.id) && (
                       <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-mono" dir="ltr">
@@ -856,7 +856,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
               <div className="p-4 sm:p-5 border-b border-border/60 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-bold flex items-center gap-2">
-                    <Terminal className="w-5 h-5 text-[#04AA6D]" />
+                    <Terminal className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                     مختبر لغة C الحر — CIC C Sandbox (CS 101)
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -883,7 +883,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
                   <Button
                     size="sm"
                     onClick={handleRunFreeCode}
-                    className="h-8 text-xs gap-1.5 bg-[#04AA6D] hover:bg-[#059862] text-white"
+                    className="h-8 text-xs gap-1.5 bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     تشغيل الكود
@@ -904,7 +904,7 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
                   />
                   {/\b(scanf|fgets)\s*\(/.test(freeCode) && (
                     <div className="mt-3 pt-3 border-t border-slate-800">
-                      <label className="text-[11px] text-emerald-400 block mb-1">
+                      <label className="text-[11px] text-sky-400 block mb-1">
                         مدخلات scanf() / fgets() (افصل القيم بمسافة أو سطر جديد):
                       </label>
                       <textarea
@@ -920,12 +920,12 @@ export default function LearnCPage({ initialMode }: { initialMode?: PageMode } =
                 <div className="xl:col-span-5 bg-[#161b22] p-4 min-h-[260px]">
                   <div className="text-xs font-semibold text-slate-300 border-b border-slate-800 pb-2 mb-3 flex items-center justify-between">
                     <span>ناتج التشغيل (Output)</span>
-                    {freeResult && <span className="font-mono text-emerald-400">{freeResult.durationMs}ms</span>}
+                    {freeResult && <span className="font-mono text-sky-400">{freeResult.durationMs}ms</span>}
                   </div>
                   {!freeResult ? (
                     <p className="text-xs text-slate-400 py-8 text-center">اضغط «تشغيل الكود» لتنفيذ برنامج C هنا.</p>
                   ) : freeResult.ok ? (
-                    <pre dir="ltr" className="text-xs sm:text-[13px] font-mono text-emerald-300 whitespace-pre-wrap">
+                    <pre dir="ltr" className="text-xs sm:text-[13px] font-mono text-sky-300 whitespace-pre-wrap">
                       {freeResult.output || "(No output)"}
                     </pre>
                   ) : (

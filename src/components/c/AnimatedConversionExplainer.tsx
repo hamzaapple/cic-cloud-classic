@@ -148,11 +148,11 @@ export function AnimatedConversionExplainer({
   };
 
   return (
-    <div className="rounded-xl border border-[#04AA6D]/30 bg-background/85 p-3.5 sm:p-4 space-y-3">
+    <div className="rounded-xl border border-blue-600/30 bg-background/85 p-3.5 sm:p-4 space-y-3">
       {/* Header & Animation Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400 text-[11px] font-bold">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-400 text-[11px] font-bold">
             <Sparkles className="w-3 h-3" />
             {isAr ? "شرح متحرك خطوة بخطوة" : "Animated Step-by-Step"}
           </span>
@@ -169,7 +169,7 @@ export function AnimatedConversionExplainer({
             type="button"
             size="sm"
             onClick={handlePlayToggle}
-            className="h-7 px-2.5 text-[11px] gap-1 bg-[#04AA6D] hover:bg-[#059862] text-white"
+            className="h-7 px-2.5 text-[11px] gap-1 bg-blue-600 hover:bg-blue-700 text-white"
           >
             {playing ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 fill-current" />}
             {playing ? (isAr ? "إيقاف" : "Pause") : isAr ? "تشغيل الشرح" : "Animate"}
@@ -239,7 +239,7 @@ export function AnimatedConversionExplainer({
                   key={idx}
                   className={`min-w-[68px] rounded-xl p-2 border text-center font-mono transition-all duration-300 ${
                     isActive
-                      ? "scale-105 border-[#04AA6D] bg-[#04AA6D]/20 shadow-md shadow-emerald-500/20"
+                      ? "scale-105 border-blue-600 bg-blue-600/20 shadow-md shadow-emerald-500/20"
                       : revealed
                         ? isNonZero
                           ? "border-emerald-500/40 bg-emerald-500/10"
@@ -254,7 +254,7 @@ export function AnimatedConversionExplainer({
                   <div className="text-lg font-extrabold text-foreground my-0.5">{col.digit}</div>
                   <div
                     className={`text-[11px] font-bold ${
-                      revealed && isNonZero ? "text-[#04AA6D] dark:text-emerald-400" : "text-muted-foreground"
+                      revealed && isNonZero ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground"
                     }`}
                   >
                     {revealed ? (col.digitVal > 9 ? `${col.digitVal}×${col.weight}=${col.product}` : `+${col.product}`) : "?"}
@@ -265,7 +265,7 @@ export function AnimatedConversionExplainer({
           </div>
           <div
             dir="ltr"
-            className="rounded-lg bg-[#0d1117] border border-slate-700/80 px-3 py-2 text-center font-mono text-xs sm:text-sm text-emerald-300 font-bold"
+            className="rounded-lg bg-[#0d1117] border border-slate-700/80 px-3 py-2 text-center font-mono text-xs sm:text-sm text-sky-300 font-bold"
           >
             {(() => {
               const activeCols = model.cols.slice(0, Math.min(step, model.cols.length));
@@ -295,7 +295,7 @@ export function AnimatedConversionExplainer({
                     key={idx}
                     className={`rounded-lg px-3 py-2 border font-mono text-xs flex items-center justify-between gap-2 transition-all duration-300 ${
                       isActive
-                        ? "border-[#04AA6D] bg-[#04AA6D]/15 scale-[1.01]"
+                        ? "border-blue-600 bg-blue-600/15 scale-[1.01]"
                         : revealed
                           ? "border-border/70 bg-secondary/40"
                           : "border-dashed border-border/40 opacity-30"
@@ -305,7 +305,7 @@ export function AnimatedConversionExplainer({
                       <strong>{row.dividend}</strong> ÷ {toBase} ={" "}
                       <strong className="text-sky-600 dark:text-sky-300">{revealed ? row.quotient : "?"}</strong>
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-extrabold">
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-extrabold">
                       rem = {revealed ? (row.remainder >= 10 ? `${row.remainder} (${row.digit})` : row.digit) : "?"}
                     </span>
                   </div>
@@ -320,7 +320,7 @@ export function AnimatedConversionExplainer({
                     : "border-border/60 bg-secondary/30 opacity-60"
                 }`}
               >
-                <div className="inline-flex items-center gap-1 text-[11px] font-bold text-[#04AA6D] dark:text-emerald-400">
+                <div className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-blue-400">
                   <ArrowUp className="w-3.5 h-3.5 animate-bounce" />
                   {isAr ? "اقرأ البواقي من أسفل لأعلى" : "Read Bottom → Top"}
                 </div>
@@ -350,7 +350,7 @@ export function AnimatedConversionExplainer({
                   key={idx}
                   className={`rounded-xl p-2.5 border text-center font-mono min-w-[96px] transition-all duration-300 ${
                     isActive
-                      ? "scale-105 border-[#04AA6D] bg-[#04AA6D]/20 shadow-md"
+                      ? "scale-105 border-blue-600 bg-blue-600/20 shadow-md"
                       : revealed
                         ? "border-emerald-500/40 bg-emerald-500/10"
                         : "border-dashed border-border/50 opacity-40"
@@ -360,7 +360,7 @@ export function AnimatedConversionExplainer({
                     {grp.bits}
                   </div>
                   <div className="text-[11px] text-muted-foreground my-0.5">↓</div>
-                  <div className="text-lg font-extrabold text-[#04AA6D] dark:text-emerald-400">
+                  <div className="text-lg font-extrabold text-blue-600 dark:text-blue-400">
                     {revealed ? (grp.decimal >= 10 ? `${grp.digit} (${grp.decimal})` : grp.digit) : "?"}
                   </div>
                 </div>
@@ -370,7 +370,7 @@ export function AnimatedConversionExplainer({
           {step >= model.totalSteps && (
             <div
               dir="ltr"
-              className="rounded-lg bg-[#0d1117] border border-emerald-500/40 px-3 py-2 text-center font-mono text-sm text-emerald-300 font-extrabold"
+              className="rounded-lg bg-[#0d1117] border border-emerald-500/40 px-3 py-2 text-center font-mono text-sm text-sky-300 font-extrabold"
             >
               ({value})₂ = ({answer})_{toBase} ✓
             </div>
@@ -395,7 +395,7 @@ export function AnimatedConversionExplainer({
                   key={idx}
                   className={`rounded-xl p-2.5 border text-center font-mono min-w-[96px] transition-all duration-300 ${
                     isActive
-                      ? "scale-105 border-[#04AA6D] bg-[#04AA6D]/20 shadow-md"
+                      ? "scale-105 border-blue-600 bg-blue-600/20 shadow-md"
                       : revealed
                         ? "border-emerald-500/40 bg-emerald-500/10"
                         : "border-dashed border-border/50 opacity-40"
@@ -406,7 +406,7 @@ export function AnimatedConversionExplainer({
                     {grp.decimal >= 10 ? <span className="text-[11px] ms-1">({grp.decimal})</span> : null}
                   </div>
                   <div className="text-[11px] text-muted-foreground my-0.5">↓ ({model.groupSize} bits)</div>
-                  <div className="text-sm font-extrabold tracking-widest text-[#04AA6D] dark:text-emerald-400">
+                  <div className="text-sm font-extrabold tracking-widest text-blue-600 dark:text-blue-400">
                     {revealed ? grp.bits : "?".repeat(model.groupSize)}
                   </div>
                 </div>
@@ -416,7 +416,7 @@ export function AnimatedConversionExplainer({
           {step >= model.totalSteps && (
             <div
               dir="ltr"
-              className="rounded-lg bg-[#0d1117] border border-emerald-500/40 px-3 py-2 text-center font-mono text-sm text-emerald-300 font-extrabold"
+              className="rounded-lg bg-[#0d1117] border border-emerald-500/40 px-3 py-2 text-center font-mono text-sm text-sky-300 font-extrabold"
             >
               ({value})_{fromBase} = ({answer})₂ ✓
             </div>

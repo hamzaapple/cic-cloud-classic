@@ -237,7 +237,7 @@ export function W3LessonCanvas({
     const arBlk = isAr ? arTranslation?.blocks?.[String(idx)] : undefined;
     const textDir = isAr && arBlk ? "rtl" : "ltr";
     const inlineCodeCls =
-      "[&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-secondary [&_code]:text-rose-600 dark:[&_code]:text-emerald-300 [&_code]:font-mono [&_code]:text-[0.88em] [&_code]:inline-block [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate] [&_a]:text-[#04AA6D] [&_a]:underline [&_a]:font-semibold [&_a]:cursor-pointer";
+      "[&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-secondary [&_code]:text-rose-600 dark:[&_code]:text-sky-300 [&_code]:font-mono [&_code]:text-[0.88em] [&_code]:inline-block [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate] [&_a]:text-blue-600 dark:text-blue-400 [&_a]:underline [&_a]:font-semibold [&_a]:cursor-pointer";
 
     if (blk.type === "h2") {
       const headingText = isAr && arBlk?.text ? arBlk.text : blk.text;
@@ -248,7 +248,7 @@ export function W3LessonCanvas({
           dir={isAr && arBlk?.text ? "rtl" : "ltr"}
           className="scroll-mt-28 text-lg sm:text-xl font-bold text-foreground pt-4 first:pt-0 pb-1.5 border-b border-border/50 flex items-center gap-2"
         >
-          <span className="w-1.5 h-5 rounded-full bg-[#04AA6D] shrink-0" />
+          <span className="w-1.5 h-5 rounded-full bg-blue-600 shrink-0" />
           <span>{headingText}</span>
         </h2>
       );
@@ -389,7 +389,7 @@ export function W3LessonCanvas({
                               })
                             }
                             dir="ltr"
-                            className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-[#04AA6D] hover:bg-[#059862] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
                           >
                             <Play className="w-3 h-3 fill-current" />
                             {isAr ? "جرّب »" : "Try it »"}
@@ -407,7 +407,7 @@ export function W3LessonCanvas({
                               dir="ltr"
                               onClick={handleRichHtmlClick}
                               className={`inline-block font-mono text-xs sm:text-sm ${
-                                ci === 0 ? "font-bold text-[#04AA6D] dark:text-emerald-400" : "text-foreground/90"
+                                ci === 0 ? "font-bold text-blue-600 dark:text-blue-400" : "text-foreground/90"
                               }`}
                               dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(arCell) }}
                             />
@@ -417,8 +417,8 @@ export function W3LessonCanvas({
                             dir="ltr"
                             onClick={handleRichHtmlClick}
                             className={`inline-block ${
-                              ci === 0 ? "font-mono font-bold text-[#04AA6D] dark:text-emerald-400" : "text-foreground/90"
-                            } [&_code]:font-mono [&_code]:px-1 [&_code]:rounded [&_code]:bg-secondary [&_a]:text-[#04AA6D] [&_a]:underline [&_a]:cursor-pointer`}
+                              ci === 0 ? "font-mono font-bold text-blue-600 dark:text-blue-400" : "text-foreground/90"
+                            } [&_code]:font-mono [&_code]:px-1 [&_code]:rounded [&_code]:bg-secondary [&_a]:text-blue-600 dark:text-blue-400 [&_a]:underline [&_a]:cursor-pointer`}
                             dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(cell.html) }}
                           />
                         ) : (
@@ -450,11 +450,11 @@ export function W3LessonCanvas({
         >
           <div className="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-xs text-slate-300 font-semibold">
             <span className="flex items-center gap-1.5" dir={isAr ? "rtl" : "ltr"}>
-              <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+              <Terminal className="w-3.5 h-3.5 text-sky-400" />
               {outTitle}
             </span>
           </div>
-          <pre className="p-3.5 text-xs sm:text-[13px] font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap leading-relaxed">
+          <pre className="p-3.5 text-xs sm:text-[13px] font-mono text-sky-300 overflow-x-auto whitespace-pre-wrap leading-relaxed">
             {blk.code}
           </pre>
         </div>
@@ -613,11 +613,11 @@ export function W3LessonCanvas({
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border/50">
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary/80 text-foreground/80 font-medium">
-              <Clock className="w-3 h-3 text-[#04AA6D]" />
+              <Clock className="w-3 h-3 text-blue-600 dark:text-blue-400" />
               {isAr ? `~${readMinutes} دقيقة قراءة` : `~${readMinutes} min read`}
             </span>
             {exampleCount > 0 && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-sky-400 font-medium">
                 <Zap className="w-3 h-3" />
                 {isAr ? `${exampleCount} أمثلة تفاعلية` : `${exampleCount} live examples`}
               </span>
@@ -650,7 +650,7 @@ export function W3LessonCanvas({
                     block: "start",
                   });
                 }}
-                className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-secondary/60 hover:bg-[#04AA6D]/15 hover:text-[#04AA6D] text-foreground/80 border border-border/50 transition-colors cursor-pointer max-w-[200px] truncate"
+                className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-secondary/60 hover:bg-blue-600/15 hover:text-blue-600 dark:text-blue-400 text-foreground/80 border border-border/50 transition-colors cursor-pointer max-w-[200px] truncate"
               >
                 {sh.text}
               </button>
@@ -681,11 +681,11 @@ export function W3LessonCanvas({
         {syllabusMeta?.inSyllabus && (isAr ? syllabusMeta.focusNoteAr : syllabusMeta.focusNoteEn || syllabusMeta.focusNoteAr) && (
           <div
             dir={isAr ? "rtl" : "ltr"}
-            className="rounded-xl bg-[#04AA6D]/10 border border-[#04AA6D]/30 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-foreground/95 leading-relaxed"
+            className="rounded-xl bg-blue-600/10 border border-blue-600/30 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-foreground/95 leading-relaxed"
           >
-            <BookMarked className="w-4 h-4 text-[#04AA6D] dark:text-emerald-400 shrink-0 mt-0.5" />
+            <BookMarked className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-[#04AA6D] dark:text-emerald-400 me-1.5">
+              <span className="font-bold text-blue-600 dark:text-blue-400 me-1.5">
                 {isAr
                   ? `ملخص منهج CS 210 (${syllabusMeta.refAr || "المقرر"}):`
                   : `CS 210 Focus (${syllabusMeta.refEn || "Syllabus"}):`}
@@ -701,15 +701,15 @@ export function W3LessonCanvas({
         {isAr && arTranslation?.summaryAr && (
           <div
             dir="rtl"
-            className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-foreground/95 leading-relaxed"
+            className="rounded-xl bg-emerald-500/10 border border-blue-500/25 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-foreground/95 leading-relaxed"
           >
-            <Lightbulb className="w-4 h-4 text-[#04AA6D] dark:text-emerald-400 shrink-0 mt-0.5" />
+            <Lightbulb className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-[#04AA6D] dark:text-emerald-400 me-1.5">
+              <span className="font-bold text-blue-600 dark:text-blue-400 me-1.5">
                 الفكرة ببساطة:
               </span>
               <span
-                className="[&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-background/80 [&_code]:text-rose-600 dark:[&_code]:text-emerald-300 [&_code]:font-mono [&_code]:text-[0.88em] [&_code]:inline-block [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate]"
+                className="[&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-background/80 [&_code]:text-rose-600 dark:[&_code]:text-sky-300 [&_code]:font-mono [&_code]:text-[0.88em] [&_code]:inline-block [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate]"
                 dangerouslySetInnerHTML={{ __html: sanitizeW3InlineHtml(arTranslation.summaryAr) }}
               />
             </div>
@@ -770,7 +770,7 @@ export function W3LessonCanvas({
             <button
               type="button"
               onClick={() => openTryIt({ code: primaryExample.code, title: primaryExample.title })}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#04AA6D] hover:bg-[#059862] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               {isAr ? "جرّب الكود بنفسك الآن »" : "Try it Yourself »"}
@@ -792,7 +792,7 @@ export function W3LessonCanvas({
         >
           <div className="w-full max-w-5xl rounded-2xl overflow-hidden bg-[#0d1117] border border-slate-700 shadow-2xl flex flex-col max-h-[92dvh]">
             {/* Top Bar */}
-            <div className="bg-gradient-to-l from-[#04AA6D] to-[#059862] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="bg-gradient-to-l from-[#2563eb] to-[#1d4ed8] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <Terminal className="w-4 h-4 shrink-0" />
                 <span className="font-bold text-xs sm:text-sm truncate" dir="ltr">
@@ -830,7 +830,7 @@ export function W3LessonCanvas({
                     playClickSfx();
                     setRunnerResult(executeCode(runnerCode, runnerStdin, runnerStarterCode));
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-lg bg-white text-[#04AA6D] hover:bg-emerald-50 text-xs font-bold shadow-sm cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-lg bg-white text-blue-600 dark:text-blue-400 hover:bg-emerald-50 text-xs font-bold shadow-sm cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   تشغيل (Run ❯)
@@ -882,7 +882,7 @@ export function W3LessonCanvas({
                     ? /\b(scanf|fgets)\s*\(/.test(runnerCode)
                     : runnerCode.includes("Console.ReadLine")) && (
                   <div className="mt-3 pt-3 border-t border-slate-800 space-y-1">
-                    <label className="text-[11px] text-emerald-400 font-semibold block">
+                    <label className="text-[11px] text-sky-400 font-semibold block">
                       {isAsm
                         ? "مدخلات INT 21h (AH=01h — حرف الإدخال):"
                         : isC
@@ -904,11 +904,11 @@ export function W3LessonCanvas({
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs text-slate-300 border-b border-slate-800 pb-2">
                     <span className="font-semibold flex items-center gap-1.5">
-                      <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+                      <Terminal className="w-3.5 h-3.5 text-sky-400" />
                       ناتج التشغيل (Output)
                     </span>
                     {runnerResult && (
-                      <span className="font-mono text-[11px] text-emerald-400">{runnerResult.durationMs}ms</span>
+                      <span className="font-mono text-[11px] text-sky-400">{runnerResult.durationMs}ms</span>
                     )}
                   </div>
                   {!runnerResult ? (
@@ -916,7 +916,7 @@ export function W3LessonCanvas({
                   ) : runnerResult.ok ? (
                     <pre
                       dir="ltr"
-                      className="text-xs sm:text-[13px] font-mono text-emerald-300 whitespace-pre-wrap break-words bg-black/35 rounded-xl p-3.5 border border-emerald-500/20 leading-relaxed"
+                      className="text-xs sm:text-[13px] font-mono text-sky-300 whitespace-pre-wrap break-words bg-black/35 rounded-xl p-3.5 border border-blue-500/20 leading-relaxed"
                     >
                       {runnerResult.output || "(No output)"}
                     </pre>

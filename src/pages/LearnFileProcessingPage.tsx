@@ -55,12 +55,12 @@ const FP_COURSE_ID = "2ddacbf2-7a39-4077-9a00-5b2c386080eb";
 const SIDEBAR_COLLAPSED_KEY = "cic_fp_sidebar_collapsed_v1";
 
 const GROUP_ACCENTS: Record<string, string> = {
-  "GUI & Basics (Labs 1–2)": "from-emerald-500 to-teal-500",
-  "System.IO & File Class (Lab 3)": "from-teal-500 to-cyan-500",
+  "GUI & Basics (Labs 1–2)": "from-blue-600 to-indigo-500",
+  "System.IO & File Class (Lab 3)": "from-sky-500 to-blue-600",
   "FileStream & Modes (Lab 4)": "from-violet-500 to-purple-500",
   "Sequential Files & Counters (Lab 5)": "from-amber-500 to-orange-500",
   "Seek, Delete & Squeeze (Labs 6–7)": "from-rose-500 to-pink-500",
-  "Primary Index File (Lab 8)": "from-emerald-600 to-teal-600",
+  "Primary Index File (Lab 8)": "from-slate-600 to-blue-600",
   "Course Project Guide": "from-sky-500 to-indigo-500",
 };
 
@@ -359,7 +359,7 @@ export default function LearnFileProcessingPage() {
   return (
     <div className="min-h-screen pb-20 pt-20 sm:pt-24 px-3 sm:px-6 max-w-[1440px] mx-auto" dir="rtl">
       {/* Top Hero Header */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5 mb-5 border border-[#04AA6D]/30 bg-gradient-to-l from-[#04AA6D]/[0.08] via-background to-primary/[0.05]">
+      <div className="glass-card rounded-2xl p-4 sm:p-5 mb-5 border border-blue-600/30 bg-gradient-to-l from-blue-600/[0.06] via-background to-slate-500/[0.04]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -371,13 +371,13 @@ export default function LearnFileProcessingPage() {
                 العودة لمقرر File Processing (CS 221)
               </Link>
               <span className="text-muted-foreground/50">•</span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600/15 text-blue-600 dark:text-blue-400">
                 <Sparkles className="w-3 h-3" />
                 مسار CIC التفاعلي لمعالجة الملفات C# — سنة تانية (Lab 1 – 8 + المشروع)
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-display font-extrabold flex items-center gap-2.5 text-foreground">
-              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#04AA6D] to-teal-600 text-white flex items-center justify-center shadow-md shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
                 <HardDrive className="w-5 h-5" />
               </span>
               تعلّم معالجة الملفات (File Processing) مع CIC!
@@ -399,7 +399,7 @@ export default function LearnFileProcessingPage() {
                 }}
                 className="hidden lg:inline-flex gap-1.5"
               >
-                <PanelRightOpen className="w-4 h-4 text-[#04AA6D]" />
+                <PanelRightOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 إظهار الفهرس
               </Button>
             )}
@@ -426,7 +426,7 @@ export default function LearnFileProcessingPage() {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "learn"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -441,7 +441,7 @@ export default function LearnFileProcessingPage() {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "simulator"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -453,7 +453,7 @@ export default function LearnFileProcessingPage() {
                 onClick={() => openExerciseArena(lesson?.exerciseTopic || activeExerciseTopic)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   mode === "exercises"
-                    ? "bg-[#04AA6D] text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -483,7 +483,7 @@ export default function LearnFileProcessingPage() {
       {/* Loading / Error State */}
       {!bundle && !bundleError && (
         <div className="glass-card rounded-2xl p-12 text-center space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin text-[#04AA6D] mx-auto" />
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600 dark:text-blue-400 mx-auto" />
           <p className="text-sm font-medium text-muted-foreground">
             جاري تحميل منهج File Processing (18 درساً + محاكي FileStream و Primary Index)...
           </p>
@@ -526,7 +526,7 @@ export default function LearnFileProcessingPage() {
       {bundle && mode !== "exercises" && (
         <SlideableRightSidebar
           title={`فهرس الدروس (${lessons.length})`}
-          icon={<Layers className="w-4 h-4 text-[#04AA6D] shrink-0" />}
+          icon={<Layers className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />}
           desktopCollapsed={desktopSidebarCollapsed}
           onDesktopCollapsedChange={handleDesktopSidebarCollapsedChange}
           mobileOpen={sidebarOpen}
@@ -541,7 +541,7 @@ export default function LearnFileProcessingPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white bg-gradient-to-r ${
-                        GROUP_ACCENTS[lesson.group] || "from-[#04AA6D] to-teal-500"
+                        GROUP_ACCENTS[lesson.group] || "from-[#2563eb] to-teal-500"
                       }`}
                     >
                       {lesson.groupAr}
@@ -561,7 +561,7 @@ export default function LearnFileProcessingPage() {
                       <button
                         type="button"
                         onClick={() => openExerciseArena(lesson.exerciseTopic!)}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#04AA6D]/15 text-[#04AA6D] dark:text-emerald-400 hover:bg-[#04AA6D]/25 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-400 hover:bg-blue-600/25 transition-colors cursor-pointer"
                       >
                         <ListChecks className="w-3 h-3" />
                         تمارين الدرس ({exerciseCountByTopic[lesson.exerciseTopic] || 0})
@@ -576,7 +576,7 @@ export default function LearnFileProcessingPage() {
                       }}
                       className={`h-7 text-xs gap-1.5 rounded-full ${
                         completedIdSet.has(lesson.id)
-                          ? "bg-[#04AA6D] hover:bg-[#059862] text-white"
+                          ? "bg-blue-600 hover:bg-blue-700 text-white"
                           : ""
                       }`}
                     >
@@ -614,7 +614,7 @@ export default function LearnFileProcessingPage() {
                       <Button
                         size="sm"
                         onClick={() => goToLesson(nextLesson.id)}
-                        className="gap-1 text-xs bg-[#04AA6D] hover:bg-[#059862] text-white"
+                        className="gap-1 text-xs bg-blue-600 hover:bg-blue-700 text-white"
                       >
                         الدرس التالي
                         <ChevronLeft className="w-4 h-4" />
@@ -632,7 +632,7 @@ export default function LearnFileProcessingPage() {
                   </div>
                   <div className="h-1 rounded-full bg-secondary overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#04AA6D] to-teal-400 transition-all duration-300"
+                      className="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-500 transition-all duration-300"
                       style={{
                         width: `${Math.round(((activeLessonIndex + 1) / Math.max(1, lessons.length)) * 100)}%`,
                       }}
@@ -692,7 +692,7 @@ export default function LearnFileProcessingPage() {
                 {nextLesson ? (
                   <Button
                     onClick={handleCompleteAndNext}
-                    className="gap-2 bg-gradient-to-r from-[#04AA6D] to-teal-600 hover:from-[#059862] hover:to-teal-500 text-white shadow-md shadow-emerald-600/20 text-xs sm:text-sm"
+                    className="gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-900/15 text-xs sm:text-sm"
                   >
                     {!completedIdSet.has(lesson.id) && (
                       <span
@@ -765,7 +765,7 @@ export default function LearnFileProcessingPage() {
                 </div>
 
                 {quizSubmitted && (
-                  <div className="mt-4 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
+                  <div className="mt-4 p-4 rounded-xl border border-blue-500/25 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <Award className="w-10 h-10 text-amber-500 shrink-0" />
                       <div>
@@ -809,7 +809,7 @@ export default function LearnFileProcessingPage() {
                           } else if (quizSubmitted) {
                             if (isRight) {
                               styleCls =
-                                "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold";
+                                "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-sky-300 font-semibold";
                             } else if (isSelected) {
                               styleCls = "border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300";
                             } else {
@@ -859,7 +859,7 @@ export default function LearnFileProcessingPage() {
                       setQuizSubmitted(true);
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
-                    className="gap-2 bg-[#04AA6D] hover:bg-[#059862] text-white px-8"
+                    className="gap-2 bg-blue-600 hover:bg-blue-700 text-white px-8"
                   >
                     <CheckCircle2 className="w-5 h-5" />
                     تصحيح الاختبار وعرض النتيجة

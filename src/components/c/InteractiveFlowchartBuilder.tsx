@@ -59,7 +59,7 @@ const SHAPE_PRESETS: Array<{
     defaultLabel: "START",
     labelEn: "Start / End (Oval)",
     labelAr: "بداية / نهاية (بيضاوي)",
-    colorCls: "border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20",
+    colorCls: "border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-300 hover:bg-blue-500/20",
   },
   {
     shape: "parallelogram",
@@ -426,7 +426,7 @@ export function InteractiveFlowchartBuilder({
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               activeTab === "blocks"
-                ? "bg-[#04AA6D] text-white shadow-sm"
+                ? "bg-blue-600 text-white shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -533,7 +533,7 @@ export function InteractiveFlowchartBuilder({
                   }}
                   className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
                     tool === "connect" && arrowKind === "plain"
-                      ? "bg-[#04AA6D] text-white border-[#04AA6D]"
+                      ? "bg-blue-600 text-white border-blue-600"
                       : "bg-background text-muted-foreground border-border"
                   }`}
                 >
@@ -551,7 +551,7 @@ export function InteractiveFlowchartBuilder({
                   className={`px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
                     tool === "connect" && arrowKind === "yes"
                       ? "bg-emerald-600 text-white border-emerald-500"
-                      : "bg-background text-emerald-600 dark:text-emerald-400 border-emerald-500/40"
+                      : "bg-background text-emerald-600 dark:text-sky-400 border-emerald-500/40"
                   }`}
                 >
                   Yes ✓
@@ -724,20 +724,20 @@ export function InteractiveFlowchartBuilder({
                   : isSelected
                     ? "#ffffff"
                     : node.shape === "oval"
-                      ? "#10b981"
+                      ? "#60a5fa"
                       : node.shape === "parallelogram"
                         ? "#38bdf8"
                         : node.shape === "diamond"
-                          ? "#fbbf24"
-                          : "#a855f7";
+                          ? "#f59e0b"
+                          : "#818cf8";
                 const fill =
                   node.shape === "oval"
-                    ? "#064e3b"
+                    ? "#172554"
                     : node.shape === "parallelogram"
                       ? "#0c4a6e"
                       : node.shape === "diamond"
-                        ? "#78350f"
-                        : "#3b0764";
+                        ? "#451a03"
+                        : "#1e1b4b";
 
                 const truncated = node.label.length > 22 ? `${node.label.slice(0, 21)}…` : node.label;
 
@@ -829,7 +829,7 @@ export function InteractiveFlowchartBuilder({
                   );
                 }}
                 placeholder="e.g. READ n, L == W ?, A = L * W"
-                className="flex-1 min-w-[180px] h-8 px-2.5 rounded-lg bg-secondary/60 border border-border text-xs font-mono font-bold text-foreground focus:outline-none focus:border-[#04AA6D]"
+                className="flex-1 min-w-[180px] h-8 px-2.5 rounded-lg bg-secondary/60 border border-border text-xs font-mono font-bold text-foreground focus:outline-none focus:border-blue-600"
               />
               <Button
                 type="button"
@@ -863,7 +863,7 @@ export function InteractiveFlowchartBuilder({
                     title={c.name}
                     className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer ${
                       !isEraser && penColor === c.hex
-                        ? "scale-110 border-[#04AA6D] ring-2 ring-[#04AA6D]/40"
+                        ? "scale-110 border-blue-600 ring-2 ring-blue-600/40"
                         : "border-slate-500"
                     }`}
                     style={{ backgroundColor: c.hex }}
@@ -933,7 +933,7 @@ export function InteractiveFlowchartBuilder({
                   key={sn}
                   type="button"
                   onClick={() => appendPseudoSnippet(sn)}
-                  className="px-2 py-0.5 rounded-md bg-background border border-border/70 hover:border-[#04AA6D] text-[10px] font-mono font-bold text-foreground cursor-pointer transition-colors"
+                  className="px-2 py-0.5 rounded-md bg-background border border-border/70 hover:border-blue-600 text-[10px] font-mono font-bold text-foreground cursor-pointer transition-colors"
                 >
                   + {sn}
                 </button>
@@ -947,7 +947,7 @@ export function InteractiveFlowchartBuilder({
             value={pseudoDraft}
             onChange={(e) => onPseudoDraftChange(e.target.value)}
             placeholder={"1. START\n2. READ input\n3. ...\n4. PRINT output\n5. END"}
-            className="w-full rounded-xl bg-[#0d1117] text-[#e6edf3] border border-slate-700/80 px-3.5 py-2.5 text-xs font-mono leading-relaxed text-left focus:outline-none focus:border-[#04AA6D]"
+            className="w-full rounded-xl bg-[#0d1117] text-[#e6edf3] border border-slate-700/80 px-3.5 py-2.5 text-xs font-mono leading-relaxed text-left focus:outline-none focus:border-blue-600"
           />
         </div>
       )}
