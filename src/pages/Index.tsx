@@ -361,16 +361,16 @@ const Index = () => {
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold leading-[1.22] text-white">
+              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold leading-[1.38] text-white pb-1">
                 {isAr ? (
                   <>
                     محاضراتك ومختبراتك العملية في{" "}
-                    <span className="border-b-4 border-[#33afe1] pb-0.5">مكان واحد واضح</span>
+                    <span className="border-b-4 border-[#33afe1] pb-1">مكان واحد واضح</span>
                   </>
                 ) : (
                   <>
                     CS Lectures & Practical Labs in{" "}
-                    <span className="border-b-4 border-[#33afe1] pb-0.5">One Clean Workspace</span>
+                    <span className="border-b-4 border-[#33afe1] pb-1">One Clean Workspace</span>
                   </>
                 )}
               </h1>

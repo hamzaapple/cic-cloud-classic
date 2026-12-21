@@ -54,12 +54,12 @@ const ClassicFooter = () => {
           {/* Pipe-delimited classic EpicPen footer navigation */}
           <nav
             aria-label={isAr ? "روابط التذييل" : "Footer links"}
-            className="flex flex-wrap items-center gap-y-2 text-xs font-medium"
+            className="flex flex-wrap items-center gap-y-2 text-[11px] font-medium"
           >
             {footerLinks.map((item, idx) => (
               <span key={item.to} className="inline-flex items-center">
                 {idx > 0 && (
-                  <span className="mx-2 text-white/20 select-none" aria-hidden="true">
+                  <span className="mx-1.5 text-white/20 select-none" aria-hidden="true">
                     |
                   </span>
                 )}
