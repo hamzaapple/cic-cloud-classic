@@ -361,21 +361,21 @@ const Index = () => {
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold leading-[1.38] text-white pb-1">
+              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold leading-[1.35] text-white">
                 {isAr ? (
                   <>
                     محاضراتك ومختبراتك العملية في{" "}
-                    <span className="border-b-4 border-[#33afe1] pb-1">مكان واحد واضح</span>
+                    <span className="inline-block border-b-4 border-[#33afe1] pb-1.5">مكان واحد واضح</span>
                   </>
                 ) : (
                   <>
                     CS Lectures & Practical Labs in{" "}
-                    <span className="border-b-4 border-[#33afe1] pb-1">One Clean Workspace</span>
+                    <span className="inline-block border-b-4 border-[#33afe1] pb-1.5">One Clean Workspace</span>
                   </>
                 )}
               </h1>
 
-              <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-xl">
+              <p className="pt-1 text-sm sm:text-base text-white/80 leading-relaxed max-w-xl">
                 {isAr
                   ? "أرشيف كامل لمحاضرات وسكاشن حاسبات ومعلومات أكاديمية الشروق، مع 5 مختبرات تفاعلية لتشغيل الكود ومحاكاة تجارب الفيزياء والامتحانات العملية — مجاناً وبدون تسجيل."
                   : "Complete lecture & section archive for Computer Science students at El-Shorouk Academy, paired with 5 interactive browser labs for C, C#, 8086 Assembly, File Processing, and Physics."}
