@@ -231,32 +231,30 @@ export function CodeAiTutorPanel({
             playClickSfx();
             setOpen(true);
           }}
-          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-900/20 border border-white/15 transition-all hover:scale-[1.03] active:scale-95 cursor-pointer"
+          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-[3px] bg-[#323232] hover:bg-[#33afe1] text-white font-bold text-xs sm:text-sm shadow-lg border-2 border-[#33afe1] transition-colors duration-200 cursor-pointer"
           aria-label="اسأل المساعد الذكي AI"
         >
-          <Sparkles className="w-4 h-4 shrink-0" />
+          <Sparkles className="w-4 h-4 shrink-0 text-[#33afe1] group-hover:text-white" />
           <span>{launcherLabelAr || (language === "physics" ? "اسأل الـ AI عن التجربة" : "اسأل الـ AI عن الدرس")}</span>
         </button>
       )}
 
-      {/* Slide-up / Floating AI Tutor Chat Panel */}
+      {/* Classic Solid Charcoal + Cyan AI Tutor Panel */}
       {open && (
         <div
           dir="rtl"
           role="dialog"
           aria-modal="true"
           aria-label={`المساعد الذكي — ${langLabel}`}
-          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-[420px] z-50 rounded-2xl overflow-hidden bg-background border border-blue-500/30 shadow-2xl flex flex-col max-h-[82dvh]"
+          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-[420px] z-50 rounded-[6px] overflow-hidden bg-background border border-border shadow-2xl flex flex-col max-h-[82dvh]"
         >
-          {/* Header */}
-          <div className="bg-gradient-to-l from-blue-600 to-indigo-600 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+          {/* Header — Solid #323232 Charcoal + 3px #33afe1 bar */}
+          <div className="bg-[#323232] text-white px-4 py-3 border-b-[3px] border-[#33afe1] flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-                <Bot className="w-4 h-4" />
-              </span>
+              <Bot className="w-5 h-5 text-[#33afe1] shrink-0" />
               <div className="min-w-0">
                 <div className="font-bold text-sm truncate">مساعد CIC الذكي — {langLabel}</div>
-                <div className="text-[11px] text-blue-50/90 truncate">
+                <div className="text-[11px] text-white/70 truncate">
                   {customTitleAr || (lesson ? `الدرس: ${lesson.titleAr}` : "جاهز للإجابة على أي سؤال")}
                 </div>
               </div>
@@ -271,7 +269,7 @@ export function CodeAiTutorPanel({
                   }}
                   title="مسح المحادثة"
                   aria-label="مسح المحادثة"
-                  className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-[3px] bg-white/10 hover:bg-[#33afe1] transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -283,7 +281,7 @@ export function CodeAiTutorPanel({
                   setOpen(false);
                 }}
                 aria-label="إغلاق المساعد الذكي"
-                className="p-1.5 rounded-lg bg-black/20 hover:bg-black/35 transition-colors cursor-pointer"
+                className="p-1.5 rounded-[3px] bg-white/10 hover:bg-[#33afe1] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -291,11 +289,11 @@ export function CodeAiTutorPanel({
           </div>
 
           {/* Messages Body */}
-          <div ref={scrollRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 min-h-[260px] bg-card/50">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 min-h-[260px] bg-[#f7f7f7] dark:bg-[#1e1e1e]">
             {messages.length === 0 ? (
               <div className="space-y-3 py-2">
-                <div className="rounded-xl bg-emerald-500/10 border border-blue-500/20 p-3 text-xs text-foreground/90 leading-relaxed flex items-start gap-2">
-                  <MessageSquare className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                <div className="rounded-[4px] bg-white dark:bg-[#262626] border border-border border-s-[4px] border-s-[#33afe1] p-3 text-xs text-foreground/90 leading-relaxed flex items-start gap-2">
+                  <MessageSquare className="w-4 h-4 text-[#33afe1] shrink-0 mt-0.5" />
                   <div>
                     أهلاً بيك! أنا مرتبط مباشرة بـ{" "}
                     <strong className="text-foreground">{customTitleAr || lesson?.titleAr || langLabel}</strong>{" "}
@@ -305,15 +303,15 @@ export function CodeAiTutorPanel({
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <div className="text-[11px] font-semibold text-muted-foreground">أسئلة سريعة:</div>
+                  <div className="text-[11px] font-bold text-muted-foreground">أسئلة سريعة:</div>
                   {quickPrompts.map((qp, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => handleSend(qp)}
-                      className="w-full text-start px-3 py-2 rounded-xl border border-border/70 bg-background hover:border-blue-600/60 hover:bg-blue-500/[0.06] text-xs font-medium text-foreground transition-all cursor-pointer flex items-center gap-2"
+                      className="w-full text-start px-3 py-2 rounded-[3px] border border-border bg-background hover:border-[#33afe1] hover:text-[#33afe1] text-xs font-semibold text-foreground transition-colors cursor-pointer flex items-center gap-2"
                     >
-                      <Code2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                      <Code2 className="w-3.5 h-3.5 text-[#33afe1] shrink-0" />
                       <span>{qp}</span>
                     </button>
                   ))}
@@ -326,10 +324,10 @@ export function CodeAiTutorPanel({
                   className={`flex ${m.role === "user" ? "justify-start" : "justify-end"}`}
                 >
                   <div
-                    className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] ${
+                    className={`max-w-[92%] rounded-[4px] px-3.5 py-2.5 text-xs sm:text-[13px] ${
                       m.role === "user"
-                        ? "bg-blue-600 text-white rounded-tr-sm font-medium"
-                        : "bg-background border border-border/70 text-foreground/95 rounded-tl-sm shadow-sm"
+                        ? "bg-[#33afe1] text-white font-semibold"
+                        : "bg-background border border-border text-foreground/95 shadow-sm"
                     }`}
                   >
                     {m.role === "user" ? (
@@ -344,8 +342,8 @@ export function CodeAiTutorPanel({
 
             {loading && (
               <div className="flex justify-end">
-                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-background border border-border/70 text-xs text-muted-foreground">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600 dark:text-blue-400" />
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[4px] bg-background border border-border text-xs text-muted-foreground">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#33afe1]" />
                   <span>المساعد الذكي بيفكر...</span>
                 </div>
               </div>
@@ -358,7 +356,7 @@ export function CodeAiTutorPanel({
               e.preventDefault();
               handleSend();
             }}
-            className="p-2.5 border-t border-border/60 bg-background flex items-center gap-2 shrink-0"
+            className="p-2.5 border-t border-border bg-background flex items-center gap-2 shrink-0"
           >
             <input
               type="text"
@@ -366,13 +364,13 @@ export function CodeAiTutorPanel({
               onChange={(e) => setInput(e.target.value)}
               placeholder={`اسأل عن ${customTitleAr || lesson?.titleAr || langLabel}...`}
               disabled={loading}
-              className="flex-1 h-9 px-3 rounded-xl bg-secondary/60 border border-border/60 text-xs sm:text-sm focus:outline-none focus:border-blue-600"
+              className="flex-1 h-9 px-3 rounded-[3px] bg-secondary border border-border text-xs sm:text-sm focus:outline-none focus:border-[#33afe1]"
             />
             <Button
               type="submit"
               size="sm"
               disabled={loading || !input.trim()}
-              className="h-9 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shrink-0"
+              className="h-9 px-3 rounded-[3px] shrink-0"
               aria-label="إرسال"
             >
               <Send className="w-4 h-4" />

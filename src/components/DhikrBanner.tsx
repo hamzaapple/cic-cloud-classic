@@ -37,10 +37,10 @@ export const DhikrTopPill = ({ className = "" }: { className?: string }) => {
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-card/95 border border-emerald-500/25 text-foreground/90 shadow-sm text-xs font-semibold select-none max-w-full min-w-0 ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-[3px] bg-card border border-[#33afe1]/40 text-foreground/90 text-xs font-semibold select-none max-w-full min-w-0 ${className}`}
       dir="rtl"
     >
-      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+      <span className="w-1.5 h-1.5 rounded-full bg-[#33afe1] shrink-0" />
       <span className="truncate max-w-[140px] sm:max-w-[260px]">{DHIKR[index]}</span>
       <button
         type="button"
@@ -122,10 +122,10 @@ const DhikrBanner = () => {
             className="pointer-events-auto"
           >
             <div
-              className="glass-card rounded-full px-4 py-2 flex items-center gap-2.5 max-w-[85vw] shadow-md border border-emerald-500/25"
+              className="classic-card rounded-[4px] px-4 py-2 flex items-center gap-2.5 max-w-[85vw] border-s-[3px] border-s-[#33afe1]"
               dir="rtl"
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-[#33afe1] shrink-0" />
               <p className="text-xs font-semibold text-foreground/90 select-none">
                 {DHIKR[index]}
               </p>

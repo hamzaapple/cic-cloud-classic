@@ -262,7 +262,7 @@ const AnnouncementBanner = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 12, scale: 0.97 }}
           transition={{ duration: 0.22, ease: "easeOut" }}
-          className={`pointer-events-auto border rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 w-full sm:w-auto sm:max-w-lg shadow-xl ${activeItem.bg} ${
+          className={`pointer-events-auto border rounded-[4px] px-3.5 py-2.5 flex items-center gap-2.5 w-full sm:w-auto sm:max-w-lg shadow-lg border-s-[4px] border-s-[#33afe1] ${activeItem.bg} ${
             activeItem.link ? "cursor-pointer hover:brightness-105 transition-all" : ""
           }`}
           style={

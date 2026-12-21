@@ -167,37 +167,37 @@ const YearPickerModal = ({ open, onClose }: Props) => {
           role="dialog"
           aria-modal="true"
           onClick={() => { if (onClose || manualOpen) handleClose(); }}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-background/80 backdrop-blur-sm px-4"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/55 px-4"
         >
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.98 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.18 }}
             onClick={(e) => e.stopPropagation()}
-            className="glass-card rounded-2xl p-6 w-full max-w-sm text-center"
+            className="classic-card border-t-[6px] border-t-[#33afe1] p-6 w-full max-w-sm text-center"
           >
-            <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4">
-              <GraduationCap className="w-6 h-6" />
-            </div>
+            <GraduationCap className="w-10 h-10 text-[#33afe1] stroke-[1.6] mx-auto mb-3" />
             {step === 1 ? (
               <>
-                <h2 className="font-display font-bold text-lg mb-1">
-                  {lang === "ar" ? "أنت في أي صف؟" : "Which year are you in?"}
+                <h2 className="font-extrabold text-lg text-foreground mb-1">
+                  {lang === "ar" ? "أنت في أي فرقة دراسية؟" : "Which year are you in?"}
                 </h2>
-                <p className="text-sm text-muted-foreground mb-5">
+                <p className="text-xs sm:text-sm text-muted-foreground mb-5">
                   {lang === "ar"
-                    ? "هنعرضلك التقويم والجدول والإشعارات الخاصة بصفك فقط."
-                    : "We'll show only your year's calendar, schedule and notifications."}
+                    ? "هنعرضلك المقررات والتقويم والجدول الخاص بفرقتك مباشرة."
+                    : "We'll show only your year's courses, calendar, schedule and notifications."}
                 </p>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   {YEARS.map(y => (
                     <button
                       key={y}
+                      type="button"
                       onClick={() => chooseYear(y)}
-                      className={`px-4 py-3 rounded-xl text-sm font-medium border transition-colors ${
+                      className={`px-4 py-3 rounded-[3px] text-xs font-bold border-2 transition-colors cursor-pointer ${
                         selectedYear === y
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border hover:bg-secondary/60"
+                          ? "border-[#33afe1] bg-[#33afe1] text-white"
+                          : "border-border hover:border-[#33afe1] hover:text-[#33afe1] text-foreground"
                       }`}
                     >
                       {yearLabel(y, lang)}
@@ -207,35 +207,35 @@ const YearPickerModal = ({ open, onClose }: Props) => {
               </>
             ) : (
               <>
-                <h2 className="font-display font-bold text-lg mb-1">
+                <h2 className="font-extrabold text-lg text-foreground mb-1">
                   {lang === "ar" ? "أنت في أي قسم؟" : "Which department are you in?"}
                 </h2>
-                <p className="text-sm text-muted-foreground mb-5">
+                <p className="text-xs sm:text-sm text-muted-foreground mb-5">
                   {lang === "ar"
                     ? "عشان نعرضلك الإشعارات والجداول الخاصة بتخصصك."
                     : "To show notifications and schedules for your specialization."}
                 </p>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   {availableDepts.map(d => (
                     <button
                       key={d.id}
+                      type="button"
                       onClick={() => chooseDept(d.name_en === "CS" ? "cs" : "ai_cyber", d.id)}
-                      className="px-4 py-3 rounded-xl text-sm font-medium border border-border hover:bg-secondary/60 transition-colors"
+                      className="px-4 py-3 rounded-[3px] text-xs font-bold border-2 border-border hover:border-[#33afe1] hover:bg-[#33afe1] hover:text-white text-foreground transition-colors cursor-pointer"
                     >
                       {lang === "ar" ? d.name_ar : d.name_en}
                     </button>
                   ))}
                 </div>
-                {/* Fallback button if data hasn't loaded properly yet but they want to skip */}
                 {availableDepts.length === 0 && (
-                   <button onClick={() => chooseDept("all")} className="mt-4 px-4 py-2 w-full rounded-xl text-sm font-medium border border-border hover:bg-secondary/60 transition-colors">
+                   <button type="button" onClick={() => chooseDept("all")} className="mt-4 px-4 py-2 w-full rounded-[3px] text-xs font-bold border-2 border-border hover:border-[#33afe1] transition-colors cursor-pointer">
                      {lang === "ar" ? "تخطي" : "Skip"}
                    </button>
                 )}
               </>
             )}
             {(onClose || manualOpen) && (
-              <button onClick={handleClose} className="mt-4 text-xs text-muted-foreground hover:text-foreground">
+              <button type="button" onClick={handleClose} className="mt-5 text-xs font-semibold text-muted-foreground hover:text-[#33afe1] cursor-pointer">
                 {lang === "ar" ? "إغلاق" : "Close"}
               </button>
             )}

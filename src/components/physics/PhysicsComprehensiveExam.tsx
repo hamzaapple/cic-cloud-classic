@@ -712,12 +712,12 @@ ${rowsText}
                       playClickSfx();
                       selectExpModel(exp.id);
                     }}
-                    className={`p-3 rounded-xl border text-start transition-all cursor-pointer space-y-1.5 ${
+                    className={`p-3 rounded-[4px] border text-start transition-colors cursor-pointer space-y-1.5 ${
                       isSelected
-                        ? "bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-900/15"
+                        ? "bg-[#33afe1] text-white border-[#33afe1]"
                         : isDone
-                          ? "bg-emerald-500/10 border-emerald-500/40 text-foreground hover:bg-emerald-500/15"
-                          : "bg-secondary/40 border-border/70 text-foreground hover:bg-secondary/80"
+                          ? "bg-[#f5fbfd] dark:bg-[#1f2e34] border-[#33afe1]/50 text-foreground hover:border-[#33afe1]"
+                          : "bg-secondary/50 border-border text-foreground hover:border-[#33afe1]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -829,7 +829,7 @@ ${rowsText}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <h3 className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-[3px] bg-[#33afe1]/15 text-[#33afe1] flex items-center justify-center shrink-0">
                     <Puzzle className="w-4 h-4" />
                   </span>
                   {isAr

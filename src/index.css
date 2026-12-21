@@ -2,96 +2,88 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   CIC Cloud — Pre-AI Classic Crafted Software Design System
+   Inspired by classic desktop product sites (EpicPen):
+   Daylight #ffffff / #f7f7f7 bands, #323232 sticky bar, #1a1a1a footer,
+   sharp 3px buttons, #33afe1 cyan accent flipping cleanly to #353535 on hover,
+   bare line icons, 8px solid top-bar cards, ZERO glassmorphism or neon glows.
+   ========================================================================== */
+
 @layer base {
   :root {
-    --background: 210 20% 98%;
-    --foreground: 220 20% 10%;
-    --card: 0 0% 100%;
-    --card-foreground: 220 20% 10%;
+    --background: 0 0% 100%;          /* #ffffff */
+    --foreground: 0 0% 21%;           /* #363636 */
+    --card: 0 0% 100%;                /* #ffffff */
+    --card-foreground: 0 0% 21%;      /* #363636 */
     --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 10%;
-    --primary: 190 80% 45%;
-    --primary-foreground: 220 30% 8%;
-    --secondary: 220 15% 92%;
-    --secondary-foreground: 220 20% 20%;
-    --muted: 220 15% 95%;
-    --muted-foreground: 220 10% 50%;
-    --accent: 190 80% 45%;
-    --accent-foreground: 220 30% 8%;
+    --popover-foreground: 0 0% 21%;
+    --primary: 197 74% 54%;           /* #33afe1 */
+    --primary-foreground: 0 0% 100%;  /* #ffffff */
+    --secondary: 0 0% 97%;            /* #f7f7f7 */
+    --secondary-foreground: 0 0% 21%; /* #363636 */
+    --muted: 0 0% 96%;                /* #f5f5f5 */
+    --muted-foreground: 0 0% 38%;     /* #626262 */
+    --accent: 197 74% 54%;            /* #33afe1 */
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 15% 90%;
-    --input: 220 15% 90%;
-    --ring: 190 80% 45%;
-    --radius: 0.75rem;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-    --glass: 0 0% 100% / 0.7;
-    --glow: 190 80% 45%;
+    --border: 0 0% 91%;               /* #e8e8e8 */
+    --input: 0 0% 88%;
+    --ring: 197 74% 54%;              /* #33afe1 */
+    --radius: 0.375rem;               /* 6px crisp classic cards */
 
-    /* Fallback surface tokens so shared helper classes render cleanly in Classic mode */
-    --icloud-canvas: hsl(210 20% 98%);
-    --icloud-pane: hsl(0 0% 100% / 0.85);
-    --icloud-pane-solid: hsl(0 0% 100%);
-    --icloud-topbar-bg: hsl(0 0% 100% / 0.82);
-    --icloud-hairline: hsl(220 15% 88%);
-    --icloud-hairline-strong: hsl(220 15% 78%);
-    --icloud-row-hover: hsl(220 15% 94%);
-    --icloud-row-active: hsl(190 80% 45% / 0.12);
-    --icloud-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
-    --icloud-shadow-md: 0 8px 24px -6px rgba(0, 0, 0, 0.08);
-    --icloud-shadow-lg: 0 20px 50px -12px rgba(0, 0, 0, 0.18);
+    --sidebar-background: 0 0% 97%;
+    --sidebar-foreground: 0 0% 21%;
+    --sidebar-primary: 197 74% 54%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 94%;
+    --sidebar-accent-foreground: 0 0% 21%;
+    --sidebar-border: 0 0% 90%;
+    --sidebar-ring: 197 74% 54%;
+
+    /* Classic surface tokens */
+    --classic-cyan: #33afe1;
+    --classic-cyan-dark: #2596c4;
+    --classic-charcoal: #323232;
+    --classic-hover: #353535;
+    --classic-footer: #1a1a1a;
+    --classic-band: #f7f7f7;
+    --classic-ink: #363636;
+    --classic-body: #626262;
+    --classic-border: #eaeaea;
   }
 
   .dark {
-    --background: 222 30% 6%;
-    --foreground: 210 20% 95%;
-    --card: 222 25% 10%;
-    --card-foreground: 210 20% 95%;
-    --popover: 222 25% 10%;
-    --popover-foreground: 210 20% 95%;
-    --primary: 190 80% 50%;
-    --primary-foreground: 220 30% 8%;
-    --secondary: 222 20% 15%;
-    --secondary-foreground: 210 20% 90%;
-    --muted: 222 20% 14%;
-    --muted-foreground: 220 10% 55%;
-    --accent: 190 80% 50%;
-    --accent-foreground: 220 30% 8%;
-    --destructive: 0 72% 51%;
+    /* Honest flat charcoal dark theme — zero neon, zero frosted glass */
+    --background: 0 0% 11%;           /* #1c1c1c */
+    --foreground: 0 0% 93%;           /* #ededed */
+    --card: 0 0% 15%;                 /* #262626 */
+    --card-foreground: 0 0% 93%;
+    --popover: 0 0% 15%;
+    --popover-foreground: 0 0% 93%;
+    --primary: 197 74% 54%;           /* #33afe1 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 19%;            /* #303030 */
+    --secondary-foreground: 0 0% 92%;
+    --muted: 0 0% 18%;                /* #2e2e2e */
+    --muted-foreground: 0 0% 66%;     /* #a8a8a8 */
+    --accent: 197 74% 54%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 70% 52%;
     --destructive-foreground: 0 0% 100%;
-    --border: 222 20% 18%;
-    --input: 222 20% 18%;
-    --ring: 190 80% 50%;
-    --sidebar-background: 222 30% 8%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 20% 14%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 222 20% 18%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-    --glass: 222 25% 10% / 0.6;
-    --glow: 190 80% 50%;
+    --border: 0 0% 22%;               /* #383838 */
+    --input: 0 0% 24%;
+    --ring: 197 74% 54%;
 
-    /* Fallback surface tokens in Dark Classic mode */
-    --icloud-canvas: hsl(222 30% 6%);
-    --icloud-pane: hsl(222 25% 10% / 0.85);
-    --icloud-pane-solid: hsl(222 25% 11%);
-    --icloud-topbar-bg: hsl(222 25% 10% / 0.82);
-    --icloud-hairline: rgba(255, 255, 255, 0.09);
-    --icloud-hairline-strong: rgba(255, 255, 255, 0.18);
-    --icloud-row-hover: rgba(255, 255, 255, 0.05);
-    --icloud-row-active: hsl(190 80% 50% / 0.16);
-    --icloud-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
-    --icloud-shadow-md: 0 10px 28px -8px rgba(0, 0, 0, 0.5);
-    --icloud-shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.68);
+    --sidebar-background: 0 0% 13%;
+    --sidebar-foreground: 0 0% 92%;
+    --sidebar-primary: 197 74% 54%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 19%;
+    --sidebar-accent-foreground: 0 0% 92%;
+    --sidebar-border: 0 0% 22%;
+    --sidebar-ring: 197 74% 54%;
   }
 }
 
@@ -101,107 +93,136 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans antialiased;
     overflow-x: hidden;
+    font-family: "Cairo", "Montserrat", system-ui, -apple-system, sans-serif;
   }
 
-  html[data-design="classic"] body,
-  html[data-design="classic"] button,
-  html[data-design="classic"] input,
-  html[data-design="classic"] textarea,
-  html[data-design="classic"] select,
-  [data-morph-lock="classic"] {
-    font-family: 'Cairo', 'Noto Naskh Arabic', sans-serif;
+  html[lang="en"] body {
+    font-family: "Montserrat", "Cairo", system-ui, -apple-system, sans-serif;
   }
 
-  html[data-design="classic"] h1,
-  html[data-design="classic"] h2,
-  html[data-design="classic"] h3,
-  html[data-design="classic"] h4,
-  html[data-design="classic"] h5,
-  html[data-design="classic"] h6,
-  [data-morph-lock="classic"] h1,
-  [data-morph-lock="classic"] h2,
-  [data-morph-lock="classic"] h3,
-  [data-morph-lock="classic"] h4,
-  [data-morph-lock="classic"] h5,
-  [data-morph-lock="classic"] h6 {
-    font-family: 'Cairo', 'Noto Naskh Arabic', sans-serif;
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Cairo", "Montserrat", system-ui, sans-serif;
     font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  html[lang="en"] h1,
+  html[lang="en"] h2,
+  html[lang="en"] h3 {
+    font-family: "Montserrat", "Cairo", system-ui, sans-serif;
   }
 }
 
-/* Morph lock for element-by-element Classic -> Apple transition */
-[data-morph-lock="classic"] {
-  --background: 210 20% 98%;
-  --foreground: 220 20% 10%;
-  --card: 0 0% 100%;
-  --card-foreground: 220 20% 10%;
-  --primary: 190 80% 45%;
-  --primary-foreground: 220 30% 8%;
-  --secondary: 220 15% 92%;
-  --secondary-foreground: 220 20% 20%;
-  --muted: 220 15% 95%;
-  --muted-foreground: 220 10% 50%;
-  --border: 220 15% 90%;
-  --glow: 190 80% 45%;
-}
+@layer components {
+  /* Classic Bootstrap-inspired 1170px grid container (exact EpicPen width) */
+  .classic-container {
+    @apply w-full max-w-[1170px] mx-auto px-4 sm:px-6;
+  }
 
-.dark [data-morph-lock="classic"] {
-  --background: 222 30% 6%;
-  --foreground: 210 20% 95%;
-  --card: 222 25% 10%;
-  --card-foreground: 210 20% 95%;
-  --primary: 190 80% 50%;
-  --primary-foreground: 220 30% 8%;
-  --secondary: 222 20% 15%;
-  --secondary-foreground: 210 20% 90%;
-  --muted: 222 20% 14%;
-  --muted-foreground: 220 10% 55%;
-  --border: 222 20% 18%;
-  --glow: 190 80% 50%;
-}
+  /* Alternating full-bleed grey band */
+  .classic-band-alt {
+    @apply bg-[#f7f7f7] dark:bg-[#212121] border-y border-[#ededed] dark:border-[#303030];
+  }
 
-.glass-card[data-morph-lock="classic"],
-[data-morph-lock="classic"] .glass-card {
-  background: hsl(var(--card) / 0.85) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border: 1px solid hsl(var(--border) / 0.65) !important;
-  box-shadow: 0 4px 20px -6px rgba(0, 0, 0, 0.08) !important;
-}
+  /* Solid crisp Pre-AI software card — NO backdrop-blur, soft honest elevation */
+  .classic-card {
+    @apply bg-white dark:bg-[#252525] rounded-[6px] border border-[#e9e9e9] dark:border-[#363636] transition-shadow duration-300;
+    box-shadow: 0 0 28px rgba(0, 0, 0, 0.065);
+  }
+  .classic-card:hover {
+    box-shadow: 0 0 46px rgba(0, 0, 0, 0.11);
+  }
+  .dark .classic-card {
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.32);
+  }
+  .dark .classic-card:hover {
+    box-shadow: 0 6px 32px rgba(0, 0, 0, 0.48);
+  }
 
-.dark .glass-card[data-morph-lock="classic"],
-.dark [data-morph-lock="classic"] .glass-card {
-  background: hsl(var(--card) / 0.82) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.45) !important;
+  /* Signature EpicPen sharp 3px buttons */
+  .classic-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-[#33afe1] border-2 border-[#33afe1] text-white font-bold text-sm px-5 py-2.5 transition-colors duration-200 cursor-pointer;
+  }
+  .classic-btn-primary:hover {
+    @apply bg-[#353535] border-[#353535] text-white;
+  }
+
+  .classic-btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-transparent border-2 border-[#33afe1] text-[#323232] dark:text-white font-bold text-sm px-5 py-2.5 transition-colors duration-200 cursor-pointer;
+  }
+  .classic-btn-outline:hover {
+    @apply bg-[#33afe1] text-white;
+  }
+
+  .classic-btn-white {
+    @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-white border-2 border-white text-[#323232] font-bold text-sm px-5 py-2.5 transition-colors duration-200 cursor-pointer;
+  }
+  .classic-btn-white:hover {
+    @apply bg-[#33afe1] border-[#33afe1] text-white;
+  }
+
+  .classic-btn-hero-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-transparent border-2 border-white/85 text-white font-bold text-sm px-5 py-2.5 transition-colors duration-200 cursor-pointer;
+  }
+  .classic-btn-hero-outline:hover {
+    @apply bg-white text-[#1d252d] border-white;
+  }
+
+  /* Crisp EpicPen inline PRO/CODE badge */
+  .classic-tag {
+    @apply inline-flex items-center rounded-[3px] bg-[#33afe1] text-white text-[11px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 leading-tight;
+  }
+  .classic-tag-dark {
+    @apply inline-flex items-center rounded-[3px] bg-[#323232] dark:bg-[#3c3c3c] text-white text-[11px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 leading-tight;
+  }
+
+  /* Signature cyan highlight bar behind headline keywords */
+  .classic-highlight {
+    box-shadow: inset 0 -0.32em 0 rgba(51, 175, 225, 0.30);
+    padding-inline: 0.12em;
+  }
+
+  /* Classic EpicPen pill chip (used in app compatibility strip) */
+  .classic-pill {
+    @apply inline-flex items-center gap-1.5 rounded-[30px] border border-[#eaeaea] dark:border-[#383838] bg-[#f6f7f8] dark:bg-[#2a2a2a] px-4 py-1.5 text-xs font-semibold text-[#363636] dark:text-[#e5e5e5] transition-colors duration-200;
+  }
+  .classic-pill:hover {
+    @apply border-[#33afe1] text-[#33afe1] bg-white dark:bg-[#323232];
+  }
 }
 
 @layer utilities {
+  /* Redefine legacy .glass-card globally into honest solid Pre-AI cards (ZERO blur!) */
   .glass-card {
-    @apply bg-card/95 border border-border/60 dark:border-white/[0.08] shadow-sm transition-colors transition-shadow duration-200;
+    @apply bg-white dark:bg-[#252525] border border-[#e8e8e8] dark:border-[#363636] rounded-[6px] transition-shadow duration-200;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.055);
+  }
+  .dark .glass-card {
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.30);
   }
 
+  /* Neutralize legacy AI-style glow and radial mesh utilities */
   .glow-border {
-    box-shadow: 0 0 20px -5px hsl(var(--glow) / 0.3);
+    box-shadow: 0 0 0 1px #33afe1;
   }
 
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-[hsl(170,70%,50%)];
+    color: #33afe1;
+    background: none;
+    -webkit-text-fill-color: currentColor;
   }
 
   .ambient-mesh {
-    background: radial-gradient(circle at 15% 50%, hsl(var(--primary)/0.08), transparent 25%),
-                radial-gradient(circle at 85% 30%, hsl(var(--primary)/0.12), transparent 25%);
-    background-size: cover;
-    background-position: center;
+    background: transparent !important;
   }
 }
 
-/* Scrollbar */
+/* Crisp classic scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -209,44 +230,20 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted-foreground) / 0.3);
+  background: #c8c8c8;
   border-radius: 3px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.5);
+.dark ::-webkit-scrollbar-thumb {
+  background: #484848;
 }
 
+::-webkit-scrollbar-thumb:hover {
+  background: #33afe1;
+}
+
+/* Subtle classic view-transition (instant, clean) */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-.transition-to-dark::view-transition-old(root) {
-  z-index: 1;
-}
-.transition-to-dark::view-transition-new(root) {
-  z-index: 2;
-  clip-path: circle(0px at 0% 0%);
-  animation: theme-reveal 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-}
-.transition-to-light::view-transition-old(root) {
-  z-index: 1;
-}
-.transition-to-light::view-transition-new(root) {
-  z-index: 2;
-  clip-path: circle(0px at 100% 100%);
-  animation: theme-reveal 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-}
-@keyframes theme-reveal {
-  to {
-    clip-path: circle(250vw at center);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .transition-to-dark::view-transition-new(root),
-  .transition-to-light::view-transition-new(root) {
-    animation-duration: 0.01ms !important;
-  }
+  animation-duration: 0.2s;
 }

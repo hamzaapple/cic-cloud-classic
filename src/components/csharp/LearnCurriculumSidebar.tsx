@@ -472,13 +472,13 @@ export function LearnCurriculumSidebar({
             <span className="text-muted-foreground truncate">
               {syllabusConfig ? `تقدّمك في ${syllabusConfig.syllabusLabel}` : `تقدّمك في ${trackLabel}`}
             </span>
-            <span className="text-blue-600 dark:text-blue-400 font-bold shrink-0">
+            <span className="text-[#33afe1] font-extrabold shrink-0">
               {progressDone} / {progressTotal} ({completionPct}%)
             </span>
           </div>
-          <div className="h-2 rounded-full bg-secondary overflow-hidden">
+          <div className="h-2 rounded-[2px] bg-secondary overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#2563eb] via-emerald-400 to-teal-400 transition-all duration-500"
+              className="h-full bg-[#33afe1] transition-all duration-300"
               style={{ width: `${completionPct}%` }}
             />
           </div>

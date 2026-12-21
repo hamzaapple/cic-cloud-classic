@@ -14,8 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Cairo", "Noto Naskh Arabic", "sans-serif"],
-        display: ["Cairo", "Noto Naskh Arabic", "sans-serif"],
+        sans: ["Cairo", "Montserrat", "system-ui", "sans-serif"],
+        display: ["Cairo", "Montserrat", "system-ui", "sans-serif"],
+        latin: ["Montserrat", "Cairo", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border) / <alpha-value>)",

@@ -102,8 +102,9 @@ const CalendarPage = () => {
           </div>
           {year && (
             <button
+              type="button"
               onClick={() => setShowAllYears(!showAllYears)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-secondary/50 text-sm font-medium hover:bg-secondary transition-colors"
+              className="classic-btn-outline text-xs py-2 px-4"
             >
               <Filter className="w-4 h-4" />
               {showAllYears
@@ -113,7 +114,7 @@ const CalendarPage = () => {
           )}
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="glass-card rounded-2xl p-6">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="classic-card border-t-[5px] border-t-[#33afe1] p-6">
           <div className="flex items-center justify-between mb-6">
             <button onClick={() => setCurrentMonth(d => subMonths(d, 1))} className="p-2 rounded-lg hover:bg-secondary" aria-label="previous month">
               {lang === "ar" ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}

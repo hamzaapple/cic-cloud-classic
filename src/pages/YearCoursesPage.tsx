@@ -1,8 +1,7 @@
-import { motion, type Variants } from "framer-motion";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { db, fallbackCourses, fallbackDepartments } from "@/lib/store";
 import { useI18n } from "@/lib/i18n";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { BulkOfflineDownloadButton } from "@/components/BulkOfflineDownloadButton";
 import { DhikrTopPill } from "@/components/DhikrBanner";
@@ -19,21 +18,13 @@ import {
 } from "@/lib/year-context";
 import { coursePath } from "@/lib/utils";
 
-const container: Variants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.04 } }
-};
-const item: Variants = {
-  hidden: { opacity: 0, y: 15 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.25, ease: "easeOut" as const } }
-};
-
 const YearCoursesPage = () => {
   const { yearId } = useParams<{ yearId: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const deptId = searchParams.get("dept");
   const explicitSemester = searchParams.get("semester");
   const { t, lang } = useI18n();
+  const isAr = lang === "ar";
 
   const { data: departments = [] } = useQuery({
     queryKey: ["departments"],
@@ -52,7 +43,6 @@ const YearCoursesPage = () => {
     return deptId;
   })();
 
-  // Years 1 & 2 have separate departments (CS vs AI & Cyber) — never mix departments when ?dept= is omitted
   const requiresDepartment = yearId === "1" || yearId === "2";
   const missingRequiredDept = requiresDepartment && !targetDeptId;
   const savedDeptFallback = missingRequiredDept ? resolveDeptIdFromContext() : null;
@@ -64,7 +54,6 @@ const YearCoursesPage = () => {
     enabled: !missingRequiredDept,
   });
 
-  // Also include courses explicitly shared with this department via shared_department_courses!
   const { data: sharedCourseIds = [] } = useQuery({
     queryKey: ["shared-courses-dept", targetDeptId],
     queryFn: () => db.getSharedCoursesForDept(targetDeptId!),
@@ -73,19 +62,19 @@ const YearCoursesPage = () => {
 
   const sharedSet = new Set(sharedCourseIds);
   const baseCourses = targetDeptId
-    ? allCourses.filter(c => c.department_id === targetDeptId || sharedSet.has(c.id))
+    ? allCourses.filter((c) => c.department_id === targetDeptId || sharedSet.has(c.id))
     : allCourses;
 
-  const yearBaseCourses = baseCourses.filter(c =>
-    (c.academic_year || "1") === yearId &&
-    c.code !== "BACHELOR-PROG" &&
-    (yearId === "2b" || (c.department_id !== BACHELOR_DEPT_ID && c.code !== "BACH-1"))
+  const yearBaseCourses = baseCourses.filter(
+    (c) =>
+      (c.academic_year || "1") === yearId &&
+      c.code !== "BACHELOR-PROG" &&
+      (yearId === "2b" || (c.department_id !== BACHELOR_DEPT_ID && c.code !== "BACH-1"))
   );
 
-  const sem1Courses = yearBaseCourses.filter(c => (c.semester || "2") === "1");
-  const sem2Courses = yearBaseCourses.filter(c => (c.semester || "2") === "2");
+  const sem1Courses = yearBaseCourses.filter((c) => (c.semester || "2") === "1");
+  const sem2Courses = yearBaseCourses.filter((c) => (c.semester || "2") === "2");
 
-  // Smart default when ?semester= is omitted: pick the semester that actually has courses (fixes Year 2 default!)
   const semesterId = explicitSemester || (sem2Courses.length > 0 ? "2" : sem1Courses.length > 0 ? "1" : "1");
 
   useEffect(() => {
@@ -102,16 +91,15 @@ const YearCoursesPage = () => {
     }
   }, [yearId, targetDeptId, semesterId, missingRequiredDept]);
 
-  const courses = yearBaseCourses.filter(c =>
-    !semesterId || semesterId === "all" || (c.semester || "2") === semesterId
+  const courses = yearBaseCourses.filter(
+    (c) => !semesterId || semesterId === "all" || (c.semester || "2") === semesterId
   );
 
   const otherSemester = semesterId === "1" ? "2" : "1";
   const otherSemesterCount = otherSemester === "1" ? sem1Courses.length : sem2Courses.length;
 
-  const department = departments.find(d => d.id === deptId || d.id === targetDeptId);
+  const department = departments.find((d) => d.id === deptId || d.id === targetDeptId);
 
-  // Save department context for schedule page and notifications (proper useEffect, handles Bachelor too!)
   useEffect(() => {
     if (!department) return;
     const ctx =
@@ -125,10 +113,10 @@ const YearCoursesPage = () => {
     window.dispatchEvent(new CustomEvent("cic-dept-change", { detail: ctx }));
   }, [department, yearId]);
 
-  const loadCourseUrls = () => db.getMaterialUrlsForCourses(courses.map(c => c.id));
+  const loadCourseUrls = () => db.getMaterialUrlsForCourses(courses.map((c) => c.id));
 
-  const Arrow = lang === "ar" ? ArrowLeft : ArrowRight;
-  const BackArrow = lang === "ar" ? ArrowRight : ArrowLeft;
+  const Arrow = isAr ? ArrowLeft : ArrowRight;
+  const BackArrow = isAr ? ArrowRight : ArrowLeft;
 
   if (missingRequiredDept) {
     if (savedDeptFallback) {
@@ -141,45 +129,49 @@ const YearCoursesPage = () => {
   }
 
   return (
-    <div className="min-h-screen pt-24 pb-12 px-4">
-      <div className="container mx-auto max-w-5xl">
-        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex flex-wrap items-center justify-between gap-2 mb-6">
-          {deptId ? (
-            <Link to={`/year/${yearId}/semesters?dept=${deptId}`} onClick={playBackSfx} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors shrink-0">
-              <BackArrow className="w-4 h-4" /> {lang === "ar" ? "العودة للفصول" : "Back to Semesters"}
+    <div className="flex-1 pt-[62px]">
+      {/* Classic Header Band */}
+      <section className="bg-[#f7f7f7] dark:bg-[#212121] border-b border-border py-10">
+        <div className="classic-container">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <Link
+              to={deptId ? `/year/${yearId}/semesters?dept=${deptId}` : `/year/${yearId}/semesters`}
+              onClick={playBackSfx}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-[#33afe1] transition-colors shrink-0"
+            >
+              <BackArrow className="w-3.5 h-3.5" />
+              {isAr ? "العودة للفصول الدراسية" : "Back to Semesters"}
             </Link>
-          ) : (
-            <Link to={`/year/${yearId}/semesters`} onClick={playBackSfx} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors shrink-0">
-              <BackArrow className="w-4 h-4" /> {lang === "ar" ? "العودة للفصول" : "Back to Semesters"}
-            </Link>
-          )}
-          <div className="sm:hidden min-w-0 max-w-full">
-            <DhikrTopPill />
+            <div className="sm:hidden min-w-0 max-w-full">
+              <DhikrTopPill />
+            </div>
           </div>
-        </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
-          <h1 className="text-3xl md:text-4xl font-display font-bold mb-2">
-            {department ? (lang === "ar" ? department.name_ar : department.name_en) : (lang === "ar" ? "المواد الدراسية" : "Courses")}
-          </h1>
-          <p className="text-muted-foreground mb-4">{t("dept.coursesIn")}</p>
-          
-          <div className="flex justify-center">
-            <BulkOfflineDownloadButton 
-              loadUrls={loadCourseUrls}
-              hasContent={courses.length > 0}
-              label={{
-                ar: `تحميل الفصل الدراسي ${semesterId === "1" ? "الأول" : "الثاني"} أوفلاين (${courses.length} مقرر)`,
-                en: `Download Semester ${semesterId} Offline (${courses.length} courses)`,
-              }}
-            />
-          </div>
-        </motion.div>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <span className="classic-tag">
+                  {isAr
+                    ? `الفصل الدراسي ${semesterId === "1" ? "الأول" : "الثاني"}`
+                    : `SEMESTER ${semesterId}`}
+                </span>
+                <span className="classic-tag-dark">
+                  {courses.length} {isAr ? "مقرر" : "COURSES"}
+                </span>
+              </div>
+              <h1 className="text-3xl md:text-4xl font-extrabold text-foreground">
+                {department
+                  ? isAr
+                    ? department.name_ar
+                    : department.name_en
+                  : isAr
+                    ? "المواد الدراسية"
+                    : "Courses"}
+              </h1>
+              <p className="text-sm text-muted-foreground mt-1">{t("dept.coursesIn")}</p>
+            </div>
 
-        <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {courses.length === 0 ? (
-            <div className="col-span-full text-center py-16 space-y-4 text-muted-foreground">
-              <p>{t("index.noCourses")}</p>
+            <div className="flex flex-wrap items-center gap-2">
               {otherSemesterCount > 0 && (
                 <button
                   type="button"
@@ -189,59 +181,85 @@ const YearCoursesPage = () => {
                     next.set("semester", otherSemester);
                     setSearchParams(next, { replace: true });
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
+                  className="classic-btn-outline text-xs py-2 px-3.5"
                 >
-                  {lang === "ar"
-                    ? `عرض مقررات الفصل الدراسي ${otherSemester === "1" ? "الأول" : "الثاني"} (${otherSemesterCount} مقررات)`
-                    : `View Semester ${otherSemester} Courses (${otherSemesterCount})`}
+                  {isAr
+                    ? `الفصل ${otherSemester === "1" ? "الأول" : "الثاني"} (${otherSemesterCount})`
+                    : `Semester ${otherSemester} (${otherSemesterCount})`}
                 </button>
               )}
+              <BulkOfflineDownloadButton
+                loadUrls={loadCourseUrls}
+                hasContent={courses.length > 0}
+                variant="default"
+                label={{
+                  ar: `تحميل الفصل أوفلاين (${courses.length})`,
+                  en: `Save Semester Offline (${courses.length})`,
+                }}
+              />
             </div>
-          ) : (
-            courses.map((course) =>
-              <motion.div key={course.id} variants={item}>
-                <Link to={coursePath(course, allCourses)} onClick={() => playClickSfx()}>
-                  <motion.div
-                    whileHover={{ y: -6, scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="glass-card rounded-2xl p-6 md:p-8 h-full group relative overflow-hidden flex flex-col">
-                    <div
-                      className="absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity duration-500"
-                      style={{
-                        background: `radial-gradient(circle at top right, hsl(${course.color}), transparent 70%)`,
-                      }}
-                    />
-                    <div className="relative z-10 flex-1 flex flex-col h-full">
-                      <div className="flex justify-end mb-6">
-                        <div
-                          className="px-4 py-1.5 rounded-full flex items-center justify-center text-xs font-bold shadow-sm"
-                          style={{ background: `hsl(${course.color} / 0.15)`, color: `hsl(${course.color})` }}>
-                          {course.code}
-                        </div>
-                      </div>
-                      
-                      <div className="text-start flex-1 mb-8">
-                        <h3 className="font-display font-semibold text-xl mb-3 text-foreground leading-tight">
-                          {course.name}
-                        </h3>
-                        {course.description && (
-                          <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">
-                            {course.description}
-                          </p>
-                        )}
-                      </div>
+          </div>
+        </div>
+      </section>
 
-                      <div className="flex items-center justify-end gap-1.5 text-sm font-medium transition-colors mt-auto opacity-80 group-hover:opacity-100" style={{ color: `hsl(${course.color})` }}>
-                         <Arrow className="w-4 h-4" /> {t("index.openCourse")}
-                      </div>
+      {/* Pure White Course Grid */}
+      <section className="py-12 md:py-16 bg-background">
+        <div className="classic-container">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {courses.length === 0 ? (
+              <div className="col-span-full classic-card p-12 text-center space-y-4">
+                <p className="text-sm text-muted-foreground">{t("index.noCourses")}</p>
+                {otherSemesterCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClickSfx();
+                      const next = new URLSearchParams(searchParams);
+                      next.set("semester", otherSemester);
+                      setSearchParams(next, { replace: true });
+                    }}
+                    className="classic-btn-primary text-xs"
+                  >
+                    {isAr
+                      ? `عرض مقررات الفصل الدراسي ${otherSemester === "1" ? "الأول" : "الثاني"} (${otherSemesterCount} مقررات)`
+                      : `View Semester ${otherSemester} Courses (${otherSemesterCount})`}
+                  </button>
+                )}
+              </div>
+            ) : (
+              courses.map((course) => (
+                <Link
+                  key={course.id}
+                  to={coursePath(course, allCourses)}
+                  onClick={() => playClickSfx()}
+                  className="classic-card border-t-[5px] border-t-[#33afe1] p-6 flex flex-col justify-between group"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3 mb-4">
+                      <BookOpen className="w-7 h-7 text-[#33afe1] stroke-[1.6] shrink-0" />
+                      <span className="classic-tag">{course.code}</span>
                     </div>
-                  </motion.div>
+
+                    <h3 className="font-extrabold text-lg text-foreground group-hover:text-[#33afe1] transition-colors leading-snug mb-2">
+                      {course.name}
+                    </h3>
+                    {course.description && (
+                      <p className="text-xs sm:text-[13px] text-muted-foreground leading-relaxed line-clamp-3">
+                        {course.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="mt-6 pt-3.5 border-t border-border/80 flex items-center justify-between text-xs font-bold text-[#33afe1] group-hover:text-[#353535] dark:group-hover:text-white transition-colors">
+                    <span>{t("index.openCourse")}</span>
+                    <Arrow className="w-3.5 h-3.5" />
+                  </div>
                 </Link>
-              </motion.div>
-            )
-          )}
-        </motion.div>
-      </div>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

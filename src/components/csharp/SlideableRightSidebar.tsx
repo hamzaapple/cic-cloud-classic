@@ -194,7 +194,7 @@ export function SlideableRightSidebar({
           aria-label={title}
         >
           <div
-            className="fixed inset-0 bg-black/55 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-black/55 transition-opacity"
             style={{ opacity: Math.max(0.15, 1 - mobileDragX / 300) }}
             onClick={() => onMobileOpenChange(false)}
           />
@@ -243,7 +243,7 @@ export function SlideableRightSidebar({
             onMobileOpenChange(true);
           }}
           aria-label={`فتح ${title}`}
-          className="lg:hidden fixed top-1/2 right-0 -translate-y-1/2 z-30 flex items-center gap-1 pl-2 pr-1.5 py-3 rounded-l-2xl bg-blue-600 text-white shadow-lg shadow-emerald-700/25 hover:bg-blue-700 active:scale-95 transition-all cursor-pointer"
+          className="lg:hidden fixed top-1/2 right-0 -translate-y-1/2 z-30 flex items-center gap-1 pl-2 pr-1.5 py-3 rounded-l-[4px] bg-[#323232] text-white shadow-lg border-y border-l border-[#33afe1] hover:bg-[#33afe1] transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
           <span className="text-[11px] font-bold [writing-mode:vertical-rl] rotate-180 tracking-wide">
@@ -266,7 +266,7 @@ export function SlideableRightSidebar({
           }}
           title="اضغط أو اسحب لليسار لإظهار القائمة"
           aria-label={`إظهار ${title}`}
-          className="hidden lg:flex fixed top-1/2 right-0 z-30 flex-col items-center justify-center gap-1.5 w-[34px] py-3.5 px-1 rounded-l-2xl bg-blue-600 hover:bg-blue-700 text-white shadow-xl shadow-emerald-700/25 border border-r-0 border-white/20 cursor-grab active:cursor-grabbing select-none"
+          className="hidden lg:flex fixed top-1/2 right-0 z-30 flex-col items-center justify-center gap-1.5 w-[34px] py-3.5 px-1 rounded-l-[4px] bg-[#323232] hover:bg-[#33afe1] text-white shadow-lg border border-r-0 border-[#33afe1] cursor-grab active:cursor-grabbing select-none"
         >
           <ChevronLeft className="w-4 h-4 shrink-0" />
           <span className="text-[11px] font-bold [writing-mode:vertical-rl] rotate-180 tracking-wide max-h-32 truncate">
@@ -293,10 +293,10 @@ export function SlideableRightSidebar({
             }}
             className="relative group/sidebar"
           >
-            <aside className="glass-card rounded-2xl border border-border/60 overflow-hidden h-[calc(100vh-7.5rem)] flex flex-col">
+            <aside className="classic-card rounded-[6px] overflow-hidden h-[calc(100vh-7.5rem)] flex flex-col">
               {/* Top Slide-Right Bar */}
-              <div className="px-3 py-2 border-b border-border/60 bg-secondary/35 flex items-center justify-between gap-2 shrink-0">
-                <span className="text-xs font-bold text-foreground flex items-center gap-1.5 min-w-0 truncate">
+              <div className="px-3 py-2.5 border-b border-border bg-[#f7f7f7] dark:bg-[#2a2a2a] flex items-center justify-between gap-2 shrink-0">
+                <span className="text-xs font-extrabold text-foreground flex items-center gap-1.5 min-w-0 truncate">
                   {icon}
                   <span className="truncate">{title}</span>
                 </span>
@@ -308,7 +308,7 @@ export function SlideableRightSidebar({
                   }}
                   title="سحب القائمة لليمين وإخفاؤها"
                   aria-label="سحب القائمة لليمين وإخفاؤها"
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-[3px] text-[11px] font-bold text-muted-foreground hover:text-[#33afe1] hover:bg-background transition-colors cursor-pointer shrink-0"
                 >
                   <PanelRightClose className="w-3.5 h-3.5" />
                   <span>سحب لليمين</span>
@@ -328,7 +328,7 @@ export function SlideableRightSidebar({
               onPointerCancel={handleDesktopHandleUp}
               title="اسحب لليمين أو اضغط لطي القائمة"
               aria-label="اسحب القائمة لليمين لإخفائها"
-              className="absolute top-1/2 -translate-y-1/2 -left-3 z-20 w-6 h-16 rounded-full bg-card border border-border shadow-md hover:border-blue-600 hover:bg-blue-600 hover:text-white text-muted-foreground flex flex-col items-center justify-center gap-0.5 transition-all cursor-grab active:cursor-grabbing select-none opacity-80 group-hover/sidebar:opacity-100"
+              className="absolute top-1/2 -translate-y-1/2 -left-3 z-20 w-6 h-16 rounded-[3px] bg-card border border-border shadow-md hover:border-[#33afe1] hover:bg-[#33afe1] hover:text-white text-muted-foreground flex flex-col items-center justify-center gap-0.5 transition-colors cursor-grab active:cursor-grabbing select-none opacity-85 group-hover/sidebar:opacity-100"
             >
               <ChevronRight className="w-3.5 h-3.5" />
               <GripVertical className="w-3 h-3 opacity-70" />

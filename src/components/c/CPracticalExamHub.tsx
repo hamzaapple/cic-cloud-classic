@@ -513,7 +513,7 @@ ${tcSummary}`;
           <>
             <div className="rounded-xl bg-background/80 border border-border/70 p-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex flex-col items-center justify-center shadow-sm shrink-0">
+                <div className="w-12 h-12 rounded-[4px] bg-[#323232] text-white border-b-[3px] border-[#33afe1] flex flex-col items-center justify-center shrink-0">
                   <span className="text-sm font-extrabold leading-none" dir="ltr">
                     {totalScore}
                   </span>
@@ -527,9 +527,9 @@ ${tcSummary}`;
                       ? `مجموعك في النماذج: ${totalScore} / 60 (${totalPct}%) • أنجزت ${completedModelsCount} من 6 نماذج`
                       : `Total Score: ${totalScore} / 60 (${totalPct}%) • ${completedModelsCount}/6 Models Completed`}
                   </div>
-                  <div className="w-56 sm:w-72 h-2 rounded-full bg-secondary overflow-hidden">
+                  <div className="w-56 sm:w-72 h-2 rounded-[2px] bg-secondary overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-blue-600 transition-all duration-500"
+                      className="h-full bg-[#33afe1] transition-all duration-300"
                       style={{ width: `${totalPct}%` }}
                     />
                   </div>
@@ -583,11 +583,11 @@ ${tcSummary}`;
                       playClickSfx();
                       selectModelByIndex(idx);
                     }}
-                    className={`p-3 rounded-xl border text-start transition-all cursor-pointer space-y-1.5 ${
+                    className={`p-3 rounded-[4px] border text-start transition-colors cursor-pointer space-y-1.5 ${
                       isSelected
-                        ? "bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-900/15"
+                        ? "bg-[#33afe1] text-white border-[#33afe1]"
                         : isDone
-                          ? "bg-emerald-500/10 border-emerald-500/40 text-foreground hover:bg-emerald-500/15"
+                          ? "bg-[#f5fbfd] dark:bg-[#1f2e34] border-[#33afe1]/50 text-foreground hover:border-[#33afe1]"
                           : "bg-secondary/40 border-border/70 text-foreground hover:bg-secondary/80"
                     }`}
                   >

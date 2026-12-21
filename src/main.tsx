@@ -1,7 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
-import "./styles/apple-icloud.css";
 import { isChunkOrMimeLoadError, runOneTimeCacheMigration, triggerGuardedChunkRecovery } from "./lib/pwa-recovery";
 
 // Run one-time silent cache migration for all returning users (preserves offline PDFs & user progress)

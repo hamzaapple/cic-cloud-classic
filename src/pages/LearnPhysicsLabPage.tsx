@@ -293,9 +293,9 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
             {completedIds.length} / {PHYSICS_EXPERIMENTS.length} ({progressPct}%)
           </span>
         </div>
-        <div className="h-2 rounded-full bg-secondary overflow-hidden">
+        <div className="h-2 rounded-[2px] bg-secondary overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-500 transition-all duration-500"
+            className="h-full bg-[#33afe1] transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -329,8 +329,8 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
               onClick={() => goToExperiment(exp.id)}
               className={`w-full text-start px-3 py-2.5 rounded-xl text-xs transition-all flex items-start gap-2.5 cursor-pointer ${
                 isActive
-                  ? "bg-blue-600 text-white shadow-md shadow-blue-900/15"
-                  : "hover:bg-secondary/80 text-foreground/90"
+                  ? "bg-[#33afe1] text-white"
+                  : "hover:bg-secondary text-foreground/90"
               }`}
             >
               <span className="mt-0.5 shrink-0">
@@ -444,32 +444,27 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
 
   return (
     <div className="min-h-screen pb-20 pt-20 sm:pt-24 px-3 sm:px-6 max-w-[1440px] mx-auto" dir="rtl">
-      {/* Top Hero Header */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5 mb-5 border border-blue-600/30 bg-gradient-to-l from-blue-600/[0.06] via-background to-slate-500/[0.04]">
+      {/* Top Classic Header */}
+      <div className="classic-card border-t-[5px] border-t-[#33afe1] p-4 sm:p-5 mb-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 to={`/course/${PHYSICS_COURSE_ID}`}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#33afe1] hover:underline"
               >
                 <ArrowRight className="w-3.5 h-3.5" />
                 العودة لمقرر الفيزياء (BS 121)
               </Link>
-              <span className="text-muted-foreground/50">•</span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600/15 text-blue-600 dark:text-blue-400">
-                <Sparkles className="w-3 h-3" />
-                معمل CIC التفاعلي للفيزياء العملية — سنة أولى (4 تجارب)
-              </span>
+              <span className="text-muted-foreground/50">|</span>
+              <span className="classic-tag">BS 121 • 4 تجارب عملية</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-display font-extrabold flex items-center gap-2.5 text-foreground">
-              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
-                <FlaskConical className="w-5 h-5" />
-              </span>
-              معمل عملي الفيزياء مع CIC! (BS 121)
+            <h1 className="text-xl sm:text-2xl font-extrabold flex items-center gap-2.5 text-foreground">
+              <FlaskConical className="w-7 h-7 text-[#33afe1] stroke-[1.8] shrink-0" />
+              معمل عملي الفيزياء مع CIC (BS 121)
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              التجارب الأربع كاملة مع محاكيات تفاعلية حية بالجدول والرسم البياني + ورشة تركيب ورسم الدوائر بنفسك بالأسلاك والقلم + امتحان عملي شامل (4 نماذج ترسم كل تجربة وتستخرج نواتجها من 40 درجة) + ملخص ليلة الامتحان + حاسبة قراءاتك ومساعد AI
+              التجارب الأربع كاملة مع محاكيات تفاعلية حية بالجدول والرسم البياني + ورشة تركيب ورسم الدوائر بنفسك بالأسلاك والقلم + نماذج اختبر نفسك (4 نماذج من 40 درجة) + ملخص ليلة الامتحان + حاسبة قراءاتك ومساعد AI
             </p>
           </div>
 
@@ -484,7 +479,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                 }}
                 className="hidden lg:inline-flex gap-1.5"
               >
-                <PanelRightOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <PanelRightOpen className="w-4 h-4 text-[#33afe1]" />
                 إظهار القائمة
               </Button>
             )}
@@ -499,7 +494,7 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
               التجارب (4)
             </Button>
 
-            <div className="inline-flex flex-wrap rounded-xl bg-secondary/70 p-1 border border-border/60 gap-0.5">
+            <div className="inline-flex flex-wrap rounded-[3px] bg-[#f5f5f5] dark:bg-[#2a2a2a] p-1 border border-border gap-1">
               <button
                 type="button"
                 onClick={() => {
@@ -507,10 +502,10 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                   setMode("experiment");
                   if (initialMode === "quiz") navigate(`/learn/physics-lab/${experiment.id}`);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[3px] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                   mode === "experiment"
-                    ? "bg-blue-600 text-white shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-[#33afe1] text-white"
+                    : "text-muted-foreground hover:text-foreground hover:bg-background"
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
@@ -519,10 +514,10 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
               <button
                 type="button"
                 onClick={() => openBuilderFor(experiment.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[3px] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                   mode === "builder"
-                    ? "bg-blue-600 text-white shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-[#33afe1] text-white"
+                    : "text-muted-foreground hover:text-foreground hover:bg-background"
                 }`}
               >
                 <Cable className="w-3.5 h-3.5" />
@@ -535,10 +530,10 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                   setMode("exampaper");
                   if (initialMode === "quiz") navigate("/learn/physics-lab");
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[3px] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                   mode === "exampaper"
-                    ? "bg-blue-600 text-white shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-[#33afe1] text-white"
+                    : "text-muted-foreground hover:text-foreground hover:bg-background"
                 }`}
               >
                 <FileCheck2 className="w-3.5 h-3.5" />
@@ -551,10 +546,10 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                   setMode("cheatsheet");
                   if (initialMode === "quiz") navigate("/learn/physics-lab");
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[3px] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                   mode === "cheatsheet"
-                    ? "bg-blue-600 text-white shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-[#33afe1] text-white"
+                    : "text-muted-foreground hover:text-foreground hover:bg-background"
                 }`}
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -567,10 +562,10 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
                   setMode("calculator");
                   if (initialMode === "quiz") navigate("/learn/physics-lab");
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[3px] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                   mode === "calculator"
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-[#323232] text-white"
+                    : "text-muted-foreground hover:text-foreground hover:bg-background"
                 }`}
               >
                 <Calculator className="w-3.5 h-3.5" />
@@ -579,13 +574,13 @@ export default function LearnPhysicsLabPage({ initialMode }: { initialMode?: Pag
               <button
                 type="button"
                 onClick={() => openPhysicsExamsSubLink(examAiSnap?.expId)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[3px] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                   mode === "quiz"
-                    ? "bg-amber-500 text-white shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-[#323232] text-white border-b-2 border-[#33afe1]"
+                    : "text-foreground hover:text-[#33afe1] hover:bg-background"
                 }`}
               >
-                <Trophy className={`w-3.5 h-3.5 ${mode === "quiz" ? "text-white" : "text-amber-500"}`} />
+                <Trophy className="w-3.5 h-3.5 text-[#33afe1]" />
                 اختبر نفسك (4 نماذج)
               </button>
             </div>

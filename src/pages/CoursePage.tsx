@@ -454,16 +454,16 @@ const CoursePage = () => {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8 rounded-2xl p-5 sm:p-6 border border-emerald-500/30 bg-gradient-to-l from-emerald-500/12 via-teal-500/[0.06] to-primary/[0.08] shadow-md backdrop-blur-sm relative overflow-hidden"
+              className="mb-8 classic-card border-t-[5px] border-t-[#33afe1] p-5 sm:p-6 relative overflow-hidden"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-2 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
+                    <span className="classic-tag gap-1">
                       <Sparkles className="w-3 h-3" />
                       {lang === "ar" ? "منصة تعلم تفاعلية جديدة" : "Interactive Learning Path"}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#33afe1]">
                       <Terminal className="w-3 h-3" />
                       {lang === "ar" ? `${totalCount} درس + محرر كود مباشر + AI` : `${totalCount} Lessons + Live Editor + AI`}
                     </span>
@@ -473,7 +473,7 @@ const CoursePage = () => {
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-display font-extrabold text-foreground flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow shrink-0">
+                    <span className="w-9 h-9 rounded-[4px] bg-[#323232] text-[#33afe1] flex items-center justify-center shrink-0">
                       <Code2 className="w-5 h-5" />
                     </span>
                     {lang === "ar" ? "تعلّم لغة C مع CIC!" : "Learn C with CIC!"}
@@ -485,12 +485,12 @@ const CoursePage = () => {
                   </p>
                   {doneCount > 0 && (
                     <div className="pt-1 max-w-xs space-y-1">
-                      <div className="flex justify-between text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <div className="flex justify-between text-[11px] font-bold text-[#33afe1]">
                         <span>{lang === "ar" ? "تقدمك الحالي" : "Your Progress"}</span>
                         <span>{doneCount} / {totalCount} ({pct}%)</span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-background/80 overflow-hidden">
-                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                      <div className="h-1.5 rounded-[2px] bg-secondary overflow-hidden">
+                        <div className="h-full bg-[#33afe1]" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   )}
@@ -503,7 +503,7 @@ const CoursePage = () => {
                       playClickSfx();
                       navigate("/learn/c");
                     }}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] cursor-pointer"
+                    className="w-full sm:w-auto classic-btn-primary py-3 px-5"
                   >
                     <Code2 className="w-4 h-4" />
                     <span>
@@ -528,16 +528,16 @@ const CoursePage = () => {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8 rounded-2xl p-5 sm:p-6 border border-emerald-500/30 bg-gradient-to-l from-emerald-500/12 via-teal-500/[0.06] to-primary/[0.08] shadow-md backdrop-blur-sm relative overflow-hidden"
+              className="mb-8 classic-card border-t-[5px] border-t-[#33afe1] p-5 sm:p-6 relative overflow-hidden"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-2 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
+                    <span className="classic-tag gap-1">
                       <Sparkles className="w-3 h-3" />
                       {lang === "ar" ? "منصة تعلم تفاعلية جديدة" : "Interactive Learning Path"}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#33afe1]">
                       <Terminal className="w-3 h-3" />
                       {lang === "ar" ? "65 درس منهجنا + مواضيع إضافية + AI" : "65 CS 210 Lessons + Extras + AI"}
                     </span>
@@ -547,7 +547,7 @@ const CoursePage = () => {
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-display font-extrabold text-foreground flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow shrink-0">
+                    <span className="w-9 h-9 rounded-[4px] bg-[#323232] text-[#33afe1] flex items-center justify-center shrink-0">
                       <Code2 className="w-5 h-5" />
                     </span>
                     {lang === "ar" ? "تعلم سي شارب مع CIC!" : "Learn C# with CIC!"}
@@ -559,12 +559,12 @@ const CoursePage = () => {
                   </p>
                   {doneCount > 0 && (
                     <div className="pt-1 max-w-xs space-y-1">
-                      <div className="flex justify-between text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <div className="flex justify-between text-[11px] font-bold text-[#33afe1]">
                         <span>{lang === "ar" ? "تقدمك الحالي" : "Your Progress"}</span>
                         <span>{doneCount} / {totalCount} ({pct}%)</span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-background/80 overflow-hidden">
-                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                      <div className="h-1.5 rounded-[2px] bg-secondary overflow-hidden">
+                        <div className="h-full bg-[#33afe1]" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   )}
@@ -577,7 +577,7 @@ const CoursePage = () => {
                       playClickSfx();
                       navigate("/learn/csharp");
                     }}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] cursor-pointer"
+                    className="w-full sm:w-auto classic-btn-primary py-3 px-5"
                   >
                     <Code2 className="w-4 h-4" />
                     <span>
@@ -603,16 +603,16 @@ const CoursePage = () => {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8 rounded-2xl p-5 sm:p-6 border border-emerald-500/30 bg-gradient-to-l from-emerald-500/12 via-teal-500/[0.06] to-primary/[0.08] shadow-md backdrop-blur-sm relative overflow-hidden"
+              className="mb-8 classic-card border-t-[5px] border-t-[#33afe1] p-5 sm:p-6 relative overflow-hidden"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-2 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
+                    <span className="classic-tag gap-1">
                       <Sparkles className="w-3 h-3" />
                       {lang === "ar" ? "منصة تعلم تفاعلية جديدة" : "Interactive Learning Path"}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#33afe1]">
                       <Terminal className="w-3 h-3" />
                       {lang === "ar" ? `${totalCount} درس + محاكي 8086 مباشر + AI` : `${totalCount} Lessons + Live 8086 Emulator + AI`}
                     </span>
@@ -622,7 +622,7 @@ const CoursePage = () => {
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-display font-extrabold text-foreground flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow shrink-0">
+                    <span className="w-9 h-9 rounded-[4px] bg-[#323232] text-[#33afe1] flex items-center justify-center shrink-0">
                       <Cpu className="w-5 h-5" />
                     </span>
                     {lang === "ar" ? "تعلّم لغة التجميع (Assembly) مع CIC!" : "Learn 8086 Assembly with CIC!"}
@@ -634,12 +634,12 @@ const CoursePage = () => {
                   </p>
                   {doneCount > 0 && (
                     <div className="pt-1 max-w-xs space-y-1">
-                      <div className="flex justify-between text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <div className="flex justify-between text-[11px] font-bold text-[#33afe1]">
                         <span>{lang === "ar" ? "تقدمك الحالي" : "Your Progress"}</span>
                         <span>{doneCount} / {totalCount} ({pct}%)</span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-background/80 overflow-hidden">
-                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                      <div className="h-1.5 rounded-[2px] bg-secondary overflow-hidden">
+                        <div className="h-full bg-[#33afe1]" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   )}
@@ -652,7 +652,7 @@ const CoursePage = () => {
                       playClickSfx();
                       navigate("/learn/assembly");
                     }}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] cursor-pointer"
+                    className="w-full sm:w-auto classic-btn-primary py-3 px-5"
                   >
                     <Cpu className="w-4 h-4" />
                     <span>
@@ -677,16 +677,16 @@ const CoursePage = () => {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8 rounded-2xl p-5 sm:p-6 border border-emerald-500/30 bg-gradient-to-l from-emerald-500/12 via-teal-500/[0.06] to-primary/[0.08] shadow-md backdrop-blur-sm relative overflow-hidden"
+              className="mb-8 classic-card border-t-[5px] border-t-[#33afe1] p-5 sm:p-6 relative overflow-hidden"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-2 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
+                    <span className="classic-tag gap-1">
                       <Sparkles className="w-3 h-3" />
                       {lang === "ar" ? "معمل عملي تفاعلي — سنة أولى" : "Interactive Practical Lab — Year 1"}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#33afe1]">
                       <FlaskConical className="w-3 h-3" />
                       {lang === "ar" ? "4 تجارب + محاكيات حية + PhET + حاسبة رسم بياني" : "4 Experiments + Live Simulators + PhET + Graph Calc"}
                     </span>
@@ -696,7 +696,7 @@ const CoursePage = () => {
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-display font-extrabold text-foreground flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow shrink-0">
+                    <span className="w-9 h-9 rounded-[4px] bg-[#323232] text-[#33afe1] flex items-center justify-center shrink-0">
                       <FlaskConical className="w-5 h-5" />
                     </span>
                     {lang === "ar" ? "معمل عملي الفيزياء مع CIC! (BS 121)" : "CIC Physics Practical Lab! (BS 121)"}
@@ -708,12 +708,12 @@ const CoursePage = () => {
                   </p>
                   {doneCount > 0 && (
                     <div className="pt-1 max-w-xs space-y-1">
-                      <div className="flex justify-between text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <div className="flex justify-between text-[11px] font-bold text-[#33afe1]">
                         <span>{lang === "ar" ? "تقدمك في التجارب" : "Lab Progress"}</span>
                         <span>{doneCount} / {totalCount} ({pct}%)</span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-background/80 overflow-hidden">
-                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                      <div className="h-1.5 rounded-[2px] bg-secondary overflow-hidden">
+                        <div className="h-full bg-[#33afe1]" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   )}
@@ -726,7 +726,7 @@ const CoursePage = () => {
                       playClickSfx();
                       navigate("/learn/physics-lab");
                     }}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] cursor-pointer"
+                    className="w-full sm:w-auto classic-btn-primary py-3 px-5"
                   >
                     <FlaskConical className="w-4 h-4" />
                     <span>
@@ -751,16 +751,16 @@ const CoursePage = () => {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8 rounded-2xl p-5 sm:p-6 border border-emerald-500/30 bg-gradient-to-l from-emerald-500/12 via-teal-500/[0.06] to-primary/[0.08] shadow-md backdrop-blur-sm relative overflow-hidden"
+              className="mb-8 classic-card border-t-[5px] border-t-[#33afe1] p-5 sm:p-6 relative overflow-hidden"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-2 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
+                    <span className="classic-tag gap-1">
                       <Sparkles className="w-3 h-3" />
                       {lang === "ar" ? "مسار تفاعلي — سنة تانية (Lab 1 – 8)" : "Interactive Path — Year 2 (Labs 1–8)"}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#33afe1]">
                       <HardDrive className="w-3 h-3" />
                       {lang === "ar" ? `${totalCount} درس + محاكي FileStream و Index + AI` : `${totalCount} Lessons + Live FileStream & Index Sim + AI`}
                     </span>
@@ -770,7 +770,7 @@ const CoursePage = () => {
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-display font-extrabold text-foreground flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow shrink-0">
+                    <span className="w-9 h-9 rounded-[4px] bg-[#323232] text-[#33afe1] flex items-center justify-center shrink-0">
                       <HardDrive className="w-5 h-5" />
                     </span>
                     {lang === "ar" ? "تعلّم معالجة الملفات (File Processing) مع CIC!" : "Learn File Processing with CIC!"}
@@ -782,12 +782,12 @@ const CoursePage = () => {
                   </p>
                   {doneCount > 0 && (
                     <div className="pt-1 max-w-xs space-y-1">
-                      <div className="flex justify-between text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <div className="flex justify-between text-[11px] font-bold text-[#33afe1]">
                         <span>{lang === "ar" ? "تقدمك الحالي" : "Your Progress"}</span>
                         <span>{doneCount} / {totalCount} ({pct}%)</span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-background/80 overflow-hidden">
-                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                      <div className="h-1.5 rounded-[2px] bg-secondary overflow-hidden">
+                        <div className="h-full bg-[#33afe1]" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   )}
@@ -800,7 +800,7 @@ const CoursePage = () => {
                       playClickSfx();
                       navigate("/learn/file-processing");
                     }}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] cursor-pointer"
+                    className="w-full sm:w-auto classic-btn-primary py-3 px-5"
                   >
                     <HardDrive className="w-4 h-4" />
                     <span>

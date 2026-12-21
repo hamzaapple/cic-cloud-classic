@@ -1,4 +1,3 @@
-import { motion, type Variants } from "framer-motion";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
@@ -16,18 +15,9 @@ import {
   resolveDeptIdFromContext,
 } from "@/lib/year-context";
 
-const container: Variants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.05 } }
-};
-const item: Variants = {
-  hidden: { opacity: 0, y: 15, scale: 0.98 },
-  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.2, ease: "easeOut" as const } }
-};
-
 const SEMESTERS = [
-  { id: "1", name_ar: "الفصل الدراسي الأول", name_en: "First Semester", color: "210 70% 50%" },
-  { id: "2", name_ar: "الفصل الدراسي الثاني", name_en: "Second Semester", color: "340 70% 55%" },
+  { id: "1", name_ar: "الفصل الدراسي الأول", name_en: "First Semester", code: "TERM 01" },
+  { id: "2", name_ar: "الفصل الدراسي الثاني", name_en: "Second Semester", code: "TERM 02" },
 ];
 
 const YearSemestersPage = () => {
@@ -35,6 +25,7 @@ const YearSemestersPage = () => {
   const [searchParams] = useSearchParams();
   const deptId = searchParams.get("dept");
   const { lang } = useI18n();
+  const isAr = lang === "ar";
 
   const resolvedDeptId =
     deptId === "cs-dept-id" || deptId === "cs"
@@ -54,7 +45,9 @@ const YearSemestersPage = () => {
     }
     if (yearId) {
       setStoredYear(yearId);
-      const current = resolvedDeptId ? `/year/${yearId}/semesters?dept=${resolvedDeptId}` : `/year/${yearId}/semesters`;
+      const current = resolvedDeptId
+        ? `/year/${yearId}/semesters?dept=${resolvedDeptId}`
+        : `/year/${yearId}/semesters`;
       setStoredClassRoute(current);
     }
   }, [yearId, resolvedDeptId, missingRequiredDept]);
@@ -92,8 +85,8 @@ const YearSemestersPage = () => {
         (!resolvedDeptId || c.department_id === resolvedDeptId || sharedSet.has(c.id))
     ).length;
 
-  const Arrow = lang === "ar" ? ArrowLeft : ArrowRight;
-  const BackArrow = lang === "ar" ? ArrowRight : ArrowLeft;
+  const Arrow = isAr ? ArrowLeft : ArrowRight;
+  const BackArrow = isAr ? ArrowRight : ArrowLeft;
 
   if (missingRequiredDept) {
     if (savedDeptFallback) {
@@ -102,100 +95,120 @@ const YearSemestersPage = () => {
     return <Navigate to={`/year/${yearId}/departments`} replace />;
   }
 
-  const yearNamesAr: Record<string, string> = { "1": "الصف الأول", "2": "الصف الثاني", "3": "الصف الثالث", "4": "الصف الرابع", "2b": "الصف الدراسي الثاني - بكالوريا" };
-  const yearNamesEn: Record<string, string> = { "1": "First Year", "2": "Second Year", "3": "Third Year", "4": "Fourth Year", "2b": "Second Year - Bachelor" };
-  const yearName = lang === "ar" ? yearNamesAr[yearId || ""] : yearNamesEn[yearId || ""];
+  const yearNamesAr: Record<string, string> = {
+    "1": "الفرقة الأولى",
+    "2": "الفرقة الثانية",
+    "3": "الفرقة الثالثة",
+    "4": "الفرقة الرابعة",
+    "2b": "الصف الدراسي الثاني - بكالوريا",
+  };
+  const yearNamesEn: Record<string, string> = {
+    "1": "First Year",
+    "2": "Second Year",
+    "3": "Third Year",
+    "4": "Fourth Year",
+    "2b": "Second Year - Bachelor",
+  };
+  const yearName = isAr ? yearNamesAr[yearId || ""] : yearNamesEn[yearId || ""];
 
   return (
-    <div className="min-h-screen pt-24 pb-12 px-4">
-      <div className="container mx-auto max-w-5xl">
-        {deptId ? (
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
-            <Link to={`/year/${yearId}/departments`} onClick={playBackSfx} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
-              <BackArrow className="w-4 h-4" /> {lang === "ar" ? "العودة للأقسام" : "Back to Departments"}
+    <div className="flex-1 pt-[62px]">
+      <section className="bg-[#f7f7f7] dark:bg-[#212121] border-b border-border py-10">
+        <div className="classic-container">
+          {deptId ? (
+            <Link
+              to={`/year/${yearId}/departments`}
+              onClick={playBackSfx}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-[#33afe1] mb-5 transition-colors"
+            >
+              <BackArrow className="w-3.5 h-3.5" />
+              {isAr ? "العودة للأقسام" : "Back to Departments"}
             </Link>
-          </motion.div>
-        ) : (
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+          ) : (
             <Link
               to="/?change=true"
               onClick={() => {
                 playBackSfx();
                 sessionStorage.setItem("cic_view_all_years", "true");
               }}
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-[#33afe1] mb-5 transition-colors"
             >
-              <BackArrow className="w-4 h-4" /> {lang === "ar" ? "الرجوع للرئيسية (كل الصفوف)" : "Back to All Years"}
+              <BackArrow className="w-3.5 h-3.5" />
+              {isAr ? "الرجوع للرئيسية (كل الفرق)" : "Back to All Years"}
             </Link>
-          </motion.div>
-        )}
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="text-center mb-16">
-          <h1 className="text-3xl md:text-5xl font-display font-bold mb-4">
-            <span className="text-foreground">{yearName}</span>
-          </h1>
-          {currentDept && (
-            <p className="text-sm font-semibold text-primary mb-2">
-              {lang === "ar" ? currentDept.name_ar : currentDept.name_en}
-            </p>
           )}
-          <p className="text-lg text-muted-foreground max-w-md mx-auto">
-            {lang === "ar" ? "اختر الفصل الدراسي" : "Select Semester"}
+
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <span className="classic-tag">
+              {isAr ? "الفصول الدراسية" : "SEMESTERS"}
+            </span>
+            {currentDept && (
+              <span className="classic-tag-dark">
+                {isAr ? currentDept.name_ar : currentDept.name_en}
+              </span>
+            )}
+          </div>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-foreground">
+            {yearName}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1.5">
+            {isAr ? "اختر الفصل الدراسي لعرض المقررات والمحاضرات" : "Select a semester to browse courses"}
           </p>
-        </motion.div>
+        </div>
+      </section>
 
-        <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
-          {SEMESTERS.map((semester) => {
-            const color = semester.color;
-            const targetUrl = deptId 
-              ? `/year/${yearId}/courses?dept=${deptId}&semester=${semester.id}`
-              : `/year/${yearId}/courses?semester=${semester.id}`;
+      <section className="py-12 md:py-16 bg-background">
+        <div className="classic-container">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
+            {SEMESTERS.map((semester, idx) => {
+              const targetUrl = deptId
+                ? `/year/${yearId}/courses?dept=${deptId}&semester=${semester.id}`
+                : `/year/${yearId}/courses?semester=${semester.id}`;
+              const count = getSemCount(semester.id);
 
-            return (
-              <motion.div key={semester.id} variants={item}>
-                <Link to={targetUrl} onClick={() => playClickSfx()}>
-                  <motion.div
-                    whileHover={{ y: -8, scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    className="glass-card rounded-2xl py-8 px-6 h-full relative overflow-hidden transition-shadow duration-300 hover:shadow-lg hover:border-white/20 flex flex-col items-center justify-center text-center group"
-                  >
-                    <div
-                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full blur-2xl opacity-20 pointer-events-none group-hover:opacity-40 transition-opacity duration-500"
-                      style={{ background: `hsl(${color})` }}
-                    />
-
-                    <div className="relative z-10 flex flex-col items-center">
-                      <CalendarDays 
-                        className="w-14 h-14 mb-4 transition-transform group-hover:scale-110 duration-300"
-                        style={{ color: `hsl(${color})` }} 
-                      />
-                      <h3 
-                        className="font-display font-bold text-xl text-foreground group-hover:text-[var(--hover-color)] transition-colors duration-300"
-                        style={{ '--hover-color': `hsl(${color})` } as any}
-                      >
-                        {lang === "ar" ? semester.name_ar : semester.name_en}
-                      </h3>
-                      <span className="mt-2 text-xs px-3 py-1 rounded-full bg-secondary/70 text-muted-foreground font-medium">
-                        {getSemCount(semester.id) > 0
-                          ? lang === "ar"
-                            ? `${getSemCount(semester.id)} مقررات متاحة`
-                            : `${getSemCount(semester.id)} courses`
-                          : lang === "ar"
-                            ? "لا توجد مقررات حالياً"
-                            : "No courses yet"}
-                      </span>
-                    </div>
-                  </motion.div>
+              return (
+                <Link
+                  key={semester.id}
+                  to={targetUrl}
+                  onClick={() => playClickSfx()}
+                  className="classic-card overflow-hidden flex flex-col justify-between group"
+                >
+                  <div
+                    className={`h-[8px] w-full ${
+                      idx === 1 ? "bg-[#33afe1]" : "bg-[#1a1a1a] dark:bg-[#4a4a4a]"
+                    }`}
+                  />
+                  <div className="p-8 flex flex-col items-center text-center">
+                    <span
+                      translate="no"
+                      className="notranslate font-latin text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground mb-3"
+                    >
+                      {semester.code}
+                    </span>
+                    <CalendarDays className="w-11 h-11 text-[#33afe1] stroke-[1.6] mb-3.5" />
+                    <h3 className="font-extrabold text-xl text-foreground group-hover:text-[#33afe1] transition-colors mb-2">
+                      {isAr ? semester.name_ar : semester.name_en}
+                    </h3>
+                    <span className="mt-1 text-xs font-semibold px-3 py-1 rounded-[3px] bg-[#f5f5f5] dark:bg-[#2f2f2f] text-muted-foreground border border-border">
+                      {count > 0
+                        ? isAr
+                          ? `${count} مقررات متاحة`
+                          : `${count} courses available`
+                        : isAr
+                          ? "لا توجد مقررات حالياً"
+                          : "No courses yet"}
+                    </span>
+                    <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#33afe1]">
+                      <span>{isAr ? "عرض المقررات" : "Open Courses"}</span>
+                      <Arrow className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
                 </Link>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-      </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
