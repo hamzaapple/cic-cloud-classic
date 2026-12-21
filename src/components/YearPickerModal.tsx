@@ -48,6 +48,7 @@ const YearPickerModal = ({ open, onClose }: Props) => {
     ["1", "2", "3", "4", "2b"].includes(pathParts[0]) &&
     ["1", "2"].includes(pathParts[1]);
   const isDirectContentRoute =
+    location.pathname === "/" ||
     location.pathname.startsWith("/year/") ||
     location.pathname.startsWith("/course/") ||
     location.pathname.startsWith("/learn") ||
