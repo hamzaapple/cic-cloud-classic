@@ -1,88 +1,89 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import path from "path";
-import { componentTagger } from "lovable-tagger";
-import { VitePWA } from "vite-plugin-pwa";
-
-export default defineConfig(({ mode }) => ({
-  server: {
-    host: "::",
-    port: 8080,
-    hmr: {
-      overlay: false,
-    },
-  },
-  plugins: [
-    react(),
-    mode === "development" && componentTagger(),
-    VitePWA({
-      disable: mode === "development",
-      registerType: "autoUpdate",
-      strategies: "injectManifest",
-      srcDir: "src",
-      filename: "sw-push.js",
-      injectRegister: null, // we register manually in main.tsx
-      injectManifest: {
-        // Precache ONLY the lean core app shell (<1 MB) instead of 462 files / 14 MB!
-        // PDF.js, fonts, C# JSONs, KaTeX, and lazy pages are runtime-cached on demand in sw-push.js.
-        globPatterns: [
-          "index.html",
-          "manifest.webmanifest",
-          "logo.png",
-          "favicon.ico",
-          "assets/index-*.{js,css}",
-          "assets/react-vendor-*.js",
-          "assets/router-*.js",
-          "assets/ui-*.js",
-          "assets/framer-*.js",
-        ],
-        injectionPoint: "self.__WB_MANIFEST",
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-      },
-      includeAssets: ["robots.txt"],
-      manifest: {
-        name: "CIC — CA Interactive Cloud",
-        short_name: "CIC",
-        description: "CIC - CA Interactive Cloud - منصة التعلم التفاعلية",
-        theme_color: "#0e9aa7",
-        background_color: "#0d1117",
-        display: "standalone",
-        orientation: "portrait",
-        start_url: "/",
-        icons: [
-          { src: "/logo.png", sizes: "192x192", type: "image/png" },
-          { src: "/logo.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
-        ],
-      },
-    }),
-  ].filter(Boolean),
-  optimizeDeps: {
-    include: ['pdfjs-dist'],
-  },
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
-  },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          // Keep react and react-dom together with correct init order
-          if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) {
-            return 'react-vendor';
-          }
-          if (id.includes('node_modules/react-router')) {
-            return 'router';
-          }
-          if (id.includes('node_modules/framer-motion')) {
-            return 'framer';
-          }
-          if (id.includes('node_modules/@radix-ui') || id.includes('node_modules/lucide-react')) {
-            return 'ui';
-          }
-        }
-      }
-    }
-  }
-}));
+// import { defineConfig } from "vite";
+// import react from "@vitejs/plugin-react";
+// import path from "path";
+// import { componentTagger } from "lovable-tagger";
+// import { VitePWA } from "vite-plugin-pwa";
+//
+// export default defineConfig(({ mode }) => ({
+//   server: {
+//     host: "::",
+//     port: 8080,
+//     hmr: {
+//       overlay: false,
+//     },
+//   },
+//   plugins: [
+//     react(),
+//     mode === "development" && componentTagger(),
+//     VitePWA({
+//       disable: mode === "development",
+//       registerType: "autoUpdate",
+//       strategies: "injectManifest",
+//       srcDir: "src",
+//       filename: "sw-push.js",
+//       injectRegister: null, // we register manually in main.tsx
+//       injectManifest: {
+//         // Precache ONLY the lean core app shell (<1 MB) instead of 462 files / 14 MB!
+//         // PDF.js, fonts, C# JSONs, KaTeX, and lazy pages are runtime-cached on demand in sw-push.js.
+//         globPatterns: [
+//           "index.html",
+//           "manifest.webmanifest",
+//           "logo.png",
+//           "favicon.ico",
+//           "assets/index-*.{js,css}",
+//           "assets/react-vendor-*.js",
+//           "assets/router-*.js",
+//           "assets/ui-*.js",
+//           "assets/framer-*.js",
+//         ],
+//         injectionPoint: "self.__WB_MANIFEST",
+//         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+//       },
+//       includeAssets: ["robots.txt"],
+//       manifest: {
+//         name: "CIC — CA Interactive Cloud",
+//         short_name: "CIC",
+//         description: "CIC - CA Interactive Cloud - منصة التعلم التفاعلية",
+//         theme_color: "#0e9aa7",
+//         background_color: "#0d1117",
+//         display: "standalone",
+//         orientation: "portrait",
+//         start_url: "/",
+//         icons: [
+//           { src: "/logo.png", sizes: "192x192", type: "image/png" },
+//           { src: "/logo.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
+//         ],
+//       },
+//     }),
+//   ].filter(Boolean),
+//   optimizeDeps: {
+//     include: ['pdfjs-dist'],
+//   },
+//   resolve: {
+//     alias: {
+//       "@": path.resolve(__dirname, "./src"),
+//     },
+//   },
+//   build: {
+//     rollupOptions: {
+//       output: {
+//         manualChunks(id) {
+//           // Keep react and react-dom together with correct init order
+//           if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) {
+//             return 'react-vendor';
+//           }
+//           if (id.includes('node_modules/react-router')) {
+//             return 'router';
+//           }
+//           if (id.includes('node_modules/framer-motion')) {
+//             return 'framer';
+//           }
+//           if (id.includes('node_modules/@radix-ui') || id.includes('node_modules/lucide-react')) {
+//             return 'ui';
+//           }
+//         }
+//       }
+//     }
+//   }
+// }));
+//

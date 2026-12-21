@@ -1,1 +1,2 @@
-ALTER TABLE public.announcements ADD COLUMN target_dept text;
+-- ALTER TABLE public.announcements ADD COLUMN target_dept text;
+--

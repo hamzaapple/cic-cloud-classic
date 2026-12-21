@@ -1,249 +1,250 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-/* ==========================================================================
-   CIC Cloud — Pre-AI Classic Crafted Software Design System
-   Inspired by classic desktop product sites (EpicPen):
-   Daylight #ffffff / #f7f7f7 bands, #323232 sticky bar, #1a1a1a footer,
-   sharp 3px buttons, #33afe1 cyan accent flipping cleanly to #353535 on hover,
-   bare line icons, 8px solid top-bar cards, ZERO glassmorphism or neon glows.
-   ========================================================================== */
-
-@layer base {
-  :root {
-    --background: 0 0% 100%;          /* #ffffff */
-    --foreground: 0 0% 21%;           /* #363636 */
-    --card: 0 0% 100%;                /* #ffffff */
-    --card-foreground: 0 0% 21%;      /* #363636 */
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 21%;
-    --primary: 197 74% 54%;           /* #33afe1 */
-    --primary-foreground: 0 0% 100%;  /* #ffffff */
-    --secondary: 0 0% 97%;            /* #f7f7f7 */
-    --secondary-foreground: 0 0% 21%; /* #363636 */
-    --muted: 0 0% 96%;                /* #f5f5f5 */
-    --muted-foreground: 0 0% 38%;     /* #626262 */
-    --accent: 197 74% 54%;            /* #33afe1 */
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 91%;               /* #e8e8e8 */
-    --input: 0 0% 88%;
-    --ring: 197 74% 54%;              /* #33afe1 */
-    --radius: 0.375rem;               /* 6px crisp classic cards */
-
-    --sidebar-background: 0 0% 97%;
-    --sidebar-foreground: 0 0% 21%;
-    --sidebar-primary: 197 74% 54%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 94%;
-    --sidebar-accent-foreground: 0 0% 21%;
-    --sidebar-border: 0 0% 90%;
-    --sidebar-ring: 197 74% 54%;
-
-    /* Classic surface tokens */
-    --classic-cyan: #33afe1;
-    --classic-cyan-dark: #2596c4;
-    --classic-charcoal: #323232;
-    --classic-hover: #353535;
-    --classic-footer: #1a1a1a;
-    --classic-band: #f7f7f7;
-    --classic-ink: #363636;
-    --classic-body: #626262;
-    --classic-border: #eaeaea;
-  }
-
-  .dark {
-    /* Honest flat charcoal dark theme — zero neon, zero frosted glass */
-    --background: 0 0% 11%;           /* #1c1c1c */
-    --foreground: 0 0% 93%;           /* #ededed */
-    --card: 0 0% 15%;                 /* #262626 */
-    --card-foreground: 0 0% 93%;
-    --popover: 0 0% 15%;
-    --popover-foreground: 0 0% 93%;
-    --primary: 197 74% 54%;           /* #33afe1 */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 19%;            /* #303030 */
-    --secondary-foreground: 0 0% 92%;
-    --muted: 0 0% 18%;                /* #2e2e2e */
-    --muted-foreground: 0 0% 66%;     /* #a8a8a8 */
-    --accent: 197 74% 54%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 70% 52%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 22%;               /* #383838 */
-    --input: 0 0% 24%;
-    --ring: 197 74% 54%;
-
-    --sidebar-background: 0 0% 13%;
-    --sidebar-foreground: 0 0% 92%;
-    --sidebar-primary: 197 74% 54%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 19%;
-    --sidebar-accent-foreground: 0 0% 92%;
-    --sidebar-border: 0 0% 22%;
-    --sidebar-ring: 197 74% 54%;
-  }
-}
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-
-  body {
-    @apply bg-background text-foreground font-sans antialiased;
-    overflow-x: hidden;
-    font-family: "Cairo", "Montserrat", system-ui, -apple-system, sans-serif;
-  }
-
-  html[lang="en"] body {
-    font-family: "Montserrat", "Cairo", system-ui, -apple-system, sans-serif;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: "Cairo", "Montserrat", system-ui, sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
-
-  html[lang="en"] h1,
-  html[lang="en"] h2,
-  html[lang="en"] h3 {
-    font-family: "Montserrat", "Cairo", system-ui, sans-serif;
-  }
-}
-
-@layer components {
-  /* Classic Bootstrap-inspired 1170px grid container (exact EpicPen width) */
-  .classic-container {
-    @apply w-full max-w-[1170px] mx-auto px-4 sm:px-6;
-  }
-
-  /* Alternating full-bleed grey band */
-  .classic-band-alt {
-    @apply bg-[#f7f7f7] dark:bg-[#212121] border-y border-[#ededed] dark:border-[#303030];
-  }
-
-  /* Solid crisp Pre-AI software card — NO backdrop-blur, soft honest elevation */
-  .classic-card {
-    @apply bg-white dark:bg-[#252525] rounded-[6px] border border-[#e9e9e9] dark:border-[#363636] transition-shadow duration-300;
-    box-shadow: 0 0 28px rgba(0, 0, 0, 0.065);
-  }
-  .classic-card:hover {
-    box-shadow: 0 0 46px rgba(0, 0, 0, 0.11);
-  }
-  .dark .classic-card {
-    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.32);
-  }
-  .dark .classic-card:hover {
-    box-shadow: 0 6px 32px rgba(0, 0, 0, 0.48);
-  }
-
-  /* Signature EpicPen sharp 3px buttons */
-  .classic-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-[#33afe1] border-2 border-[#33afe1] text-white font-bold text-sm px-5 py-2.5 transition-colors duration-200 cursor-pointer;
-  }
-  .classic-btn-primary:hover {
-    @apply bg-[#353535] border-[#353535] text-white;
-  }
-
-  .classic-btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-transparent border-2 border-[#33afe1] text-[#323232] dark:text-white font-bold text-sm px-5 py-2.5 transition-colors duration-200 cursor-pointer;
-  }
-  .classic-btn-outline:hover {
-    @apply bg-[#33afe1] text-white;
-  }
-
-  .classic-btn-white {
-    @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-white border-2 border-white text-[#323232] font-bold text-sm px-5 py-2.5 transition-colors duration-200 cursor-pointer;
-  }
-  .classic-btn-white:hover {
-    @apply bg-[#33afe1] border-[#33afe1] text-white;
-  }
-
-  .classic-btn-hero-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-transparent border-2 border-white/85 text-white font-bold text-sm px-5 py-2.5 transition-colors duration-200 cursor-pointer;
-  }
-  .classic-btn-hero-outline:hover {
-    @apply bg-white text-[#1d252d] border-white;
-  }
-
-  /* Crisp EpicPen inline PRO/CODE badge */
-  .classic-tag {
-    @apply inline-flex items-center rounded-[3px] bg-[#33afe1] text-white text-[11px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 leading-tight;
-  }
-  .classic-tag-dark {
-    @apply inline-flex items-center rounded-[3px] bg-[#323232] dark:bg-[#3c3c3c] text-white text-[11px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 leading-tight;
-  }
-
-  /* Signature cyan highlight bar behind headline keywords */
-  .classic-highlight {
-    box-shadow: inset 0 -0.32em 0 rgba(51, 175, 225, 0.30);
-    padding-inline: 0.12em;
-  }
-
-  /* Classic EpicPen pill chip (used in app compatibility strip) */
-  .classic-pill {
-    @apply inline-flex items-center gap-1.5 rounded-[30px] border border-[#eaeaea] dark:border-[#383838] bg-[#f6f7f8] dark:bg-[#2a2a2a] px-4 py-1.5 text-xs font-semibold text-[#363636] dark:text-[#e5e5e5] transition-colors duration-200;
-  }
-  .classic-pill:hover {
-    @apply border-[#33afe1] text-[#33afe1] bg-white dark:bg-[#323232];
-  }
-}
-
-@layer utilities {
-  /* Redefine legacy .glass-card globally into honest solid Pre-AI cards (ZERO blur!) */
-  .glass-card {
-    @apply bg-white dark:bg-[#252525] border border-[#e8e8e8] dark:border-[#363636] rounded-[6px] transition-shadow duration-200;
-    box-shadow: 0 0 24px rgba(0, 0, 0, 0.055);
-  }
-  .dark .glass-card {
-    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.30);
-  }
-
-  /* Neutralize legacy AI-style glow and radial mesh utilities */
-  .glow-border {
-    box-shadow: 0 0 0 1px #33afe1;
-  }
-
-  .text-gradient {
-    color: #33afe1;
-    background: none;
-    -webkit-text-fill-color: currentColor;
-  }
-
-  .ambient-mesh {
-    background: transparent !important;
-  }
-}
-
-/* Crisp classic scrollbar */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #c8c8c8;
-  border-radius: 3px;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: #484848;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #33afe1;
-}
-
-/* Subtle classic view-transition (instant, clean) */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.2s;
-}
+/* @tailwind base; */
+/* @tailwind components; */
+/* @tailwind utilities; */
+/*  */
+/* /* ========================================================================== */
+/*    CIC Cloud — Pre-AI Classic Crafted Software Design System */
+/*    Inspired by classic desktop product sites (EpicPen): */
+/*    Daylight #ffffff / #f7f7f7 bands, #323232 sticky bar, #1a1a1a footer, */
+/*    sharp 3px buttons, #33afe1 cyan accent flipping cleanly to #353535 on hover, */
+/*    bare line icons, 8px solid top-bar cards, ZERO glassmorphism or neon glows. */
+/*    ========================================================================== * / */
+/*  */
+/* @layer base { */
+/*   :root { */
+/*     --background: 0 0% 100%;          /* #ffffff * / */
+/*     --foreground: 0 0% 21%;           /* #363636 * / */
+/*     --card: 0 0% 100%;                /* #ffffff * / */
+/*     --card-foreground: 0 0% 21%;      /* #363636 * / */
+/*     --popover: 0 0% 100%; */
+/*     --popover-foreground: 0 0% 21%; */
+/*     --primary: 197 74% 54%;           /* #33afe1 * / */
+/*     --primary-foreground: 0 0% 100%;  /* #ffffff * / */
+/*     --secondary: 0 0% 97%;            /* #f7f7f7 * / */
+/*     --secondary-foreground: 0 0% 21%; /* #363636 * / */
+/*     --muted: 0 0% 96%;                /* #f5f5f5 * / */
+/*     --muted-foreground: 0 0% 38%;     /* #626262 * / */
+/*     --accent: 197 74% 54%;            /* #33afe1 * / */
+/*     --accent-foreground: 0 0% 100%; */
+/*     --destructive: 0 72% 51%; */
+/*     --destructive-foreground: 0 0% 100%; */
+/*     --border: 0 0% 91%;               /* #e8e8e8 * / */
+/*     --input: 0 0% 88%; */
+/*     --ring: 197 74% 54%;              /* #33afe1 * / */
+/*     --radius: 0.375rem;               /* 6px crisp classic cards * / */
+/*  */
+/*     --sidebar-background: 0 0% 97%; */
+/*     --sidebar-foreground: 0 0% 21%; */
+/*     --sidebar-primary: 197 74% 54%; */
+/*     --sidebar-primary-foreground: 0 0% 100%; */
+/*     --sidebar-accent: 0 0% 94%; */
+/*     --sidebar-accent-foreground: 0 0% 21%; */
+/*     --sidebar-border: 0 0% 90%; */
+/*     --sidebar-ring: 197 74% 54%; */
+/*  */
+/*     /* Classic surface tokens * / */
+/*     --classic-cyan: #33afe1; */
+/*     --classic-cyan-dark: #2596c4; */
+/*     --classic-charcoal: #323232; */
+/*     --classic-hover: #353535; */
+/*     --classic-footer: #1a1a1a; */
+/*     --classic-band: #f7f7f7; */
+/*     --classic-ink: #363636; */
+/*     --classic-body: #626262; */
+/*     --classic-border: #eaeaea; */
+/*   } */
+/*  */
+/*   .dark { */
+/*     /* Honest flat charcoal dark theme — zero neon, zero frosted glass * / */
+/*     --background: 0 0% 11%;           /* #1c1c1c * / */
+/*     --foreground: 0 0% 93%;           /* #ededed * / */
+/*     --card: 0 0% 15%;                 /* #262626 * / */
+/*     --card-foreground: 0 0% 93%; */
+/*     --popover: 0 0% 15%; */
+/*     --popover-foreground: 0 0% 93%; */
+/*     --primary: 197 74% 54%;           /* #33afe1 * / */
+/*     --primary-foreground: 0 0% 100%; */
+/*     --secondary: 0 0% 19%;            /* #303030 * / */
+/*     --secondary-foreground: 0 0% 92%; */
+/*     --muted: 0 0% 18%;                /* #2e2e2e * / */
+/*     --muted-foreground: 0 0% 66%;     /* #a8a8a8 * / */
+/*     --accent: 197 74% 54%; */
+/*     --accent-foreground: 0 0% 100%; */
+/*     --destructive: 0 70% 52%; */
+/*     --destructive-foreground: 0 0% 100%; */
+/*     --border: 0 0% 22%;               /* #383838 * / */
+/*     --input: 0 0% 24%; */
+/*     --ring: 197 74% 54%; */
+/*  */
+/*     --sidebar-background: 0 0% 13%; */
+/*     --sidebar-foreground: 0 0% 92%; */
+/*     --sidebar-primary: 197 74% 54%; */
+/*     --sidebar-primary-foreground: 0 0% 100%; */
+/*     --sidebar-accent: 0 0% 19%; */
+/*     --sidebar-accent-foreground: 0 0% 92%; */
+/*     --sidebar-border: 0 0% 22%; */
+/*     --sidebar-ring: 197 74% 54%; */
+/*   } */
+/* } */
+/*  */
+/* @layer base { */
+/*   * { */
+/*     @apply border-border; */
+/*   } */
+/*  */
+/*   body { */
+/*     @apply bg-background text-foreground font-sans antialiased; */
+/*     overflow-x: hidden; */
+/*     font-family: "Cairo", "Montserrat", system-ui, -apple-system, sans-serif; */
+/*   } */
+/*  */
+/*   html[lang="en"] body { */
+/*     font-family: "Montserrat", "Cairo", system-ui, -apple-system, sans-serif; */
+/*   } */
+/*  */
+/*   h1, h2, h3, h4, h5, h6 { */
+/*     font-family: "Cairo", "Montserrat", system-ui, sans-serif; */
+/*     font-weight: 700; */
+/*     letter-spacing: -0.01em; */
+/*   } */
+/*  */
+/*   html[lang="en"] h1, */
+/*   html[lang="en"] h2, */
+/*   html[lang="en"] h3 { */
+/*     font-family: "Montserrat", "Cairo", system-ui, sans-serif; */
+/*   } */
+/* } */
+/*  */
+/* @layer components { */
+/*   /* Classic Bootstrap-inspired 1170px grid container (exact EpicPen width) * / */
+/*   .classic-container { */
+/*     @apply w-full max-w-[1170px] mx-auto px-4 sm:px-6; */
+/*   } */
+/*  */
+/*   /* Alternating full-bleed grey band * / */
+/*   .classic-band-alt { */
+/*     @apply bg-[#f7f7f7] dark:bg-[#212121] border-y border-[#ededed] dark:border-[#303030]; */
+/*   } */
+/*  */
+/*   /* Solid crisp Pre-AI software card — NO backdrop-blur, soft honest elevation * / */
+/*   .classic-card { */
+/*     @apply bg-white dark:bg-[#252525] rounded-[6px] border border-[#e9e9e9] dark:border-[#363636] transition-shadow duration-300; */
+/*     box-shadow: 0 0 28px rgba(0, 0, 0, 0.065); */
+/*   } */
+/*   .classic-card:hover { */
+/*     box-shadow: 0 0 46px rgba(0, 0, 0, 0.11); */
+/*   } */
+/*   .dark .classic-card { */
+/*     box-shadow: 0 2px 20px rgba(0, 0, 0, 0.32); */
+/*   } */
+/*   .dark .classic-card:hover { */
+/*     box-shadow: 0 6px 32px rgba(0, 0, 0, 0.48); */
+/*   } */
+/*  */
+/*   /* Signature EpicPen sharp 3px buttons * / */
+/*   .classic-btn-primary { */
+/*     @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-[#33afe1] border-2 border-[#33afe1] text-white font-bold text-sm px-5 py-2.5 transition-colors duration-200 cursor-pointer; */
+/*   } */
+/*   .classic-btn-primary:hover { */
+/*     @apply bg-[#353535] border-[#353535] text-white; */
+/*   } */
+/*  */
+/*   .classic-btn-outline { */
+/*     @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-transparent border-2 border-[#33afe1] text-[#323232] dark:text-white font-bold text-sm px-5 py-2.5 transition-colors duration-200 cursor-pointer; */
+/*   } */
+/*   .classic-btn-outline:hover { */
+/*     @apply bg-[#33afe1] text-white; */
+/*   } */
+/*  */
+/*   .classic-btn-white { */
+/*     @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-white border-2 border-white text-[#323232] font-bold text-sm px-5 py-2.5 transition-colors duration-200 cursor-pointer; */
+/*   } */
+/*   .classic-btn-white:hover { */
+/*     @apply bg-[#33afe1] border-[#33afe1] text-white; */
+/*   } */
+/*  */
+/*   .classic-btn-hero-outline { */
+/*     @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-transparent border-2 border-white/85 text-white font-bold text-sm px-5 py-2.5 transition-colors duration-200 cursor-pointer; */
+/*   } */
+/*   .classic-btn-hero-outline:hover { */
+/*     @apply bg-white text-[#1d252d] border-white; */
+/*   } */
+/*  */
+/*   /* Crisp EpicPen inline PRO/CODE badge * / */
+/*   .classic-tag { */
+/*     @apply inline-flex items-center rounded-[3px] bg-[#33afe1] text-white text-[11px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 leading-tight; */
+/*   } */
+/*   .classic-tag-dark { */
+/*     @apply inline-flex items-center rounded-[3px] bg-[#323232] dark:bg-[#3c3c3c] text-white text-[11px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 leading-tight; */
+/*   } */
+/*  */
+/*   /* Signature cyan highlight bar behind headline keywords * / */
+/*   .classic-highlight { */
+/*     box-shadow: inset 0 -0.32em 0 rgba(51, 175, 225, 0.30); */
+/*     padding-inline: 0.12em; */
+/*   } */
+/*  */
+/*   /* Classic EpicPen pill chip (used in app compatibility strip) * / */
+/*   .classic-pill { */
+/*     @apply inline-flex items-center gap-1.5 rounded-[30px] border border-[#eaeaea] dark:border-[#383838] bg-[#f6f7f8] dark:bg-[#2a2a2a] px-4 py-1.5 text-xs font-semibold text-[#363636] dark:text-[#e5e5e5] transition-colors duration-200; */
+/*   } */
+/*   .classic-pill:hover { */
+/*     @apply border-[#33afe1] text-[#33afe1] bg-white dark:bg-[#323232]; */
+/*   } */
+/* } */
+/*  */
+/* @layer utilities { */
+/*   /* Redefine legacy .glass-card globally into honest solid Pre-AI cards (ZERO blur!) * / */
+/*   .glass-card { */
+/*     @apply bg-white dark:bg-[#252525] border border-[#e8e8e8] dark:border-[#363636] rounded-[6px] transition-shadow duration-200; */
+/*     box-shadow: 0 0 24px rgba(0, 0, 0, 0.055); */
+/*   } */
+/*   .dark .glass-card { */
+/*     box-shadow: 0 2px 16px rgba(0, 0, 0, 0.30); */
+/*   } */
+/*  */
+/*   /* Neutralize legacy AI-style glow and radial mesh utilities * / */
+/*   .glow-border { */
+/*     box-shadow: 0 0 0 1px #33afe1; */
+/*   } */
+/*  */
+/*   .text-gradient { */
+/*     color: #33afe1; */
+/*     background: none; */
+/*     -webkit-text-fill-color: currentColor; */
+/*   } */
+/*  */
+/*   .ambient-mesh { */
+/*     background: transparent !important; */
+/*   } */
+/* } */
+/*  */
+/* /* Crisp classic scrollbar * / */
+/* ::-webkit-scrollbar { */
+/*   width: 7px; */
+/*   height: 7px; */
+/* } */
+/*  */
+/* ::-webkit-scrollbar-track { */
+/*   background: transparent; */
+/* } */
+/*  */
+/* ::-webkit-scrollbar-thumb { */
+/*   background: #c8c8c8; */
+/*   border-radius: 3px; */
+/* } */
+/*  */
+/* .dark ::-webkit-scrollbar-thumb { */
+/*   background: #484848; */
+/* } */
+/*  */
+/* ::-webkit-scrollbar-thumb:hover { */
+/*   background: #33afe1; */
+/* } */
+/*  */
+/* /* Subtle classic view-transition (instant, clean) * / */
+/* ::view-transition-old(root), */
+/* ::view-transition-new(root) { */
+/*   animation-duration: 0.2s; */
+/* } */
+/*  */

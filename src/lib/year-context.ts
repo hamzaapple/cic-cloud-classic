@@ -1,118 +1,119 @@
-import { setPushYear } from "@/lib/push-registration";
-
-// Stores which academic year (صف/فرقة) the visitor belongs to, so the calendar,
-// schedule and notifications only show that year's content.
-const KEY = "cic_year";
-const EVENT = "cic-year-change";
-
-export const YEARS = ["1", "2", "3", "4"] as const;
-export type AcademicYear = string;
-
-export const yearLabel = (year: string, lang: string) => {
-  const ar: Record<string, string> = {
-    "1": "الفرقة الأولى",
-    "2": "الفرقة الثانية",
-    "3": "الفرقة الثالثة",
-    "4": "الفرقة الرابعة",
-    "2b": "الصف الثاني - بكالوريا",
-  };
-  const en: Record<string, string> = {
-    "1": "1st Year",
-    "2": "2nd Year",
-    "3": "3rd Year",
-    "4": "4th Year",
-    "2b": "2nd Year - Bachelor",
-  };
-  return (lang === "ar" ? ar : en)[year] || year;
-};
-
-export const getStoredYear = (): string | null => {
-  try {
-    return localStorage.getItem(KEY);
-  } catch {
-    return null;
-  }
-};
-
-export const setStoredYear = (year: string) => {
-  try {
-    localStorage.setItem(KEY, year);
-    setPushYear(year).catch(() => undefined);
-  } catch {
-    /* ignore */
-  }
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: year }));
-};
-
-export const clearStoredYear = () => {
-  try {
-    localStorage.removeItem(KEY);
-  } catch {
-    /* ignore */
-  }
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: null }));
-};
-
-export const onYearChange = (cb: (year: string | null) => void) => {
-  const handler = (e: Event) => cb((e as CustomEvent).detail ?? null);
-  window.addEventListener(EVENT, handler);
-  return () => window.removeEventListener(EVENT, handler);
-};
-
-const CLASS_ROUTE_KEY = "cic_student_class_route";
-
-export const getStoredClassRoute = (): string | null => {
-  try {
-    return localStorage.getItem(CLASS_ROUTE_KEY);
-  } catch {
-    return null;
-  }
-};
-
-export const setStoredClassRoute = (route: string) => {
-  try {
-    localStorage.setItem(CLASS_ROUTE_KEY, route);
-  } catch {
-    /* ignore */
-  }
-};
-
-export const CS_DEPT_ID = "9eaab1c7-37e2-44a4-afbe-738586d50835";
-export const AI_CYBER_DEPT_ID = "ca4069a4-fc50-4e96-8fb7-c1f4ea67da4f";
-export const BACHELOR_DEPT_ID = "485db5d6-70f1-43d5-abbb-5bd4a83be398";
-
-export const resolveDeptIdFromContext = (): string | null => {
-  try {
-    const ctx = localStorage.getItem("cic_dept_context");
-    if (ctx === "cs") return CS_DEPT_ID;
-    if (ctx === "ai_cyber") return AI_CYBER_DEPT_ID;
-    return null;
-  } catch {
-    return null;
-  }
-};
-
-export const getStudentHomeRoute = (): string => {
-  const storedRoute = getStoredClassRoute();
-  if (storedRoute && storedRoute.startsWith("/year/")) {
-    // Auto-heal poisoned Year 1/2 routes that lost their ?dept= parameter
-    const m = storedRoute.match(/^\/year\/(1|2)\/(courses|semesters)(\?.*)?$/);
-    if (m) {
-      const yr = m[1];
-      const page = m[2];
-      const qs = new URLSearchParams((m[3] || "").replace(/^\?/, ""));
-      if (!qs.get("dept")) {
-        const savedDept = resolveDeptIdFromContext();
-        if (savedDept) {
-          qs.set("dept", savedDept);
-          return `/year/${yr}/${page}?${qs.toString()}`;
-        }
-        return `/year/${yr}/departments`;
-      }
-    }
-    return storedRoute;
-  }
-  const year = getStoredYear();
-  if (!year) return "/";
-  return ["1", "2"].includes(year) ? `/year/${year}/departments` : `/year/${year}/semesters`;
-};
+// import { setPushYear } from "@/lib/push-registration";
+//
+// // Stores which academic year (صف/فرقة) the visitor belongs to, so the calendar,
+// // schedule and notifications only show that year's content.
+// const KEY = "cic_year";
+// const EVENT = "cic-year-change";
+//
+// export const YEARS = ["1", "2", "3", "4"] as const;
+// export type AcademicYear = string;
+//
+// export const yearLabel = (year: string, lang: string) => {
+//   const ar: Record<string, string> = {
+//     "1": "الفرقة الأولى",
+//     "2": "الفرقة الثانية",
+//     "3": "الفرقة الثالثة",
+//     "4": "الفرقة الرابعة",
+//     "2b": "الصف الثاني - بكالوريا",
+//   };
+//   const en: Record<string, string> = {
+//     "1": "1st Year",
+//     "2": "2nd Year",
+//     "3": "3rd Year",
+//     "4": "4th Year",
+//     "2b": "2nd Year - Bachelor",
+//   };
+//   return (lang === "ar" ? ar : en)[year] || year;
+// };
+//
+// export const getStoredYear = (): string | null => {
+//   try {
+//     return localStorage.getItem(KEY);
+//   } catch {
+//     return null;
+//   }
+// };
+//
+// export const setStoredYear = (year: string) => {
+//   try {
+//     localStorage.setItem(KEY, year);
+//     setPushYear(year).catch(() => undefined);
+//   } catch {
+//     /* ignore */
+//   }
+//   window.dispatchEvent(new CustomEvent(EVENT, { detail: year }));
+// };
+//
+// export const clearStoredYear = () => {
+//   try {
+//     localStorage.removeItem(KEY);
+//   } catch {
+//     /* ignore */
+//   }
+//   window.dispatchEvent(new CustomEvent(EVENT, { detail: null }));
+// };
+//
+// export const onYearChange = (cb: (year: string | null) => void) => {
+//   const handler = (e: Event) => cb((e as CustomEvent).detail ?? null);
+//   window.addEventListener(EVENT, handler);
+//   return () => window.removeEventListener(EVENT, handler);
+// };
+//
+// const CLASS_ROUTE_KEY = "cic_student_class_route";
+//
+// export const getStoredClassRoute = (): string | null => {
+//   try {
+//     return localStorage.getItem(CLASS_ROUTE_KEY);
+//   } catch {
+//     return null;
+//   }
+// };
+//
+// export const setStoredClassRoute = (route: string) => {
+//   try {
+//     localStorage.setItem(CLASS_ROUTE_KEY, route);
+//   } catch {
+//     /* ignore */
+//   }
+// };
+//
+// export const CS_DEPT_ID = "9eaab1c7-37e2-44a4-afbe-738586d50835";
+// export const AI_CYBER_DEPT_ID = "ca4069a4-fc50-4e96-8fb7-c1f4ea67da4f";
+// export const BACHELOR_DEPT_ID = "485db5d6-70f1-43d5-abbb-5bd4a83be398";
+//
+// export const resolveDeptIdFromContext = (): string | null => {
+//   try {
+//     const ctx = localStorage.getItem("cic_dept_context");
+//     if (ctx === "cs") return CS_DEPT_ID;
+//     if (ctx === "ai_cyber") return AI_CYBER_DEPT_ID;
+//     return null;
+//   } catch {
+//     return null;
+//   }
+// };
+//
+// export const getStudentHomeRoute = (): string => {
+//   const storedRoute = getStoredClassRoute();
+//   if (storedRoute && storedRoute.startsWith("/year/")) {
+//     // Auto-heal poisoned Year 1/2 routes that lost their ?dept= parameter
+//     const m = storedRoute.match(/^\/year\/(1|2)\/(courses|semesters)(\?.*)?$/);
+//     if (m) {
+//       const yr = m[1];
+//       const page = m[2];
+//       const qs = new URLSearchParams((m[3] || "").replace(/^\?/, ""));
+//       if (!qs.get("dept")) {
+//         const savedDept = resolveDeptIdFromContext();
+//         if (savedDept) {
+//           qs.set("dept", savedDept);
+//           return `/year/${yr}/${page}?${qs.toString()}`;
+//         }
+//         return `/year/${yr}/departments`;
+//       }
+//     }
+//     return storedRoute;
+//   }
+//   const year = getStoredYear();
+//   if (!year) return "/";
+//   return ["1", "2"].includes(year) ? `/year/${year}/departments` : `/year/${year}/semesters`;
+// };
+//
